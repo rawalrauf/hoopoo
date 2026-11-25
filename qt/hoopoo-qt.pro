@@ -4,11 +4,13 @@ CONFIG += c++17
 TARGET = hoopoo-qt
 
 SOURCES += main.cpp \
-           shared/theme.cpp \
-           confirm/confirm.cpp
+           commands.cpp \
+           shared/common/theme.cpp \
+           dialogs/confirm/confirm.cpp
 
-HEADERS += shared/theme.h \
-           confirm/confirm.h
+HEADERS += commands.h \
+           shared/common/theme.h \
+           dialogs/confirm/confirm.h
 
 RESOURCES += resources.qrc
 

@@ -1,13 +1,18 @@
 #include "confirm.h"
-#include "../shared/theme.h"
+#include "../../shared/common/theme.h"
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QCommandLineParser>
 
 int runConfirmDialog(int argc, char *argv[]) {
+    // Set Wayland app ID before creating QGuiApplication
+    qputenv("QT_WAYLAND_SHELL_INTEGRATION", "xdg-shell");
+    qputenv("QT_QPA_PLATFORM", "wayland");
+    
     QGuiApplication app(argc, argv);
-    app.setApplicationName("hoopoo-qt-confirm");
+    app.setApplicationName("hoopoo-qt.confirm");
+    app.setDesktopFileName("hoopoo-qt.confirm");
     
     // Set Fusion style (cross-platform, works without KDE)
     QQuickStyle::setStyle("Fusion");
@@ -61,10 +66,10 @@ int runConfirmDialog(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("themeColor8", Theme::color8());
     
     // Load QML
-    engine.load(QUrl(QStringLiteral("qrc:/confirm/Confirm.qml")));
+    engine.load(QUrl(QStringLiteral("qrc:/dialogs/confirm/Confirm.qml")));
     
     if (engine.rootObjects().isEmpty()) {
-        qWarning() << "Error: Failed to load QML file qrc:/confirm/Confirm.qml";
+        qWarning() << "Error: Failed to load QML file qrc:/dialogs/confirm/Confirm.qml";
         return 1;
     }
     

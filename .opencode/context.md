@@ -45,27 +45,51 @@ Hoopoo is an Arch Linux-based distribution focused on performance and user exper
 
 Hoopoo uses Qt/QML for graphical dialogs and future GUI applications. All Qt apps are built as subcommands of a single `hoopoo-qt` binary.
 
-**Structure:**
-- `qt/main.cpp` - Command dispatcher (routes subcommands: confirm, input, progress, etc.)
-- `qt/shared/` - Shared theme system
-  - `theme.cpp/h` - Reads colors from `~/.config/hoopoo/current/theme/qt.toml`
-  - Theme integration: Hoopoo's theme system auto-generates qt.toml from theme templates
-- `qt/confirm/` - Confirmation dialog
-  - `confirm.cpp/h` - Dialog setup, CLI argument parsing
-  - `Confirm.qml` - UI implementation (icon, title, message, progress bar, buttons)
-- `qt/hoopoo-qt.pro` - qmake project file
-- `qt/resources.qrc` - Embeds QML files into binary
+**Architecture:**
+- Single binary with command dispatcher pattern (like Git, Docker, systemd)
+- Commands registered in static table (no if/else chains)
+- Help text auto-generated from command metadata
+- Clean separation: main.cpp (dispatcher) + commands.cpp (registry) + feature dirs
 
-**Build system:**
+**Directory Structure:**
+```
+qt/
+├── main.cpp              # Clean dispatcher (25 lines, never changes)
+├── commands.h            # Command structure definition
+├── commands.cpp          # Command registry table (add commands here)
+├── hoopoo-qt.pro         # qmake build configuration
+├── resources.qrc         # Embeds QML files into binary
+│
+├── shared/               # Shared utilities
+│   ├── common/           # Common utilities (Theme, Colors, Fonts)
+│   │   └── theme.cpp/h   # Reads ~/.config/hoopoo/current/theme/qt.toml
+│   └── components/       # Reusable UI components (future: Button, Slider, etc.)
+│
+└── dialogs/              # Dialog implementations
+    └── confirm/          # Confirmation dialog
+        ├── confirm.cpp/h # Dialog setup, CLI parsing
+        └── Confirm.qml   # UI implementation
+```
+
+**Adding New Features:**
+To add a new Qt dialog/feature:
+1. Create directory: `qt/dialogs/my-feature/` or `qt/panels/my-panel/`
+2. Add handler: `commands.h` - Add `extern int runMyFeature(int, char**);`
+3. Register command: `commands.cpp` - Add `{"my-feature", runMyFeature, "Description"},`
+4. Add sources: `hoopoo-qt.pro` - Add to SOURCES and HEADERS
+5. Add QML: `resources.qrc` - Add QML file path
+6. Build: `make install-qt`
+
+**Build System:**
 - `make qt` - Builds Qt binary only
 - `make install-qt` - Fast iteration: rebuilds and installs Qt only (skips Go)
 - `make install` - Builds both Go and Qt, installs everything
 - Build artifacts are gitignored: `bin/`, `qt/Makefile`, `qt/*.o`, `qt/qrc_*`, `qt/moc_*`, `qt/hoopoo-qt`
 
-**Theme integration:**
+**Theme Integration:**
 - Template: `default/themed/qt.toml.tpl` with color placeholders
 - Generated: `~/.config/hoopoo/current/theme/qt.toml` (auto-populated by theme script)
-- Theme.cpp reads qt.toml and provides colors to QML
+- Theme.cpp reads qt.toml and provides colors to QML via context properties
 - Only colors are read from file (hardcoded dimensions for fast startup)
 
 **Installation:**
@@ -79,7 +103,12 @@ Hoopoo uses Qt/QML for graphical dialogs and future GUI applications. All Qt app
 - `qt5-wayland` - Wayland support
 - Added to `install/hoopoo-base.packages` for new installations
 
-**Usage pattern:**
+**App ID Convention:**
+- Dot notation for hierarchy: `hoopoo-qt.confirm`, `hoopoo-qt.input`, `hoopoo-qt.panel-audio`
+- Set via `app.setDesktopFileName("hoopoo-qt.confirm")` in C++
+- Enables Niri window rules: `match app-id=r#"^hoopoo-qt\..*"#`
+
+**Usage Pattern:**
 ```bash
 # From Go commands
 exec.Command("hoopoo-qt", "confirm",
@@ -87,27 +116,31 @@ exec.Command("hoopoo-qt", "confirm",
   "--message", "1920x1080 @ 60Hz",
   "--progress-time", "10",
   "--close-after", "10",
-  "--icon", "🖥️",
+  "--icon", "󰹑",
 ).Run()
 
-# Exit codes: 0 = OK/Apply, 1 = Cancel/Revert/Timeout
+# Exit codes: 0 = OK/Apply, 1 = Cancel/Revert/Timeout/Window Close
 ```
 
-**Confirm dialog features:**
-- Optional icon (emoji/character), title (wraps to 2 lines), message (scrollable)
-- Optional progress bar (time countdown or percentage placeholder)
+**Confirm Dialog Features:**
+- Optional icon (emoji/nerd font glyph), title (wraps to 2 lines), message (scrollable)
+- Optional progress bar (time countdown with animated fill or percentage placeholder)
 - Independent auto-close timer
-- Escape key cancels (exit 1)
-- Cancel button focused by default
+- Keyboard navigation: Enter = Apply, Escape = Cancel, window close (Mod+Q) = Cancel
+- Apply button focused by default
 - Theme colors from Hoopoo config
 - Niri handles window floating via window rules
 
-**Future Qt apps (planned):**
-- Input dialog (`hoopoo-qt input`)
-- Progress dialog (`hoopoo-qt progress`)
+**Current Features:**
+- `hoopoo-qt confirm` - Universal confirmation dialog with progress bar
+
+**Planned Features:**
+- `hoopoo-qt input` - Text input dialog
+- `hoopoo-qt progress` - Progress-only dialog
+- `hoopoo-qt notify` - Info notification with single OK button
+- Audio/Network/Bluetooth panels (inspired by Omarchy but adapted for Niri)
 - Settings GUI
-- File manager
-- All use shared theme system
+- All use shared theme system and components
 
 **hoopoo-bash/**
 - Reference copy of bash scripts (on `dev` branch)

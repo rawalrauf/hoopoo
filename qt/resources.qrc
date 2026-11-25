@@ -1,5 +1,5 @@
 <RCC>
     <qresource prefix="/">
-        <file>confirm/Confirm.qml</file>
+        <file>dialogs/confirm/Confirm.qml</file>
     </qresource>
 </RCC>

@@ -1,0 +1,15 @@
+#include "commands.h"
+#include "dialogs/confirm/confirm.h"
+
+// Command table - add new commands here
+// Each entry: {command-name, handler-function, description}
+const Command COMMANDS[] = {
+  {"confirm", runConfirmDialog, "Show confirmation dialog with optional progress bar"},
+  
+  // Add future commands here:
+  // {"input", runInputDialog, "Show text input dialog"},
+  // {"progress", runProgressDialog, "Show progress bar"},
+  // {"panel-audio", runAudioPanel, "Show audio settings panel"},
+  
+  {nullptr, nullptr, nullptr}  // Sentinel - marks end of array
+};
