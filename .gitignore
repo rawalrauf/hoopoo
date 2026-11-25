@@ -1,0 +1,25 @@
+# Build artifacts
+bin/
+build/
+*.o
+*.so
+*.a
+
+# Qt build files
+qt/Makefile
+qt/.qmake.stash
+qt/moc_*
+qt/qrc_*
+qt/*.o
+qt/hoopoo-qt
+
+# Go build cache
+*.test
+*.prof
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
