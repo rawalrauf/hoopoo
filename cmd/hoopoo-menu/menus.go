@@ -315,27 +315,27 @@ func FontMenu() []menu.MenuItem {
   return items
 }
 
-// SetupMenu - system configuration (now includes monitor scaling)
+// SetupMenu - system configuration
 func SetupMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "", Label: "Audio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "audio"}}},
-    {Icon: "", Label: "Wifi", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "wifi"}}},
+    {Icon: "", Label: "Audio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "audio"}}},
+    {Icon: "", Label: "Wifi", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "wifi"}}},
     {Icon: "󰂯", Label: "Bluetooth", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "bluetooth"}}},
-    {Icon: "󱐋", Label: "Power Profile", Action: &menu.SubmenuAction{MenuFunc: PowerProfileMenu}},
-    {Icon: "", Label: "System Sleep", Action: &menu.SubmenuAction{MenuFunc: SystemSleepMenu}},
     {Icon: "󰍹", Label: "Monitors", Action: &menu.SubmenuAction{MenuFunc: MonitorsMenu}},
-    {Icon: "", Label: "Defaults", Action: &menu.SubmenuAction{MenuFunc: DefaultsMenu}},
+    {Icon: "󱐋", Label: "Power Profile", Action: &menu.SubmenuAction{MenuFunc: PowerProfileMenu}},
+    {Icon: "", Label: "System Sleep", Action: &menu.SubmenuAction{MenuFunc: SystemSleepMenu}},
+    {Icon: "", Label: "Defaults", Action: &menu.SubmenuAction{MenuFunc: DefaultsMenu}},
     {Icon: "󰱔", Label: "DNS", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"setup", "dns"}}},
-    {Icon: "", Label: "Security", Action: &menu.SubmenuAction{MenuFunc: SecurityMenu}},
-    {Icon: "", Label: "Config", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Config menu"}}},
+    {Icon: "", Label: "Security", Action: &menu.SubmenuAction{MenuFunc: SecurityMenu}},
+    {Icon: "", Label: "Config", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Config menu"}}},
   }
 }
 
-// MonitorsMenu - monitor configuration (now includes scaling from old Toggle menu)
+// MonitorsMenu - display configuration (resolution, scale, transform)
 func MonitorsMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "󰍹", Label: "Scale", Action: &menu.SubmenuAction{MenuFunc: MonitorScaleMenu}},
     {Icon: "󰹑", Label: "Resolution", Action: &menu.SubmenuAction{MenuFunc: MonitorResolutionMenu}},
+    {Icon: "󰍹", Label: "Scale", Action: &menu.SubmenuAction{MenuFunc: MonitorScaleMenu}},
     {Icon: "󰑨", Label: "Transform", Action: &menu.SubmenuAction{MenuFunc: MonitorTransformMenu}},
     {Icon: "󱋆", Label: "Edit Config", Action: &menu.FuncAction{Fn: func() error {
       return editConfigFile(filepath.Join(paths.UserConfig(), "niri", "monitors.kdl"))
@@ -454,6 +454,12 @@ func MonitorResolutionValuesMenu(output string) []menu.MenuItem {
   }
 
   current := menu.GetCurrentMonitorResolution(targetOutput)
+  
+  // Get the original (precise) current resolution for reverting
+  currentOriginal, err := menu.GetOriginalResolution(targetOutput, current)
+  if err != nil {
+    currentOriginal = current // Fallback if lookup fails
+  }
 
   var items []menu.MenuItem
   for _, displayMode := range modes {
@@ -466,7 +472,7 @@ func MonitorResolutionValuesMenu(output string) []menu.MenuItem {
     items = append(items, menu.MenuItem{
       Icon:   "",
       Label:  menu.Checkmark(displayMode, displayMode == current),
-      Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "monitor", "resolution", "apply-with-confirm", "--output", targetOutput, "--new", originalMode, "--current", current}},
+      Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "monitor", "resolution", "apply-with-confirm", "--output", targetOutput, "--new", originalMode, "--current", currentOriginal}},
     })
   }
 

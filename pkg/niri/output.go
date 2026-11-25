@@ -319,8 +319,8 @@ func GetOriginalMode(output, displayMode string) (string, error) {
   return "", fmt.Errorf("mode %s not found for output %s", displayMode, output)
 }
 
-// roundRefreshRate rounds the refresh rate to a whole number
-// Example: "1920x1080@60.008" → "1920x1080@60"
+// roundRefreshRate formats resolution with space and Hz suffix
+// Example: "1920x1080@60.008" → "1920x1080 @ 60Hz"
 func roundRefreshRate(mode string) string {
   parts := strings.Split(mode, "@")
   if len(parts) != 2 {
@@ -338,7 +338,7 @@ func roundRefreshRate(mode string) string {
   
   roundedRefresh := int(refresh + 0.5) // Round to nearest integer
   
-  return fmt.Sprintf("%s@%d", resolution, roundedRefresh)
+  return fmt.Sprintf("%s @ %dHz", resolution, roundedRefresh)
 }
 
 // SetOutputScale sets the scale for an output

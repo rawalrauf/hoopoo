@@ -10,6 +10,7 @@ import (
   "os"
   "os/exec"
   "strings"
+  "time"
 
   "hoopoo/pkg/niri"
   "hoopoo/pkg/niri/config"
@@ -45,44 +46,63 @@ func main() {
     os.Exit(1)
   }
   
+  // Check if the new resolution is the same as current - skip if already applied
+  if newRes == currentRes {
+    displayRes := formatResolutionDisplay(newRes)
+    exec.Command("hoopoo", "notification", "send", "-u", "low", fmt.Sprintf("󰹑  Already using %s", displayRes)).Run()
+    os.Exit(0)
+  }
+  
   // Apply new resolution temporarily
   if err := niri.SetOutputMode(outputName, newRes); err != nil {
     exec.Command("hoopoo", "notification", "send", "-u", "low", "󰹑  Failed to apply resolution").Run()
     os.Exit(1)
   }
   
-  // Use yad with progress bar and countdown
-  script := `
-    (
-      for i in {0..100}; do
-        echo $i
-        echo "# Reverting in $((10 - i/10)) seconds... Click a button to decide now"
-        sleep 0.1
-      done
-    ) | yad --progress \
-      --title="Keep New Resolution?" \
-      --text="Apply new resolution permanently?" \
-      --button="Revert:1" \
-      --button="Apply:0" \
-      --width=400 \
-      --center \
-      --auto-close
-    
-    exit $?
-  `
+  // Format resolution for display: "1920x1080@60.008" → "1920x1080 @ 60Hz"
+  displayRes := formatResolutionDisplay(newRes)
   
-  yadCmd := exec.Command("bash", "-c", script)
-  yadErr := yadCmd.Run()
+  // Show Qt confirmation dialog with 10-second timeout
+  confirmCmd := exec.Command("hoopoo-qt", "confirm",
+    "--title", "Keep New Resolution?",
+    "--message", displayRes,
+    "--icon", "󰹑",
+    "--progress-time", "10",
+    "--close-after", "10",
+    "--ok-label", "Apply",
+    "--cancel-label", "Revert",
+  )
   
-  if yadErr == nil {
+  confirmErr := confirmCmd.Run()
+  
+  if confirmErr == nil {
     // Apply button clicked (exit 0) - write to config file to make permanent
     if err := config.SetProperty("monitors.kdl", "output", outputName, "mode", newRes); err != nil {
       fmt.Fprintf(os.Stderr, "Failed to update config: %v\n", err)
     }
-    exec.Command("hoopoo", "notification", "send", "-u", "low", fmt.Sprintf("󰹑  %s resolution applied: %s", outputName, newRes)).Run()
+    exec.Command("hoopoo", "notification", "send", "-u", "low", fmt.Sprintf("󰹑  %s resolution applied: %s", outputName, displayRes)).Run()
   } else {
     // Revert button clicked or timeout - go back to original resolution
     niri.SetOutputMode(outputName, currentRes)
+    
+    // Wait 1.5 seconds for display to stabilize before showing notification
+    time.Sleep(1500 * time.Millisecond)
+    
     exec.Command("hoopoo", "notification", "send", "-u", "low", "󰹑  Resolution reverted").Run()
   }
+}
+
+// formatResolutionDisplay formats "1920x1080@60.008" to "1920x1080 @ 60Hz"
+func formatResolutionDisplay(resolution string) string {
+  parts := strings.Split(resolution, "@")
+  if len(parts) != 2 {
+    return resolution
+  }
+  
+  // Parse refresh rate and round to nearest integer
+  var refresh float64
+  fmt.Sscanf(parts[1], "%f", &refresh)
+  roundedRefresh := int(refresh + 0.5)
+  
+  return fmt.Sprintf("%s @ %dHz", parts[0], roundedRefresh)
 }

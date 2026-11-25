@@ -15,6 +15,12 @@ ApplicationWindow {
     flags: Qt.Dialog
     color: themeBackground
 
+    // Handle window close event (e.g., Mod+Q) - treat as cancel
+    onClosing: function(close) {
+        close.accepted = false  // Prevent default close
+        Qt.exit(1)  // Exit with cancel code
+    }
+
     // Apply font globally
     font.family: themeFontFamily
     font.pixelSize: 13
@@ -23,7 +29,7 @@ ApplicationWindow {
     Component.onCompleted: {
         x = (Screen.desktopAvailableWidth - width) / 2
         y = (Screen.desktopAvailableHeight - height) / 2
-        cancelButton.forceActiveFocus()
+        okButton.forceActiveFocus()
     }
 
     // Close on Escape key
@@ -192,7 +198,6 @@ ApplicationWindow {
                 text: cancelButtonLabel
                 implicitWidth: 160
                 implicitHeight: 40
-                focus: true
 
                 background: Rectangle {
                     color: parent.pressed ? Qt.darker(themeBackground, 1.3) :
@@ -226,6 +231,7 @@ ApplicationWindow {
                 text: okButtonLabel
                 implicitWidth: 160
                 implicitHeight: 40
+                focus: true
 
                 background: Rectangle {
                     color: parent.pressed ? Qt.darker(themeAccent, 1.2) :
