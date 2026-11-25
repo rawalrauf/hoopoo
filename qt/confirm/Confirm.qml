@@ -6,13 +6,13 @@ import QtQuick.Window 2.15
 ApplicationWindow {
     id: window
     visible: true
-    width: 420
+    width: 400
     height: contentColumn.implicitHeight + 56
     minimumHeight: 240
     maximumHeight: 400
     title: dialogTitle
 
-    flags: Qt.Dialog | Qt.WindowStaysOnTopHint
+    flags: Qt.Dialog
     color: themeBackground
 
     // Apply font globally
@@ -41,8 +41,10 @@ ApplicationWindow {
         // Icon at top with colored gradient background
         Item {
             Layout.alignment: Qt.AlignHCenter
-            width: 48
-            height: 48
+            Layout.preferredWidth: 48
+            Layout.preferredHeight: 48
+            Layout.maximumHeight: 48
+            visible: dialogIcon !== ""
 
             // Outer ring (fade effect)
             Rectangle {
@@ -72,10 +74,10 @@ ApplicationWindow {
                 radius: 14
                 color: themeAccent
 
-                // Question mark
+                // Icon character/emoji
                 Label {
                     anchors.centerIn: parent
-                    text: "?"
+                    text: dialogIcon
                     font.pixelSize: 18
                     font.bold: true
                     color: themeBackground
@@ -85,19 +87,26 @@ ApplicationWindow {
 
         // Title/Heading
         Label {
+            Layout.fillWidth: true
+            Layout.leftMargin: 40
+            Layout.rightMargin: 40
             text: dialogTitle
             font.pixelSize: 18
             font.bold: true
-            Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
             color: themeForeground
         }
 
         // Message text (scrollable if too long)
         Item {
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.min(messageLabel.contentHeight, 120)
-            Layout.maximumHeight: 120
+            Layout.leftMargin: 60
+            Layout.rightMargin: 60
+            Layout.preferredHeight: hasMessage ? Math.min(messageLabel.implicitHeight, 125) : 0
+            Layout.maximumHeight: hasMessage ? 125 : 0
+            visible: hasMessage
 
             ScrollView {
                 anchors.fill: parent
@@ -112,10 +121,62 @@ ApplicationWindow {
                     text: dialogMessage
                     font.pixelSize: 13
                     horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
                     color: themeForeground
                     opacity: 0.8
                     wrapMode: Text.WordWrap
-                    lineHeight: 1.4
+                }
+            }
+        }
+
+        // Progress bar (optional, shows when progressTime or hasProgressPercent is set)
+        Item {
+            Layout.fillWidth: true
+            Layout.leftMargin: 40
+            Layout.rightMargin: 40
+            Layout.preferredHeight: (progressTime > 0 || hasProgressPercent) ? 24 : 0
+            Layout.maximumHeight: (progressTime > 0 || hasProgressPercent) ? 24 : 0
+            visible: progressTime > 0 || hasProgressPercent
+
+            RowLayout {
+                anchors.fill: parent
+                spacing: 10
+                // Progress bar container
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 6
+                    color: themeColor8
+                    opacity: 0.2
+                    radius: 3
+
+                    Rectangle {
+                        id: progressBar
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        width: progressTime > 0 ?
+                               parent.width * (1 - (remainingTime / progressTime)) :
+                               parent.width * (currentPercent / 100)
+                        color: themeAccent
+                        radius: 3
+
+                        Behavior on width {
+                            NumberAnimation { duration: 100 }
+                        }
+                    }
+                }
+
+                // Progress text (time or percentage)
+                Label {
+                    Layout.preferredWidth: 20
+                    text: hasProgressPercent ?
+                          Math.floor(currentPercent) + "%" :
+                          Math.ceil(remainingTime) + "s"
+                    font.pixelSize: 13
+                    font.weight: Font.Medium
+                    horizontalAlignment: Text.AlignRight
+                    color: themeForeground
+                    opacity: 0.7
                 }
             }
         }
@@ -145,8 +206,8 @@ ApplicationWindow {
                 contentItem: Text {
                     text: parent.text
                     font.family: parent.font.family
-                    font.pixelSize: 15
-                    font.weight: Font.bold
+                    font.pixelSize: 13
+                    font.weight: Font.Bold
                     color: themeForeground
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -176,8 +237,8 @@ ApplicationWindow {
                 contentItem: Text {
                     text: parent.text
                     font.family: parent.font.family
-                    font.pixelSize: 15
-                    font.weight: Font.Medium
+                    font.pixelSize: 13
+                    font.weight: Font.Bold
                     color: themeBackground
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -193,10 +254,27 @@ ApplicationWindow {
         }
     }
 
-    // Auto-revert timer
+    // Track remaining time for progress bar
+    property real remainingTime: progressTime
+    property real currentPercent: 0  // TODO: Needs external control mechanism (stdin/D-Bus/file)
+
+    // Progress timer (updates progress bar when progressTime is set)
     Timer {
-        interval: dialogTimeout * 1000
-        running: dialogTimeout > 0
+        interval: 100
+        running: progressTime > 0
+        repeat: true
+        onTriggered: {
+            remainingTime -= 0.1
+            if (remainingTime <= 0) {
+                remainingTime = 0
+            }
+        }
+    }
+
+    // Auto-close timer (independent of progress bar)
+    Timer {
+        interval: closeAfter * 1000
+        running: closeAfter > 0
         repeat: false
         onTriggered: {
             Qt.exit(1)

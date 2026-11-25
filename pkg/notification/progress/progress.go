@@ -8,6 +8,14 @@ import (
 )
 
 func Format(percent int) string {
+  return format(percent, true)
+}
+
+func FormatNoPercent(percent int) string {
+  return format(percent, false)
+}
+
+func format(percent int, showPercent bool) string {
   if percent < 0 {
     percent = 0
   }
@@ -24,5 +32,9 @@ func Format(percent int) string {
   
   // Use theme color for filled, medium gray for empty (works with light and dark themes)
   bar := fmt.Sprintf("<span size='small' letter_spacing='-9500'>%s<span foreground='#888888'>%s</span></span>", filled, empty)
-  return fmt.Sprintf("%s %d%%", bar, percent)
+  
+  if showPercent {
+    return fmt.Sprintf("%s %d%%", bar, percent)
+  }
+  return bar
 }

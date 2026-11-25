@@ -25,33 +25,3 @@ color12 = "{{ color12 }}"
 color13 = "{{ color13 }}"
 color14 = "{{ color14 }}"
 color15 = "{{ color15 }}"
-
-[font]
-# Base font size in pixels
-base-size = 13
-
-[spacing]
-# Global spacing scale multiplier
-scale = 1.0
-# Individual spacing values (in pixels)
-xxs = 2
-xs = 3
-sm = 4
-md = 6
-lg = 8
-xl = 10
-xxl = 12
-xxxl = 16
-
-[appearance]
-# Border radius for buttons, cards, dialogs
-border-radius = 4
-# Default border width
-border-width = 1
-
-[controls]
-# Alpha values for interactive control states (0.0 - 1.0)
-hover-alpha = 0.08
-pressed-alpha = 0.22
-selected-alpha = 0.18
-disabled-alpha = 0.4

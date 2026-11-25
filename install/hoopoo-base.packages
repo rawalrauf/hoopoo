@@ -111,6 +111,9 @@ power-profiles-daemon
 python-gobject
 python-poetry-core
 python-terminaltexteffects
+qt5-base
+qt5-declarative
+qt5-quickcontrols2
 qt5-wayland
 ripgrep
 ruby

@@ -41,6 +41,74 @@ Hoopoo is an Arch Linux-based distribution focused on performance and user exper
   - `pkg/system/hooks/` - hook execution
   - `pkg/system/systemd/` - systemd service management
 
+### Qt GUI Infrastructure (`qt/`)
+
+Hoopoo uses Qt/QML for graphical dialogs and future GUI applications. All Qt apps are built as subcommands of a single `hoopoo-qt` binary.
+
+**Structure:**
+- `qt/main.cpp` - Command dispatcher (routes subcommands: confirm, input, progress, etc.)
+- `qt/shared/` - Shared theme system
+  - `theme.cpp/h` - Reads colors from `~/.config/hoopoo/current/theme/qt.toml`
+  - Theme integration: Hoopoo's theme system auto-generates qt.toml from theme templates
+- `qt/confirm/` - Confirmation dialog
+  - `confirm.cpp/h` - Dialog setup, CLI argument parsing
+  - `Confirm.qml` - UI implementation (icon, title, message, progress bar, buttons)
+- `qt/hoopoo-qt.pro` - qmake project file
+- `qt/resources.qrc` - Embeds QML files into binary
+
+**Build system:**
+- `make qt` - Builds Qt binary only
+- `make install-qt` - Fast iteration: rebuilds and installs Qt only (skips Go)
+- `make install` - Builds both Go and Qt, installs everything
+- Build artifacts are gitignored: `bin/`, `qt/Makefile`, `qt/*.o`, `qt/qrc_*`, `qt/moc_*`, `qt/hoopoo-qt`
+
+**Theme integration:**
+- Template: `default/themed/qt.toml.tpl` with color placeholders
+- Generated: `~/.config/hoopoo/current/theme/qt.toml` (auto-populated by theme script)
+- Theme.cpp reads qt.toml and provides colors to QML
+- Only colors are read from file (hardcoded dimensions for fast startup)
+
+**Installation:**
+- Qt binary installs to: `~/.local/share/hoopoo/bin/hoopoo-qt` (already in PATH)
+- Go binaries stay in repo `bin/` during development (not system-installed yet)
+
+**Dependencies (required packages):**
+- `qt5-base` - Qt core libraries
+- `qt5-declarative` - QtQuick/QML engine
+- `qt5-quickcontrols2` - Material/Fusion controls
+- `qt5-wayland` - Wayland support
+- Added to `install/hoopoo-base.packages` for new installations
+
+**Usage pattern:**
+```bash
+# From Go commands
+exec.Command("hoopoo-qt", "confirm",
+  "--title", "Keep Resolution?",
+  "--message", "1920x1080 @ 60Hz",
+  "--progress-time", "10",
+  "--close-after", "10",
+  "--icon", "🖥️",
+).Run()
+
+# Exit codes: 0 = OK/Apply, 1 = Cancel/Revert/Timeout
+```
+
+**Confirm dialog features:**
+- Optional icon (emoji/character), title (wraps to 2 lines), message (scrollable)
+- Optional progress bar (time countdown or percentage placeholder)
+- Independent auto-close timer
+- Escape key cancels (exit 1)
+- Cancel button focused by default
+- Theme colors from Hoopoo config
+- Niri handles window floating via window rules
+
+**Future Qt apps (planned):**
+- Input dialog (`hoopoo-qt input`)
+- Progress dialog (`hoopoo-qt progress`)
+- Settings GUI
+- File manager
+- All use shared theme system
+
 **hoopoo-bash/**
 - Reference copy of bash scripts (on `dev` branch)
 - Used for benchmarking Go binaries against original bash implementations

@@ -251,7 +251,7 @@ func AppearanceMenu() []menu.MenuItem {
     {Icon: "󰟵", Label: "Unlock Screen", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "walker", "-m", "menus:hoopoounlocks", "--width", "800", "--minheight", "400"}}},
     {Icon: "", Label: "Background", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "walker", "-m", "menus:hoopooBackgroundSelector", "--width", "800", "--minheight", "400"}}},
     {Icon: "", Label: "Font", Action: &menu.SubmenuAction{MenuFunc: FontMenu}},
-    {Icon: "󰖯", Label: "Windows", Action: &menu.SubmenuAction{MenuFunc: WindowsMenu}},
+    {Icon: "󰝘", Label: "Windows", Action: &menu.SubmenuAction{MenuFunc: WindowsMenu}},
     {Icon: "󰍜", Label: "Top Bar", Action: &menu.SubmenuAction{MenuFunc: TopBarMenu}},
   }
 }
@@ -318,16 +318,16 @@ func FontMenu() []menu.MenuItem {
 // SetupMenu - system configuration (now includes monitor scaling)
 func SetupMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "", Label: "Audio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "audio"}}},
-    {Icon: "", Label: "Wifi", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "wifi"}}},
+    {Icon: "", Label: "Audio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "audio"}}},
+    {Icon: "", Label: "Wifi", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "wifi"}}},
     {Icon: "󰂯", Label: "Bluetooth", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "bluetooth"}}},
     {Icon: "󱐋", Label: "Power Profile", Action: &menu.SubmenuAction{MenuFunc: PowerProfileMenu}},
-    {Icon: "", Label: "System Sleep", Action: &menu.SubmenuAction{MenuFunc: SystemSleepMenu}},
+    {Icon: "", Label: "System Sleep", Action: &menu.SubmenuAction{MenuFunc: SystemSleepMenu}},
     {Icon: "󰍹", Label: "Monitors", Action: &menu.SubmenuAction{MenuFunc: MonitorsMenu}},
-    {Icon: "", Label: "Defaults", Action: &menu.SubmenuAction{MenuFunc: DefaultsMenu}},
+    {Icon: "", Label: "Defaults", Action: &menu.SubmenuAction{MenuFunc: DefaultsMenu}},
     {Icon: "󰱔", Label: "DNS", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"setup", "dns"}}},
-    {Icon: "", Label: "Security", Action: &menu.SubmenuAction{MenuFunc: SecurityMenu}},
-    {Icon: "", Label: "Config", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Config menu"}}},
+    {Icon: "", Label: "Security", Action: &menu.SubmenuAction{MenuFunc: SecurityMenu}},
+    {Icon: "", Label: "Config", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Config menu"}}},
   }
 }
 
@@ -336,8 +336,8 @@ func MonitorsMenu() []menu.MenuItem {
   return []menu.MenuItem{
     {Icon: "󰍹", Label: "Scale", Action: &menu.SubmenuAction{MenuFunc: MonitorScaleMenu}},
     {Icon: "󰹑", Label: "Resolution", Action: &menu.SubmenuAction{MenuFunc: MonitorResolutionMenu}},
-    {Icon: "󰑴", Label: "Transform", Action: &menu.SubmenuAction{MenuFunc: MonitorTransformMenu}},
-    {Icon: "", Label: "Edit Config", Action: &menu.FuncAction{Fn: func() error {
+    {Icon: "󰑨", Label: "Transform", Action: &menu.SubmenuAction{MenuFunc: MonitorTransformMenu}},
+    {Icon: "󱋆", Label: "Edit Config", Action: &menu.FuncAction{Fn: func() error {
       return editConfigFile(filepath.Join(paths.UserConfig(), "niri", "monitors.kdl"))
     }}},
   }
@@ -350,7 +350,7 @@ func MonitorScaleMenu() []menu.MenuItem {
     // Single monitor: go directly to scale values
     return MonitorScaleValuesMenu("")
   }
-  
+
   // Multiple monitors: show monitor selection first
   return MonitorSelectionMenu("scale")
 }
@@ -371,13 +371,13 @@ func MonitorSelectionMenu(action string) []menu.MenuItem {
       return []menu.MenuItem{}
     }
   }
-  
+
   var items []menu.MenuItem
   for _, output := range outputs {
     // Create a closure to capture the output name
     outputName := output
     var submenuFunc func() []menu.MenuItem
-    
+
     switch action {
     case "scale":
       submenuFunc = func() []menu.MenuItem {
@@ -392,21 +392,21 @@ func MonitorSelectionMenu(action string) []menu.MenuItem {
         return MonitorTransformValuesMenu(outputName)
       }
     }
-    
+
     items = append(items, menu.MenuItem{
       Icon:   "󰍹",
       Label:  outputName,
       Action: &menu.SubmenuAction{MenuFunc: submenuFunc},
     })
   }
-  
+
   return items
 }
 
 // MonitorScaleValuesMenu - show scale values for a specific monitor (or default if empty)
 func MonitorScaleValuesMenu(output string) []menu.MenuItem {
   current := menu.GetCurrentMonitorScale(output)
-  
+
   // Build base command args - add --output flag if monitor specified
   var baseArgs []string
   if output != "" {
@@ -414,7 +414,7 @@ func MonitorScaleValuesMenu(output string) []menu.MenuItem {
   } else {
     baseArgs = []string{"niri", "monitor", "scaling", "cycle", "--set"}
   }
-  
+
   return []menu.MenuItem{
     {Icon: "", Label: menu.Checkmark("1.0", current == "1"), Action: &menu.CommandAction{Command: "hoopoo", Args: append(baseArgs, "1")}},
     {Icon: "", Label: menu.Checkmark("1.25", current == "1.25"), Action: &menu.CommandAction{Command: "hoopoo", Args: append(baseArgs, "1.25")}},
@@ -444,7 +444,7 @@ func MonitorResolutionValuesMenu(output string) []menu.MenuItem {
       }
     }
   }
-  
+
   // Get available modes and current resolution
   modes, err := menu.GetAvailableResolutions(targetOutput)
   if err != nil || len(modes) == 0 {
@@ -452,9 +452,9 @@ func MonitorResolutionValuesMenu(output string) []menu.MenuItem {
       {Icon: "", Label: "No resolutions available", Action: &menu.CommandAction{Command: "true"}},
     }
   }
-  
+
   current := menu.GetCurrentMonitorResolution(targetOutput)
-  
+
   var items []menu.MenuItem
   for _, displayMode := range modes {
     // Get the original mode string for this display mode
@@ -462,14 +462,14 @@ func MonitorResolutionValuesMenu(output string) []menu.MenuItem {
     if err != nil {
       originalMode = displayMode // Fallback to display mode if lookup fails
     }
-    
+
     items = append(items, menu.MenuItem{
       Icon:   "",
       Label:  menu.Checkmark(displayMode, displayMode == current),
-      Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "monitor", "resolution", "set", "--output", targetOutput, originalMode}},
+      Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "monitor", "resolution", "apply-with-confirm", "--output", targetOutput, "--new", originalMode, "--current", current}},
     })
   }
-  
+
   return items
 }
 
@@ -494,21 +494,21 @@ func MonitorTransformValuesMenu(output string) []menu.MenuItem {
       }
     }
   }
-  
+
   current := menu.GetCurrentMonitorTransform(targetOutput)
-  
+
   return []menu.MenuItem{
     {Icon: "", Label: menu.Checkmark("Normal", current == "normal"), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "monitor", "transform", "set", "--output", targetOutput, "normal"}}},
-    {Icon: "󰑴", Label: menu.Checkmark("90°", current == "90"), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "monitor", "transform", "set", "--output", targetOutput, "90"}}},
-    {Icon: "󰑴", Label: menu.Checkmark("180°", current == "180"), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "monitor", "transform", "set", "--output", targetOutput, "180"}}},
-    {Icon: "󰑴", Label: menu.Checkmark("270°", current == "270"), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "monitor", "transform", "set", "--output", targetOutput, "270"}}},
+    {Icon: "", Label: menu.Checkmark("90°", current == "90"), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "monitor", "transform", "set", "--output", targetOutput, "90"}}},
+    {Icon: "", Label: menu.Checkmark("180°", current == "180"), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "monitor", "transform", "set", "--output", targetOutput, "180"}}},
+    {Icon: "", Label: menu.Checkmark("270°", current == "270"), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "monitor", "transform", "set", "--output", targetOutput, "270"}}},
   }
 }
 
 // PowerProfileMenu - power profile selection
 func PowerProfileMenu() []menu.MenuItem {
   currentProfile := menu.GetCurrentPowerProfile()
-  
+
   return []menu.MenuItem{
     {Icon: "󰓅", Label: menu.Checkmark("Performance", currentProfile == "performance"), Action: &menu.CommandAction{Command: "powerprofilesctl", Args: []string{"set", "performance"}}},
     {Icon: "󰾅", Label: menu.Checkmark("Balanced", currentProfile == "balanced"), Action: &menu.CommandAction{Command: "powerprofilesctl", Args: []string{"set", "balanced"}}},
@@ -519,7 +519,7 @@ func PowerProfileMenu() []menu.MenuItem {
 // SystemSleepMenu - suspend and hibernation configuration
 func SystemSleepMenu() []menu.MenuItem {
   items := []menu.MenuItem{}
-  
+
   // Suspend toggle
   if menu.IsSuspendDisabled() {
     items = append(items, menu.MenuItem{
@@ -534,7 +534,7 @@ func SystemSleepMenu() []menu.MenuItem {
       Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"toggle", "suspend"}},
     })
   }
-  
+
   // Hibernation setup/remove
   if menu.IsHibernationAvailable() {
     items = append(items, menu.MenuItem{
@@ -549,7 +549,7 @@ func SystemSleepMenu() []menu.MenuItem {
       Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo hibernation setup"}},
     })
   }
-  
+
   return items
 }
 
