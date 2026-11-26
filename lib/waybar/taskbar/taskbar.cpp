@@ -32,13 +32,37 @@ struct wbcffi_config_entry {
   const char* value;
 };
 
+// Window data structure
+struct Window {
+  int id;
+  std::string app_id;
+  std::string title;
+  bool is_focused;
+  
+  Window() : id(0), is_focused(false) {}
+  Window(int window_id, const std::string& app, const std::string& win_title, bool focused)
+    : id(window_id), app_id(app), title(win_title), is_focused(focused) {}
+};
+
+// Group data - one button per app_id
+struct Group {
+  std::string app_id;
+  std::vector<int> window_ids;  // IDs of windows in this group
+  GtkButton* button;
+  GtkLabel* badge;
+  GtkImage* icon;
+  
+  Group() : button(nullptr), badge(nullptr), icon(nullptr) {}
+  Group(const std::string& app) : app_id(app), button(nullptr), badge(nullptr), icon(nullptr) {}
+};
+
 // Module instance data
 struct TaskbarInstance {
   const wbcffi_init_info* init_info;
   GtkBox* container;
-  std::map<std::string, GtkWidget*> button_widgets;  // app_id -> button widget
-  std::map<std::string, GtkLabel*> count_labels;     // app_id -> count label
-  std::map<std::string, std::string> icon_cache;     // app_id -> icon_name (cache icons)
+  std::map<int, Window> windows;              // window_id -> Window
+  std::map<std::string, Group> groups;        // app_id -> Group (for grouped mode)
+  std::map<std::string, std::string> icon_cache;  // app_id -> icon_name (cache icons)
   int max_icons;
   int icon_size;
   bool group_windows;
@@ -187,12 +211,14 @@ void wbcffi_deinit(void* instance_ptr) {
   // Clear caches
   instance->icon_cache.clear();
   
-  // Clear buttons
-  for (auto& pair : instance->button_widgets) {
-    gtk_widget_destroy(pair.second);
+  // Clear buttons from groups
+  for (auto& pair : instance->groups) {
+    if (pair.second.button) {
+      gtk_widget_destroy(GTK_WIDGET(pair.second.button));
+    }
   }
-  instance->button_widgets.clear();
-  instance->count_labels.clear();
+  instance->groups.clear();
+  instance->windows.clear();
 
   delete instance;
 }
@@ -203,47 +229,9 @@ void wbcffi_refresh(void* instance_ptr, int signal) {
   wbcffi_update(instance_ptr);
 }
 
-// Query Niri windows - returns app_id, count, and focused app_id
-static std::string get_focused_app_id() {
-  FILE* fp = popen("niri msg -j windows 2>/dev/null", "r");
-  if (!fp) return "";
-
-  char buffer[65536];
-  size_t size = fread(buffer, 1, sizeof(buffer) - 1, fp);
-  buffer[size] = '\0';
-  pclose(fp);
-
-  // Parse JSON
-  JsonParser* parser = json_parser_new();
-  std::string focused_app_id;
-  
-  if (json_parser_load_from_data(parser, buffer, -1, nullptr)) {
-    JsonNode* root = json_parser_get_root(parser);
-    if (root && JSON_NODE_HOLDS_ARRAY(root)) {
-      JsonArray* array = json_node_get_array(root);
-      guint length = json_array_get_length(array);
-
-      for (guint i = 0; i < length; i++) {
-        JsonObject* obj = json_array_get_object_element(array, i);
-        
-        if (json_object_has_member(obj, "is_focused") && 
-            json_object_get_boolean_member(obj, "is_focused")) {
-          const char* app_id = json_object_get_string_member(obj, "app_id");
-          if (app_id && strlen(app_id) > 0) {
-            focused_app_id = app_id;
-            break;
-          }
-        }
-      }
-    }
-  }
-  g_object_unref(parser);
-  return focused_app_id;
-}
-
-static std::vector<std::pair<std::string, int>> get_niri_windows() {
-  std::vector<std::pair<std::string, int>> windows;  // app_id, count
-  std::map<std::string, int> app_counts;
+// Query Niri windows - returns full window data
+static std::vector<Window> get_niri_windows() {
+  std::vector<Window> windows;
 
   FILE* fp = popen("niri msg -j windows 2>/dev/null", "r");
   if (!fp) return windows;
@@ -263,20 +251,20 @@ static std::vector<std::pair<std::string, int>> get_niri_windows() {
 
       for (guint i = 0; i < length; i++) {
         JsonObject* obj = json_array_get_object_element(array, i);
+        
+        int id = json_object_get_int_member(obj, "id");
         const char* app_id = json_object_get_string_member(obj, "app_id");
+        const char* title = json_object_get_string_member(obj, "title");
+        bool is_focused = json_object_has_member(obj, "is_focused") && 
+                          json_object_get_boolean_member(obj, "is_focused");
         
         if (app_id && strlen(app_id) > 0) {
-          app_counts[app_id]++;
+          windows.emplace_back(id, app_id, title ? title : "", is_focused);
         }
       }
     }
   }
   g_object_unref(parser);
-
-  // Convert to vector
-  for (const auto& pair : app_counts) {
-    windows.push_back({pair.first, pair.second});
-  }
 
   return windows;
 }
@@ -425,100 +413,160 @@ static std::string find_icon_path(const std::string& app_id, TaskbarInstance* in
   return app_id;
 }
 
+// Click handler - focus window
+static void on_button_clicked(GtkButton* button, gpointer /*user_data*/) {
+  // Get window IDs from button data
+  gpointer data = g_object_get_data(G_OBJECT(button), "window_ids");
+  if (!data) return;
+  
+  std::vector<int>* window_ids = static_cast<std::vector<int>*>(data);
+  if (window_ids->empty()) return;
+  
+  // Focus the first window (or most recently focused in group)
+  int window_id = (*window_ids)[0];
+  
+  char cmd[256];
+  snprintf(cmd, sizeof(cmd), "niri msg action focus-window --id %d", window_id);
+  system(cmd);
+}
+
 // Update taskbar
 void wbcffi_update(void* instance_ptr) {
   auto* instance = static_cast<TaskbarInstance*>(instance_ptr);
 
-  // Get current windows
-  auto windows = get_niri_windows();
+  // Get current windows from Niri
+  auto niri_windows = get_niri_windows();
   
-  // Get focused window app_id
-  std::string focused_app_id = get_focused_app_id();
-
-  // Apply limit if max_icons > 0
-  if (instance->max_icons > 0 && windows.size() > (size_t)instance->max_icons) {
-    windows.resize(instance->max_icons);
+  // Update window map
+  std::map<int, Window> new_windows;
+  for (const auto& win : niri_windows) {
+    new_windows[win.id] = win;
+  }
+  instance->windows = new_windows;
+  
+  // Build groups (app_id -> window IDs)
+  std::map<std::string, std::vector<int>> app_groups;
+  std::map<std::string, bool> has_focused;
+  
+  for (const auto& pair : instance->windows) {
+    const Window& win = pair.second;
+    app_groups[win.app_id].push_back(win.id);
+    if (win.is_focused) {
+      has_focused[win.app_id] = true;
+    }
   }
   
-  // Sort windows based on active-first or active-last
-  if (!focused_app_id.empty() && (instance->active_first || instance->active_last)) {
-    auto focused_it = std::find_if(windows.begin(), windows.end(),
-      [&focused_app_id](const std::pair<std::string, int>& p) {
-        return p.first == focused_app_id;
-      });
-    
-    if (focused_it != windows.end()) {
-      auto focused_item = *focused_it;
-      windows.erase(focused_it);
-      
-      if (instance->active_first) {
-        windows.insert(windows.begin(), focused_item);
-      } else if (instance->active_last) {
-        windows.push_back(focused_item);
+  // Sort groups based on active-first or active-last
+  std::vector<std::string> ordered_apps;
+  for (const auto& pair : app_groups) {
+    ordered_apps.push_back(pair.first);
+  }
+  
+  if (instance->active_first) {
+    // Move focused app to front
+    for (auto it = ordered_apps.begin(); it != ordered_apps.end(); ++it) {
+      if (has_focused[*it]) {
+        std::string focused_app = *it;
+        ordered_apps.erase(it);
+        ordered_apps.insert(ordered_apps.begin(), focused_app);
+        break;
+      }
+    }
+  } else if (instance->active_last) {
+    // Move focused app to end
+    for (auto it = ordered_apps.begin(); it != ordered_apps.end(); ++it) {
+      if (has_focused[*it]) {
+        std::string focused_app = *it;
+        ordered_apps.erase(it);
+        ordered_apps.push_back(focused_app);
+        break;
       }
     }
   }
-
-  // Track which app_ids are active
-  std::map<std::string, bool> active_apps;
-  for (const auto& win : windows) {
-    active_apps[win.first] = true;
+  
+  // Apply max_icons limit
+  if (instance->max_icons > 0 && ordered_apps.size() > (size_t)instance->max_icons) {
+    ordered_apps.resize(instance->max_icons);
   }
-
-  // Remove buttons for closed apps
+  
+  // Remove groups that no longer exist
   std::vector<std::string> to_remove;
-  for (const auto& pair : instance->button_widgets) {
-    if (active_apps.find(pair.first) == active_apps.end()) {
+  for (auto& pair : instance->groups) {
+    if (app_groups.find(pair.first) == app_groups.end()) {
       to_remove.push_back(pair.first);
     }
   }
   for (const auto& app_id : to_remove) {
-    gtk_widget_destroy(instance->button_widgets[app_id]);
-    instance->button_widgets.erase(app_id);
-    instance->count_labels.erase(app_id);
+    if (instance->groups[app_id].button) {
+      gtk_widget_destroy(GTK_WIDGET(instance->groups[app_id].button));
+    }
+    instance->groups.erase(app_id);
   }
-
-  // Limit to max_icons (only if max_icons > 0, otherwise unlimited)
-  int icon_count = 0;
-  for (const auto& win : windows) {
-    if (instance->max_icons > 0 && icon_count >= instance->max_icons) break;
-
-    const std::string& app_id = win.first;
-    int count = win.second;
-
-    // Update existing button or create new
-    if (instance->button_widgets.find(app_id) != instance->button_widgets.end()) {
-      // Update count label if exists
-      if (instance->count_labels.find(app_id) != instance->count_labels.end()) {
-        char badge[16];
-        snprintf(badge, sizeof(badge), "%d", count);
-        gtk_label_set_text(instance->count_labels[app_id], badge);
+  
+  // Update or create buttons for each app
+  int position = 0;
+  for (const auto& app_id : ordered_apps) {
+    const auto& window_ids = app_groups[app_id];
+    int count = window_ids.size();
+    
+    // Build tooltip text
+    std::string tooltip;
+    for (size_t i = 0; i < window_ids.size() && i < 10; i++) {
+      const Window& win = instance->windows[window_ids[i]];
+      if (i > 0) tooltip += "\n";
+      tooltip += win.title.empty() ? win.app_id : win.title;
+    }
+    if (window_ids.size() > 10) {
+      tooltip += "\n... and " + std::to_string(window_ids.size() - 10) + " more";
+    }
+    
+    // Check if group exists
+    if (instance->groups.find(app_id) != instance->groups.end()) {
+      // Update existing group
+      Group& group = instance->groups[app_id];
+      group.window_ids = window_ids;
+      
+      // Update badge
+      if (group.badge) {
+        char badge_text[16];
+        snprintf(badge_text, sizeof(badge_text), "%d", count);
+        gtk_label_set_text(group.badge, badge_text);
         
-        // Show/hide label based on count AND group_windows setting
         if (instance->group_windows && count > 1) {
-          gtk_widget_show(GTK_WIDGET(instance->count_labels[app_id]));
+          gtk_widget_show(GTK_WIDGET(group.badge));
         } else {
-          gtk_widget_hide(GTK_WIDGET(instance->count_labels[app_id]));
+          gtk_widget_hide(GTK_WIDGET(group.badge));
         }
       }
       
       // Update active/focused CSS class
-      GtkWidget* button = instance->button_widgets[app_id];
-      GtkStyleContext* style_ctx = gtk_widget_get_style_context(button);
-      if (app_id == focused_app_id) {
-        gtk_style_context_add_class(style_ctx, "taskbar-button-active");
-      } else {
-        gtk_style_context_remove_class(style_ctx, "taskbar-button-active");
-      }
-      
-      // Reorder button to correct position if active-first or active-last is enabled
-      if (instance->active_first || instance->active_last) {
-        gtk_box_reorder_child(instance->container, button, icon_count);
+      if (group.button) {
+        GtkStyleContext* style_ctx = gtk_widget_get_style_context(GTK_WIDGET(group.button));
+        if (has_focused[app_id]) {
+          gtk_style_context_add_class(style_ctx, "taskbar-button-active");
+        } else {
+          gtk_style_context_remove_class(style_ctx, "taskbar-button-active");
+        }
+        
+        // Update tooltip
+        gtk_widget_set_tooltip_text(GTK_WIDGET(group.button), tooltip.c_str());
+        
+        // Update window IDs
+        std::vector<int>* ids = new std::vector<int>(window_ids);
+        g_object_set_data_full(G_OBJECT(group.button), "window_ids", ids, 
+                               [](gpointer data) { delete static_cast<std::vector<int>*>(data); });
+        
+        // Reorder if needed
+        gtk_box_reorder_child(instance->container, GTK_WIDGET(group.button), position);
       }
     } else {
-      // Create new button
+      // Create new group
+      Group new_group(app_id);
+      new_group.window_ids = window_ids;
+      
       GtkButton* button = GTK_BUTTON(gtk_button_new());
       gtk_button_set_relief(button, GTK_RELIEF_NONE);
+      new_group.button = button;
       
       // Add CSS class
       gtk_style_context_add_class(
@@ -526,67 +574,73 @@ void wbcffi_update(void* instance_ptr) {
         "taskbar-button"
       );
       
-      // Add active class if this is the focused window
-      if (app_id == focused_app_id) {
+      // Add active class if focused
+      if (has_focused[app_id]) {
         gtk_style_context_add_class(
           gtk_widget_get_style_context(GTK_WIDGET(button)),
           "taskbar-button-active"
         );
       }
       
-      // Use overlay to put badge on top of icon
+      // Set tooltip
+      gtk_widget_set_tooltip_text(GTK_WIDGET(button), tooltip.c_str());
+      
+      // Connect click handler
+      std::vector<int>* ids = new std::vector<int>(window_ids);
+      g_object_set_data_full(G_OBJECT(button), "window_ids", ids,
+                             [](gpointer data) { delete static_cast<std::vector<int>*>(data); });
+      g_signal_connect(button, "clicked", G_CALLBACK(on_button_clicked), instance);
+      
+      // Use overlay for badge
       GtkOverlay* overlay = GTK_OVERLAY(gtk_overlay_new());
       
-      // Icon as base
+      // Icon
       std::string icon_name = find_icon_path(app_id, instance);
       GtkImage* icon = GTK_IMAGE(gtk_image_new_from_icon_name(
           icon_name.c_str(), GTK_ICON_SIZE_LARGE_TOOLBAR));
       gtk_image_set_pixel_size(icon, instance->icon_size);
       gtk_container_add(GTK_CONTAINER(overlay), GTK_WIDGET(icon));
-
-      // Badge label as overlay (top-left corner, no margins)
-      char badge[16];
-      snprintf(badge, sizeof(badge), "%d", count);
-      GtkLabel* label = GTK_LABEL(gtk_label_new(badge));
+      new_group.icon = icon;
       
-      // Add CSS class to badge
+      // Badge
+      char badge_text[16];
+      snprintf(badge_text, sizeof(badge_text), "%d", count);
+      GtkLabel* badge = GTK_LABEL(gtk_label_new(badge_text));
+      new_group.badge = badge;
+      
       gtk_style_context_add_class(
-        gtk_widget_get_style_context(GTK_WIDGET(label)),
+        gtk_widget_get_style_context(GTK_WIDGET(badge)),
         "taskbar-badge"
       );
       
-      // Position badge at top-left corner with NO margins
-      gtk_widget_set_halign(GTK_WIDGET(label), GTK_ALIGN_START);
-      gtk_widget_set_valign(GTK_WIDGET(label), GTK_ALIGN_START);
-      gtk_widget_set_margin_start(GTK_WIDGET(label), 0);
-      gtk_widget_set_margin_top(GTK_WIDGET(label), 0);
-      gtk_widget_set_margin_end(GTK_WIDGET(label), 0);
-      gtk_widget_set_margin_bottom(GTK_WIDGET(label), 0);
+      gtk_widget_set_halign(GTK_WIDGET(badge), GTK_ALIGN_START);
+      gtk_widget_set_valign(GTK_WIDGET(badge), GTK_ALIGN_START);
+      gtk_widget_set_margin_start(GTK_WIDGET(badge), 0);
+      gtk_widget_set_margin_top(GTK_WIDGET(badge), 0);
+      gtk_widget_set_margin_end(GTK_WIDGET(badge), 0);
+      gtk_widget_set_margin_bottom(GTK_WIDGET(badge), 0);
       
-      gtk_overlay_add_overlay(overlay, GTK_WIDGET(label));
+      gtk_overlay_add_overlay(overlay, GTK_WIDGET(badge));
       
-      // Show/hide based on count AND group_windows setting
-      // Only show badge if grouping is enabled AND count > 1
       if (instance->group_windows && count > 1) {
-        gtk_widget_show(GTK_WIDGET(label));
+        gtk_widget_show(GTK_WIDGET(badge));
       } else {
-        gtk_widget_hide(GTK_WIDGET(label));
+        gtk_widget_hide(GTK_WIDGET(badge));
       }
-
+      
       gtk_container_add(GTK_CONTAINER(button), GTK_WIDGET(overlay));
       gtk_widget_show_all(GTK_WIDGET(button));
       
-      // If count is 1, explicitly hide the label after show_all
       if (!instance->group_windows || count == 1) {
-        gtk_widget_hide(GTK_WIDGET(label));
+        gtk_widget_hide(GTK_WIDGET(badge));
       }
-
+      
       gtk_box_pack_start(instance->container, GTK_WIDGET(button), FALSE, FALSE, 0);
-      instance->button_widgets[app_id] = GTK_WIDGET(button);
-      instance->count_labels[app_id] = label;
+      
+      instance->groups[app_id] = new_group;
     }
-
-    icon_count++;
+    
+    position++;
   }
 }
 
