@@ -45,10 +45,6 @@ struct TaskbarInstance {
   bool active_first;   // Show active/focused window first
   bool active_last;    // Show active/focused window last
   GtkOrientation orientation;
-  guint timeout_id;  // For periodic updates (fallback)
-  GIOChannel* event_channel;  // Niri event stream
-  guint event_watch_id;
-  FILE* event_stream;
 };
 
 // CFFI ABI version
@@ -56,8 +52,6 @@ size_t wbcffi_version = 2;
 
 // Forward declarations
 void wbcffi_update(void* instance_ptr);
-static gboolean on_timeout(gpointer data);
-static void start_event_stream(TaskbarInstance* instance);
 
 // Initialize module
 void* wbcffi_init(const wbcffi_init_info* init_info,
@@ -73,10 +67,6 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
   instance->active_first = false;  // Default
   instance->active_last = false;   // Default
   instance->orientation = GTK_ORIENTATION_HORIZONTAL;  // Default
-  instance->timeout_id = 0;
-  instance->event_channel = nullptr;
-  instance->event_watch_id = 0;
-  instance->event_stream = nullptr;
 
   // Parse config and detect orientation from Waybar's bar position
   std::string position = "";  // Will be set from Waybar bar config
@@ -185,10 +175,7 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
   // Trigger initial update
   wbcffi_update(instance);
   
-  // Start event-driven updates (or fallback to polling)
-  start_event_stream(instance);
-  
-  fprintf(stderr, "[HOOPOO TASKBAR] Initial update called, event stream or polling started\n");
+  fprintf(stderr, "[HOOPOO TASKBAR] Initial update called, waiting for external signals\n");
 
   return instance;
 }
@@ -196,23 +183,6 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
 // Cleanup
 void wbcffi_deinit(void* instance_ptr) {
   auto* instance = static_cast<TaskbarInstance*>(instance_ptr);
-  
-  // Stop event stream
-  if (instance->event_watch_id > 0) {
-    g_source_remove(instance->event_watch_id);
-  }
-  if (instance->event_channel) {
-    g_io_channel_shutdown(instance->event_channel, FALSE, nullptr);
-    g_io_channel_unref(instance->event_channel);
-  }
-  if (instance->event_stream) {
-    pclose(instance->event_stream);
-  }
-  
-  // Stop periodic updates fallback
-  if (instance->timeout_id > 0) {
-    g_source_remove(instance->timeout_id);
-  }
   
   // Clear caches
   instance->icon_cache.clear();
@@ -225,6 +195,12 @@ void wbcffi_deinit(void* instance_ptr) {
   instance->count_labels.clear();
 
   delete instance;
+}
+
+// Handle POSIX signals from Waybar
+void wbcffi_refresh(void* instance_ptr, int signal) {
+  fprintf(stderr, "[HOOPOO TASKBAR] Received signal %d, updating...\n", signal);
+  wbcffi_update(instance_ptr);
 }
 
 // Query Niri windows - returns app_id, count, and focused app_id
@@ -447,81 +423,6 @@ static std::string find_icon_path(const std::string& app_id, TaskbarInstance* in
   // Fallback: return app_id anyway and cache it
   instance->icon_cache[app_id] = app_id;
   return app_id;
-}
-
-// Event stream callback - called when Niri sends an event
-static gboolean on_event_stream_data(GIOChannel* channel, GIOCondition condition, gpointer data) {
-  auto* instance = static_cast<TaskbarInstance*>(data);
-  
-  if (condition & (G_IO_HUP | G_IO_ERR)) {
-    fprintf(stderr, "[HOOPOO TASKBAR] Event stream closed, falling back to polling\n");
-    // Restart polling as fallback
-    if (instance->timeout_id == 0) {
-      instance->timeout_id = g_timeout_add(100, on_timeout, instance);
-    }
-    return G_SOURCE_REMOVE;
-  }
-  
-  if (condition & G_IO_IN) {
-    gchar* line = nullptr;
-    gsize length = 0;
-    GError* error = nullptr;
-    
-    GIOStatus status = g_io_channel_read_line(channel, &line, &length, nullptr, &error);
-    
-    if (status == G_IO_STATUS_NORMAL && line) {
-      // Parse event JSON to check if it's WindowsChanged or WorkspacesChanged
-      bool should_update = (strstr(line, "WindowsChanged") != nullptr || 
-                            strstr(line, "WorkspacesChanged") != nullptr ||
-                            strstr(line, "WindowFocusChanged") != nullptr ||
-                            strstr(line, "WindowOpenedOrChanged") != nullptr ||
-                            strstr(line, "WindowClosedOrChanged") != nullptr);
-      
-      if (should_update) {
-        fprintf(stderr, "[HOOPOO TASKBAR] Event received, updating...\n");
-        wbcffi_update(instance);
-      }
-      g_free(line);
-    }
-    
-    if (error) {
-      fprintf(stderr, "[HOOPOO TASKBAR] Event stream read error: %s\n", error->message);
-      g_error_free(error);
-    }
-  }
-  
-  return G_SOURCE_CONTINUE;
-}
-
-// Start Niri event stream
-static void start_event_stream(TaskbarInstance* instance) {
-  // Try to start event stream
-  instance->event_stream = popen("niri msg -j event-stream 2>/dev/null", "r");
-  if (!instance->event_stream) {
-    fprintf(stderr, "[HOOPOO TASKBAR] Failed to start event stream, using polling fallback\n");
-    instance->timeout_id = g_timeout_add(100, on_timeout, instance);
-    return;
-  }
-  
-  int fd = fileno(instance->event_stream);
-  instance->event_channel = g_io_channel_unix_new(fd);
-  g_io_channel_set_encoding(instance->event_channel, nullptr, nullptr);
-  // Don't set buffered to FALSE when using read_line
-  
-  instance->event_watch_id = g_io_add_watch(
-    instance->event_channel,
-    (GIOCondition)(G_IO_IN | G_IO_HUP | G_IO_ERR),
-    on_event_stream_data,
-    instance
-  );
-  
-  fprintf(stderr, "[HOOPOO TASKBAR] Event stream started\n");
-}
-
-// Periodic update callback (fallback)
-static gboolean on_timeout(gpointer data) {
-  wbcffi_update(data);
-  return G_SOURCE_CONTINUE;  // Keep calling
 }
 
 // Update taskbar

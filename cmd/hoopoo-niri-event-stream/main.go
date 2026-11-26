@@ -93,6 +93,7 @@ func main() {
 	// Register handlers
 	dispatcher.Register(&MonitorRecoveryHandler{})
 	dispatcher.Register(NewWaybarTitleHandler())
+	dispatcher.Register(&WaybarTaskbarHandler{})
 
 	if err := dispatcher.Start(); err != nil {
 		fmt.Fprintf(os.Stderr, "Dispatcher error: %v\n", err)
