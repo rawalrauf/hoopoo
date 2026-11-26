@@ -37,11 +37,15 @@ struct Window {
   int id;
   std::string app_id;
   std::string title;
+  int pid;
+  int workspace_id;
   bool is_focused;
   
-  Window() : id(0), is_focused(false) {}
-  Window(int window_id, const std::string& app, const std::string& win_title, bool focused)
-    : id(window_id), app_id(app), title(win_title), is_focused(focused) {}
+  Window() : id(0), pid(0), workspace_id(0), is_focused(false) {}
+  Window(int window_id, const std::string& app, const std::string& win_title, 
+         int process_id, int ws_id, bool focused)
+    : id(window_id), app_id(app), title(win_title), pid(process_id), 
+      workspace_id(ws_id), is_focused(focused) {}
 };
 
 // Group data - one button per app_id
@@ -286,11 +290,13 @@ static std::vector<Window> get_niri_windows() {
         int id = json_object_get_int_member(obj, "id");
         const char* app_id = json_object_get_string_member(obj, "app_id");
         const char* title = json_object_get_string_member(obj, "title");
+        int pid = json_object_get_int_member(obj, "pid");
+        int workspace_id = json_object_get_int_member(obj, "workspace_id");
         bool is_focused = json_object_has_member(obj, "is_focused") && 
                           json_object_get_boolean_member(obj, "is_focused");
         
         if (app_id && strlen(app_id) > 0) {
-          windows.emplace_back(id, app_id, title ? title : "", is_focused);
+          windows.emplace_back(id, app_id, title ? title : "", pid, workspace_id, is_focused);
         }
       }
     }
@@ -576,13 +582,34 @@ void wbcffi_update(void* instance_ptr) {
         const Window& win = instance->windows[window_ids[i]];
         if (i > 0) tooltip += "\n";
         
-        // Simple template replacement for {title}
+        // Template replacement for {title}, {app_id}, {pid}, {workspace_id}
         std::string formatted = instance->tooltip_format;
+        
+        // Replace {title}
         size_t pos = formatted.find("{title}");
         if (pos != std::string::npos) {
           std::string title_text = win.title.empty() ? win.app_id : win.title;
           formatted.replace(pos, 7, title_text);
         }
+        
+        // Replace {app_id}
+        pos = formatted.find("{app_id}");
+        if (pos != std::string::npos) {
+          formatted.replace(pos, 8, win.app_id);
+        }
+        
+        // Replace {pid}
+        pos = formatted.find("{pid}");
+        if (pos != std::string::npos) {
+          formatted.replace(pos, 5, std::to_string(win.pid));
+        }
+        
+        // Replace {workspace_id}
+        pos = formatted.find("{workspace_id}");
+        if (pos != std::string::npos) {
+          formatted.replace(pos, 14, std::to_string(win.workspace_id));
+        }
+        
         tooltip += formatted;
       }
       if (window_ids.size() > 10) {
@@ -670,17 +697,6 @@ void wbcffi_update(void* instance_ptr) {
       // Connect button press for middle click
       g_signal_connect(button, "button-press-event", G_CALLBACK(on_button_press), instance);
       
-      // Set cursor to pointer when button is realized
-      g_signal_connect(button, "realize", G_CALLBACK(+[](GtkWidget* widget, gpointer) {
-        GdkDisplay* display = gdk_display_get_default();
-        GdkCursor* cursor = gdk_cursor_new_from_name(display, "pointer");
-        GdkWindow* window = gtk_widget_get_window(widget);
-        if (window && cursor) {
-          gdk_window_set_cursor(window, cursor);
-          g_object_unref(cursor);
-        }
-      }), nullptr);
-      
       // Use overlay for badge
       GtkOverlay* overlay = GTK_OVERLAY(gtk_overlay_new());
       
@@ -720,6 +736,19 @@ void wbcffi_update(void* instance_ptr) {
       
       gtk_container_add(GTK_CONTAINER(button), GTK_WIDGET(overlay));
       gtk_widget_show_all(GTK_WIDGET(button));
+      
+      // Set cursor to pointer after widget is realized
+      g_signal_connect(button, "realize", G_CALLBACK(+[](GtkWidget* widget, gpointer) {
+        GdkWindow* window = gtk_widget_get_window(widget);
+        if (window) {
+          GdkDisplay* display = gdk_window_get_display(window);
+          GdkCursor* cursor = gdk_cursor_new_from_name(display, "pointer");
+          if (cursor) {
+            gdk_window_set_cursor(window, cursor);
+            g_object_unref(cursor);
+          }
+        }
+      }), nullptr);
       
       if (!instance->group_windows || count == 1) {
         gtk_widget_hide(GTK_WIDGET(badge));
