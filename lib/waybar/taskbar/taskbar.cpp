@@ -38,13 +38,17 @@ struct TaskbarInstance {
   GtkBox* container;
   std::map<std::string, GtkWidget*> button_widgets;  // app_id -> button widget
   std::map<std::string, GtkLabel*> count_labels;     // app_id -> count label
+  std::map<std::string, std::string> icon_cache;     // app_id -> icon_name (cache icons)
   int max_icons;
   int icon_size;
   bool group_windows;
   bool active_first;   // Show active/focused window first
   bool active_last;    // Show active/focused window last
   GtkOrientation orientation;
-  guint timeout_id;  // For periodic updates
+  guint timeout_id;  // For periodic updates (fallback)
+  GIOChannel* event_channel;  // Niri event stream
+  guint event_watch_id;
+  FILE* event_stream;
 };
 
 // CFFI ABI version
@@ -53,6 +57,7 @@ size_t wbcffi_version = 2;
 // Forward declarations
 void wbcffi_update(void* instance_ptr);
 static gboolean on_timeout(gpointer data);
+static void start_event_stream(TaskbarInstance* instance);
 
 // Initialize module
 void* wbcffi_init(const wbcffi_init_info* init_info,
@@ -69,6 +74,9 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
   instance->active_last = false;   // Default
   instance->orientation = GTK_ORIENTATION_HORIZONTAL;  // Default
   instance->timeout_id = 0;
+  instance->event_channel = nullptr;
+  instance->event_watch_id = 0;
+  instance->event_stream = nullptr;
 
   // Parse config and detect orientation from Waybar's bar position
   std::string position = "";  // Will be set from Waybar bar config
@@ -177,10 +185,10 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
   // Trigger initial update
   wbcffi_update(instance);
   
-  // Set up periodic updates (every 100ms for fast response)
-  instance->timeout_id = g_timeout_add(100, on_timeout, instance);
+  // Start event-driven updates (or fallback to polling)
+  start_event_stream(instance);
   
-  fprintf(stderr, "[HOOPOO TASKBAR] Initial update called, periodic updates started\n");
+  fprintf(stderr, "[HOOPOO TASKBAR] Initial update called, event stream or polling started\n");
 
   return instance;
 }
@@ -189,10 +197,25 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
 void wbcffi_deinit(void* instance_ptr) {
   auto* instance = static_cast<TaskbarInstance*>(instance_ptr);
   
-  // Stop periodic updates
+  // Stop event stream
+  if (instance->event_watch_id > 0) {
+    g_source_remove(instance->event_watch_id);
+  }
+  if (instance->event_channel) {
+    g_io_channel_shutdown(instance->event_channel, FALSE, nullptr);
+    g_io_channel_unref(instance->event_channel);
+  }
+  if (instance->event_stream) {
+    pclose(instance->event_stream);
+  }
+  
+  // Stop periodic updates fallback
   if (instance->timeout_id > 0) {
     g_source_remove(instance->timeout_id);
   }
+  
+  // Clear caches
+  instance->icon_cache.clear();
   
   // Clear buttons
   for (auto& pair : instance->button_widgets) {
@@ -354,20 +377,28 @@ static std::string get_icon_from_desktop_file(const std::string& desktop_file) {
   return "";
 }
 
-static std::string find_icon_path(const std::string& app_id) {
+static std::string find_icon_path(const std::string& app_id, TaskbarInstance* instance) {
+  // Check cache first
+  if (instance->icon_cache.find(app_id) != instance->icon_cache.end()) {
+    return instance->icon_cache[app_id];
+  }
+  
   GtkIconTheme* theme = gtk_icon_theme_get_default();
+  std::string icon_name;
   
   // 1. Try to find desktop file and get icon name
   std::string desktop_file = find_desktop_file(app_id);
   if (!desktop_file.empty()) {
-    std::string icon_name = get_icon_from_desktop_file(desktop_file);
+    icon_name = get_icon_from_desktop_file(desktop_file);
     if (!icon_name.empty()) {
       // If icon name is absolute path, return it directly
       if (icon_name[0] == '/') {
+        instance->icon_cache[app_id] = icon_name;
         return icon_name;
       }
       // Otherwise, it's an icon name - GTK will find it
       if (gtk_icon_theme_has_icon(theme, icon_name.c_str())) {
+        instance->icon_cache[app_id] = icon_name;
         return icon_name;
       }
     }
@@ -375,18 +406,21 @@ static std::string find_icon_path(const std::string& app_id) {
   
   // 2. Try app_id directly
   if (gtk_icon_theme_has_icon(theme, app_id.c_str())) {
+    instance->icon_cache[app_id] = app_id;
     return app_id;
   }
 
   // 3. Try lowercase
   std::string lower_id = toLowerCase(app_id);
   if (gtk_icon_theme_has_icon(theme, lower_id.c_str())) {
+    instance->icon_cache[app_id] = lower_id;
     return lower_id;
   }
 
   // 4. Try with -desktop suffix
   std::string desktop_id = app_id + "-desktop";
   if (gtk_icon_theme_has_icon(theme, desktop_id.c_str())) {
+    instance->icon_cache[app_id] = desktop_id;
     return desktop_id;
   }
   
@@ -395,6 +429,7 @@ static std::string find_icon_path(const std::string& app_id) {
   if (space_pos != std::string::npos) {
     std::string first_word = toLowerCase(app_id.substr(0, space_pos));
     if (gtk_icon_theme_has_icon(theme, first_word.c_str())) {
+      instance->icon_cache[app_id] = first_word;
       return first_word;
     }
   }
@@ -404,15 +439,86 @@ static std::string find_icon_path(const std::string& app_id) {
   if (dash_pos != std::string::npos) {
     std::string first_word = toLowerCase(app_id.substr(0, dash_pos));
     if (gtk_icon_theme_has_icon(theme, first_word.c_str())) {
+      instance->icon_cache[app_id] = first_word;
       return first_word;
     }
   }
 
-  // Fallback: return app_id anyway
+  // Fallback: return app_id anyway and cache it
+  instance->icon_cache[app_id] = app_id;
   return app_id;
 }
 
-// Periodic update callback
+// Event stream callback - called when Niri sends an event
+static gboolean on_event_stream_data(GIOChannel* channel, GIOCondition condition, gpointer data) {
+  auto* instance = static_cast<TaskbarInstance*>(data);
+  
+  if (condition & (G_IO_HUP | G_IO_ERR)) {
+    fprintf(stderr, "[HOOPOO TASKBAR] Event stream closed, falling back to polling\n");
+    // Restart polling as fallback
+    if (instance->timeout_id == 0) {
+      instance->timeout_id = g_timeout_add(100, on_timeout, instance);
+    }
+    return G_SOURCE_REMOVE;
+  }
+  
+  if (condition & G_IO_IN) {
+    gchar* line = nullptr;
+    gsize length = 0;
+    GError* error = nullptr;
+    
+    GIOStatus status = g_io_channel_read_line(channel, &line, &length, nullptr, &error);
+    
+    if (status == G_IO_STATUS_NORMAL && line) {
+      // Parse event JSON to check if it's WindowsChanged or WorkspacesChanged
+      bool should_update = (strstr(line, "WindowsChanged") != nullptr || 
+                            strstr(line, "WorkspacesChanged") != nullptr ||
+                            strstr(line, "WindowFocusChanged") != nullptr ||
+                            strstr(line, "WindowOpenedOrChanged") != nullptr ||
+                            strstr(line, "WindowClosedOrChanged") != nullptr);
+      
+      if (should_update) {
+        fprintf(stderr, "[HOOPOO TASKBAR] Event received, updating...\n");
+        wbcffi_update(instance);
+      }
+      g_free(line);
+    }
+    
+    if (error) {
+      fprintf(stderr, "[HOOPOO TASKBAR] Event stream read error: %s\n", error->message);
+      g_error_free(error);
+    }
+  }
+  
+  return G_SOURCE_CONTINUE;
+}
+
+// Start Niri event stream
+static void start_event_stream(TaskbarInstance* instance) {
+  // Try to start event stream
+  instance->event_stream = popen("niri msg -j event-stream 2>/dev/null", "r");
+  if (!instance->event_stream) {
+    fprintf(stderr, "[HOOPOO TASKBAR] Failed to start event stream, using polling fallback\n");
+    instance->timeout_id = g_timeout_add(100, on_timeout, instance);
+    return;
+  }
+  
+  int fd = fileno(instance->event_stream);
+  instance->event_channel = g_io_channel_unix_new(fd);
+  g_io_channel_set_encoding(instance->event_channel, nullptr, nullptr);
+  // Don't set buffered to FALSE when using read_line
+  
+  instance->event_watch_id = g_io_add_watch(
+    instance->event_channel,
+    (GIOCondition)(G_IO_IN | G_IO_HUP | G_IO_ERR),
+    on_event_stream_data,
+    instance
+  );
+  
+  fprintf(stderr, "[HOOPOO TASKBAR] Event stream started\n");
+}
+
+// Periodic update callback (fallback)
 static gboolean on_timeout(gpointer data) {
   wbcffi_update(data);
   return G_SOURCE_CONTINUE;  // Keep calling
@@ -471,10 +577,10 @@ void wbcffi_update(void* instance_ptr) {
     instance->count_labels.erase(app_id);
   }
 
-  // Limit to max_icons
+  // Limit to max_icons (only if max_icons > 0, otherwise unlimited)
   int icon_count = 0;
   for (const auto& win : windows) {
-    if (icon_count >= instance->max_icons) break;
+    if (instance->max_icons > 0 && icon_count >= instance->max_icons) break;
 
     const std::string& app_id = win.first;
     int count = win.second;
@@ -503,6 +609,11 @@ void wbcffi_update(void* instance_ptr) {
       } else {
         gtk_style_context_remove_class(style_ctx, "taskbar-button-active");
       }
+      
+      // Reorder button to correct position if active-first or active-last is enabled
+      if (instance->active_first || instance->active_last) {
+        gtk_box_reorder_child(instance->container, button, icon_count);
+      }
     } else {
       // Create new button
       GtkButton* button = GTK_BUTTON(gtk_button_new());
@@ -526,7 +637,7 @@ void wbcffi_update(void* instance_ptr) {
       GtkOverlay* overlay = GTK_OVERLAY(gtk_overlay_new());
       
       // Icon as base
-      std::string icon_name = find_icon_path(app_id);
+      std::string icon_name = find_icon_path(app_id, instance);
       GtkImage* icon = GTK_IMAGE(gtk_image_new_from_icon_name(
           icon_name.c_str(), GTK_ICON_SIZE_LARGE_TOOLBAR));
       gtk_image_set_pixel_size(icon, instance->icon_size);
