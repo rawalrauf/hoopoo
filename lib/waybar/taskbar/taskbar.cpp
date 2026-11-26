@@ -68,6 +68,10 @@ struct TaskbarInstance {
   bool group_windows;
   bool active_first;   // Show active/focused window first
   bool active_last;    // Show active/focused window last
+  bool tooltip_enabled;
+  std::string tooltip_format;
+  bool click_activate;         // Click to activate window
+  bool middle_click_close;     // Middle click to close window
   GtkOrientation orientation;
 };
 
@@ -90,6 +94,10 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
   instance->group_windows = true;  // Default
   instance->active_first = false;  // Default
   instance->active_last = false;   // Default
+  instance->tooltip_enabled = true;  // Default
+  instance->tooltip_format = "{title}";  // Default
+  instance->click_activate = true;  // Default
+  instance->middle_click_close = false;  // Default
   instance->orientation = GTK_ORIENTATION_HORIZONTAL;  // Default
 
   // Parse config and detect orientation from Waybar's bar position
@@ -126,6 +134,29 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
       val.erase(std::remove(val.begin(), val.end(), '\n'), val.end());
       instance->active_last = (val == "true");
       fprintf(stderr, "[HOOPOO TASKBAR] Parsed active-last: %s\n", instance->active_last ? "true" : "false");
+    } else if (strcmp(key, "tooltip") == 0) {
+      std::string val = value;
+      val.erase(std::remove(val.begin(), val.end(), '"'), val.end());
+      val.erase(std::remove(val.begin(), val.end(), ' '), val.end());
+      val.erase(std::remove(val.begin(), val.end(), '\n'), val.end());
+      instance->tooltip_enabled = (val == "true");
+    } else if (strcmp(key, "tooltip-format") == 0) {
+      std::string val = value;
+      val.erase(std::remove(val.begin(), val.end(), '"'), val.end());
+      val.erase(std::remove(val.begin(), val.end(), '\n'), val.end());
+      instance->tooltip_format = val;
+    } else if (strcmp(key, "click-activate") == 0) {
+      std::string val = value;
+      val.erase(std::remove(val.begin(), val.end(), '"'), val.end());
+      val.erase(std::remove(val.begin(), val.end(), ' '), val.end());
+      val.erase(std::remove(val.begin(), val.end(), '\n'), val.end());
+      instance->click_activate = (val == "true");
+    } else if (strcmp(key, "middle-click-close") == 0) {
+      std::string val = value;
+      val.erase(std::remove(val.begin(), val.end(), '"'), val.end());
+      val.erase(std::remove(val.begin(), val.end(), ' '), val.end());
+      val.erase(std::remove(val.begin(), val.end(), '\n'), val.end());
+      instance->middle_click_close = (val == "true");
     }
   }
 
@@ -414,7 +445,11 @@ static std::string find_icon_path(const std::string& app_id, TaskbarInstance* in
 }
 
 // Click handler - focus window
-static void on_button_clicked(GtkButton* button, gpointer /*user_data*/) {
+static void on_button_clicked(GtkButton* button, gpointer user_data) {
+  auto* instance = static_cast<TaskbarInstance*>(user_data);
+  
+  if (!instance->click_activate) return;
+  
   // Get window IDs from button data
   gpointer data = g_object_get_data(G_OBJECT(button), "window_ids");
   if (!data) return;
@@ -428,6 +463,31 @@ static void on_button_clicked(GtkButton* button, gpointer /*user_data*/) {
   char cmd[256];
   snprintf(cmd, sizeof(cmd), "niri msg action focus-window --id %d", window_id);
   system(cmd);
+}
+
+// Middle click handler - close window
+static gboolean on_button_press(GtkWidget* widget, GdkEventButton* event, gpointer user_data) {
+  auto* instance = static_cast<TaskbarInstance*>(user_data);
+  
+  if (event->button == 2 && instance->middle_click_close) {  // Middle click
+    // Get window IDs from button data
+    gpointer data = g_object_get_data(G_OBJECT(widget), "window_ids");
+    if (!data) return FALSE;
+    
+    std::vector<int>* window_ids = static_cast<std::vector<int>*>(data);
+    if (window_ids->empty()) return FALSE;
+    
+    // Close the first window
+    int window_id = (*window_ids)[0];
+    
+    char cmd[256];
+    snprintf(cmd, sizeof(cmd), "niri msg action close-window --id %d", window_id);
+    system(cmd);
+    
+    return TRUE;  // Event handled
+  }
+  
+  return FALSE;  // Let other handlers process
 }
 
 // Update taskbar
@@ -509,15 +569,25 @@ void wbcffi_update(void* instance_ptr) {
     const auto& window_ids = app_groups[app_id];
     int count = window_ids.size();
     
-    // Build tooltip text
+    // Build tooltip text using tooltip_format
     std::string tooltip;
-    for (size_t i = 0; i < window_ids.size() && i < 10; i++) {
-      const Window& win = instance->windows[window_ids[i]];
-      if (i > 0) tooltip += "\n";
-      tooltip += win.title.empty() ? win.app_id : win.title;
-    }
-    if (window_ids.size() > 10) {
-      tooltip += "\n... and " + std::to_string(window_ids.size() - 10) + " more";
+    if (instance->tooltip_enabled && !instance->tooltip_format.empty()) {
+      for (size_t i = 0; i < window_ids.size() && i < 10; i++) {
+        const Window& win = instance->windows[window_ids[i]];
+        if (i > 0) tooltip += "\n";
+        
+        // Simple template replacement for {title}
+        std::string formatted = instance->tooltip_format;
+        size_t pos = formatted.find("{title}");
+        if (pos != std::string::npos) {
+          std::string title_text = win.title.empty() ? win.app_id : win.title;
+          formatted.replace(pos, 7, title_text);
+        }
+        tooltip += formatted;
+      }
+      if (window_ids.size() > 10) {
+        tooltip += "\n... and " + std::to_string(window_ids.size() - 10) + " more";
+      }
     }
     
     // Check if group exists
@@ -549,7 +619,11 @@ void wbcffi_update(void* instance_ptr) {
         }
         
         // Update tooltip
-        gtk_widget_set_tooltip_text(GTK_WIDGET(group.button), tooltip.c_str());
+        if (instance->tooltip_enabled && !tooltip.empty()) {
+          gtk_widget_set_tooltip_text(GTK_WIDGET(group.button), tooltip.c_str());
+        } else {
+          gtk_widget_set_has_tooltip(GTK_WIDGET(group.button), FALSE);
+        }
         
         // Update window IDs
         std::vector<int>* ids = new std::vector<int>(window_ids);
@@ -583,13 +657,29 @@ void wbcffi_update(void* instance_ptr) {
       }
       
       // Set tooltip
-      gtk_widget_set_tooltip_text(GTK_WIDGET(button), tooltip.c_str());
+      if (instance->tooltip_enabled && !tooltip.empty()) {
+        gtk_widget_set_tooltip_text(GTK_WIDGET(button), tooltip.c_str());
+      }
       
       // Connect click handler
       std::vector<int>* ids = new std::vector<int>(window_ids);
       g_object_set_data_full(G_OBJECT(button), "window_ids", ids,
                              [](gpointer data) { delete static_cast<std::vector<int>*>(data); });
       g_signal_connect(button, "clicked", G_CALLBACK(on_button_clicked), instance);
+      
+      // Connect button press for middle click
+      g_signal_connect(button, "button-press-event", G_CALLBACK(on_button_press), instance);
+      
+      // Set cursor to pointer when button is realized
+      g_signal_connect(button, "realize", G_CALLBACK(+[](GtkWidget* widget, gpointer) {
+        GdkDisplay* display = gdk_display_get_default();
+        GdkCursor* cursor = gdk_cursor_new_from_name(display, "pointer");
+        GdkWindow* window = gtk_widget_get_window(widget);
+        if (window && cursor) {
+          gdk_window_set_cursor(window, cursor);
+          g_object_unref(cursor);
+        }
+      }), nullptr);
       
       // Use overlay for badge
       GtkOverlay* overlay = GTK_OVERLAY(gtk_overlay_new());
