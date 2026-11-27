@@ -7,6 +7,7 @@
 
 #include <gtk/gtk.h>
 #include <json-glib/json-glib.h>
+#include <gio/gdesktopappinfo.h>
 #include <cstdio>
 #include <cstring>
 #include <memory>
@@ -222,11 +223,8 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
   instance->container = GTK_BOX(gtk_box_new(instance->orientation, 4));
   gtk_widget_show(GTK_WIDGET(instance->container));
   
-  // Add CSS class for styling
-  gtk_style_context_add_class(
-    gtk_widget_get_style_context(GTK_WIDGET(instance->container)),
-    "taskbar-container"
-  );
+  // Set widget name for CSS styling (#taskbar)
+  gtk_widget_set_name(GTK_WIDGET(instance->container), "taskbar");
 
   // Add to Waybar
   gtk_container_add(root, GTK_WIDGET(instance->container));
@@ -322,39 +320,60 @@ static std::string find_desktop_file(const std::string& app_id) {
     "/usr/share"
   };
 
+  std::vector<std::string> app_folders = {
+    "applications/",
+    "applications/kde/",
+    "applications/org.kde."
+  };
+
   for (const auto& data_dir : data_dirs) {
-    std::string app_dir = data_dir + "/applications/";
-    
-    // Try exact match
-    std::string desktop_file = app_dir + app_id + ".desktop";
-    if (g_file_test(desktop_file.c_str(), G_FILE_TEST_EXISTS)) {
-      return desktop_file;
+    for (const auto& app_folder : app_folders) {
+      std::string app_dir = data_dir + "/" + app_folder;
+      
+      // Try exact match
+      std::string desktop_file = app_dir + app_id + ".desktop";
+      if (g_file_test(desktop_file.c_str(), G_FILE_TEST_EXISTS)) {
+        return desktop_file;
+      }
+      
+      // Try lowercase
+      std::string lower_desktop = app_dir + toLowerCase(app_id) + ".desktop";
+      if (g_file_test(lower_desktop.c_str(), G_FILE_TEST_EXISTS)) {
+        return lower_desktop;
+      }
     }
-    
-    // Try lowercase
-    std::string lower_desktop = app_dir + toLowerCase(app_id) + ".desktop";
-    if (g_file_test(lower_desktop.c_str(), G_FILE_TEST_EXISTS)) {
-      return lower_desktop;
-    }
-    
-    // Try searching for files ending with app_id.desktop
-    // (catches org.codeberg.dnkl.footclient.desktop for "footclient")
-    GDir* dir = g_dir_open(app_dir.c_str(), 0, nullptr);
-    if (dir) {
-      const char* filename;
-      while ((filename = g_dir_read_name(dir))) {
-        std::string full_name = filename;
-        std::string suffix = app_id + ".desktop";
-        std::string suffix_lower = toLowerCase(app_id) + ".desktop";
-        
-        if (full_name.size() >= suffix.size() &&
-            (full_name.compare(full_name.size() - suffix.size(), suffix.size(), suffix) == 0 ||
-             full_name.compare(full_name.size() - suffix_lower.size(), suffix_lower.size(), suffix_lower) == 0)) {
-          g_dir_close(dir);
-          return app_dir + full_name;
+  }
+  
+  // Last resort: use g_desktop_app_info_search() for fuzzy matching
+  // This catches cases like org.hoopoo.disk-usage → org.omarchy.disk-usage.desktop
+  if (g_utf8_validate(app_id.c_str(), app_id.size(), nullptr)) {
+    gchar*** desktop_list = g_desktop_app_info_search(app_id.c_str());
+    if (desktop_list && desktop_list[0] && desktop_list[0][0]) {
+      std::string result;
+      
+      // Try to find best match
+      for (size_t i = 0; desktop_list[0][i]; i++) {
+        GDesktopAppInfo* app_info = g_desktop_app_info_new(desktop_list[0][i]);
+        if (app_info) {
+          const char* filename = g_desktop_app_info_get_filename(app_info);
+          if (filename) {
+            result = filename;
+            g_object_unref(app_info);
+            break;
+          }
+          g_object_unref(app_info);
         }
       }
-      g_dir_close(dir);
+      
+      // Free the search results
+      for (size_t group = 0; desktop_list[group]; group++) {
+        g_strfreev(desktop_list[group]);
+      }
+      g_free(desktop_list);
+      
+      if (!result.empty()) {
+        return result;
+      }
     }
   }
   
@@ -425,7 +444,23 @@ static std::string find_icon_path(const std::string& app_id, TaskbarInstance* in
     return desktop_id;
   }
   
-  // 5. Try first word before space
+  // 5. Try last part after dot (org.hoopoo.disk-usage → disk-usage)
+  size_t last_dot_pos = app_id.rfind('.');
+  if (last_dot_pos != std::string::npos && last_dot_pos < app_id.size() - 1) {
+    std::string last_part = app_id.substr(last_dot_pos + 1);
+    if (gtk_icon_theme_has_icon(theme, last_part.c_str())) {
+      instance->icon_cache[app_id] = last_part;
+      return last_part;
+    }
+    // Try lowercase version
+    std::string last_part_lower = toLowerCase(last_part);
+    if (gtk_icon_theme_has_icon(theme, last_part_lower.c_str())) {
+      instance->icon_cache[app_id] = last_part_lower;
+      return last_part_lower;
+    }
+  }
+  
+  // 6. Try first word before space
   size_t space_pos = app_id.find(' ');
   if (space_pos != std::string::npos) {
     std::string first_word = toLowerCase(app_id.substr(0, space_pos));
@@ -435,7 +470,7 @@ static std::string find_icon_path(const std::string& app_id, TaskbarInstance* in
     }
   }
   
-  // 6. Try first word before dash
+  // 7. Try first word before dash
   size_t dash_pos = app_id.find('-');
   if (dash_pos != std::string::npos) {
     std::string first_word = toLowerCase(app_id.substr(0, dash_pos));
@@ -640,9 +675,9 @@ void wbcffi_update(void* instance_ptr) {
       if (group.button) {
         GtkStyleContext* style_ctx = gtk_widget_get_style_context(GTK_WIDGET(group.button));
         if (has_focused[app_id]) {
-          gtk_style_context_add_class(style_ctx, "taskbar-button-active");
+          gtk_style_context_add_class(style_ctx, "active");
         } else {
-          gtk_style_context_remove_class(style_ctx, "taskbar-button-active");
+          gtk_style_context_remove_class(style_ctx, "active");
         }
         
         // Update tooltip
@@ -669,17 +704,13 @@ void wbcffi_update(void* instance_ptr) {
       gtk_button_set_relief(button, GTK_RELIEF_NONE);
       new_group.button = button;
       
-      // Add CSS class
-      gtk_style_context_add_class(
-        gtk_widget_get_style_context(GTK_WIDGET(button)),
-        "taskbar-button"
-      );
+      // No CSS classes - styling via widget name (#taskbar button)
       
       // Add active class if focused
       if (has_focused[app_id]) {
         gtk_style_context_add_class(
           gtk_widget_get_style_context(GTK_WIDGET(button)),
-          "taskbar-button-active"
+          "active"
         );
       }
       
@@ -700,11 +731,38 @@ void wbcffi_update(void* instance_ptr) {
       // Use overlay for badge
       GtkOverlay* overlay = GTK_OVERLAY(gtk_overlay_new());
       
-      // Icon
+      // Icon - handle both icon names and absolute paths
       std::string icon_name = find_icon_path(app_id, instance);
-      GtkImage* icon = GTK_IMAGE(gtk_image_new_from_icon_name(
-          icon_name.c_str(), GTK_ICON_SIZE_LARGE_TOOLBAR));
-      gtk_image_set_pixel_size(icon, instance->icon_size);
+      GtkImage* icon;
+      
+      if (!icon_name.empty() && icon_name[0] == '/') {
+        // Absolute path - load from file with proper scaling
+        // Get scale factor for HiDPI support
+        int scale_factor = gtk_widget_get_scale_factor(GTK_WIDGET(instance->container));
+        int scaled_size = instance->icon_size * scale_factor;
+        
+        GdkPixbuf* pixbuf = gdk_pixbuf_new_from_file_at_scale(
+            icon_name.c_str(), scaled_size, scaled_size, TRUE, nullptr);
+        if (pixbuf) {
+          // Create cairo surface with proper scale factor
+          cairo_surface_t* surface = gdk_cairo_surface_create_from_pixbuf(
+              pixbuf, scale_factor, nullptr);
+          icon = GTK_IMAGE(gtk_image_new_from_surface(surface));
+          cairo_surface_destroy(surface);
+          g_object_unref(pixbuf);
+        } else {
+          // Fallback to icon name if file load fails
+          icon = GTK_IMAGE(gtk_image_new_from_icon_name(
+              "application-x-executable", GTK_ICON_SIZE_LARGE_TOOLBAR));
+          gtk_image_set_pixel_size(icon, instance->icon_size);
+        }
+      } else {
+        // Icon name - use GTK icon theme
+        icon = GTK_IMAGE(gtk_image_new_from_icon_name(
+            icon_name.c_str(), GTK_ICON_SIZE_LARGE_TOOLBAR));
+        gtk_image_set_pixel_size(icon, instance->icon_size);
+      }
+      
       gtk_container_add(GTK_CONTAINER(overlay), GTK_WIDGET(icon));
       new_group.icon = icon;
       
@@ -714,10 +772,7 @@ void wbcffi_update(void* instance_ptr) {
       GtkLabel* badge = GTK_LABEL(gtk_label_new(badge_text));
       new_group.badge = badge;
       
-      gtk_style_context_add_class(
-        gtk_widget_get_style_context(GTK_WIDGET(badge)),
-        "taskbar-badge"
-      );
+      // No CSS class - styling via widget hierarchy (#taskbar button label)
       
       gtk_widget_set_halign(GTK_WIDGET(badge), GTK_ALIGN_START);
       gtk_widget_set_valign(GTK_WIDGET(badge), GTK_ALIGN_START);
@@ -728,14 +783,20 @@ void wbcffi_update(void* instance_ptr) {
       
       gtk_overlay_add_overlay(overlay, GTK_WIDGET(badge));
       
+      // Always start with badge hidden
+      gtk_widget_set_no_show_all(GTK_WIDGET(badge), TRUE);
+      gtk_widget_hide(GTK_WIDGET(badge));
+      
+      // Show badge only if grouping is enabled AND count > 1
       if (instance->group_windows && count > 1) {
         gtk_widget_show(GTK_WIDGET(badge));
-      } else {
-        gtk_widget_hide(GTK_WIDGET(badge));
       }
       
+      // Show widgets individually (not show_all to avoid showing badge)
+      gtk_widget_show(GTK_WIDGET(icon));
+      gtk_widget_show(GTK_WIDGET(overlay));
       gtk_container_add(GTK_CONTAINER(button), GTK_WIDGET(overlay));
-      gtk_widget_show_all(GTK_WIDGET(button));
+      gtk_widget_show(GTK_WIDGET(button));
       
       // Set cursor to pointer after widget is realized
       g_signal_connect(button, "realize", G_CALLBACK(+[](GtkWidget* widget, gpointer) {
@@ -749,10 +810,6 @@ void wbcffi_update(void* instance_ptr) {
           }
         }
       }), nullptr);
-      
-      if (!instance->group_windows || count == 1) {
-        gtk_widget_hide(GTK_WIDGET(badge));
-      }
       
       gtk_box_pack_start(instance->container, GTK_WIDGET(button), FALSE, FALSE, 0);
       
