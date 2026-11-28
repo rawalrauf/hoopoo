@@ -582,8 +582,11 @@ static gboolean on_button_press(GtkWidget* widget, GdkEventButton* event, gpoint
     snprintf(cmd, sizeof(cmd), "niri msg action close-window --id %d", window_id);
     system(cmd);
     
-    // Trigger immediate update (don't wait for signal)
-    wbcffi_update(instance);
+    // Niri removes the window asynchronously, so wait briefly before refreshing
+    g_timeout_add(150, [](gpointer data) -> gboolean {
+      wbcffi_update(data);
+      return G_SOURCE_REMOVE;
+    }, instance);
     
     return TRUE;  // Event handled
   }

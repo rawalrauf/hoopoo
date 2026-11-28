@@ -13,10 +13,10 @@ func (h *WaybarTaskbarHandler) Handle(event map[string]interface{}, stream <-cha
 	_, isWindowsChanged := event["WindowsChanged"]
 	_, isWindowFocusChanged := event["WindowFocusChanged"]
 	_, isWindowOpenedOrChanged := event["WindowOpenedOrChanged"]
-	_, isWindowClosedOrChanged := event["WindowClosedOrChanged"]
+	_, isWindowClosed := event["WindowClosed"]
 	_, isWorkspacesChanged := event["WorkspacesChanged"]
 	
-	if isWindowsChanged || isWindowFocusChanged || isWindowOpenedOrChanged || isWindowClosedOrChanged || isWorkspacesChanged {
+	if isWindowsChanged || isWindowFocusChanged || isWindowOpenedOrChanged || isWindowClosed || isWorkspacesChanged {
 		// Signal Waybar to update all modules (RTMIN+8)
 		process.SendSignal("RTMIN+8", "waybar")
 	}
