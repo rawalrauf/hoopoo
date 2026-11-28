@@ -17,7 +17,7 @@ func (h *WaybarTaskbarHandler) Handle(event map[string]interface{}, stream <-cha
 	_, isWorkspacesChanged := event["WorkspacesChanged"]
 	
 	if isWindowsChanged || isWindowFocusChanged || isWindowOpenedOrChanged || isWindowClosed || isWorkspacesChanged {
-		// Signal Waybar to update all modules (RTMIN+8)
-		process.SendSignal("RTMIN+8", "waybar")
+		// Signal Waybar to update the taskbar module (RTMIN+12)
+		process.SendSignal("RTMIN+12", "waybar")
 	}
 }

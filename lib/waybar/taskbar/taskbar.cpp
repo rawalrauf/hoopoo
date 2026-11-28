@@ -10,6 +10,7 @@
 #include <gio/gdesktopappinfo.h>
 #include <cstdio>
 #include <cstring>
+#include <csignal>
 #include <memory>
 #include <string>
 #include <vector>
@@ -79,6 +80,7 @@ struct TaskbarInstance {
   std::string tooltip_format;
   bool click_activate;         // Click to activate window
   bool middle_click_close;     // Middle click to close window
+  int signal;                  // RTMIN+n offset to filter on (-1 = any signal)
   GtkOrientation orientation;
 };
 
@@ -188,6 +190,7 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
   instance->tooltip_format = "{title}";  // Default
   instance->click_activate = true;  // Default
   instance->middle_click_close = false;  // Default
+  instance->signal = -1;  // Default: refresh on any RT signal (no filtering)
   instance->orientation = GTK_ORIENTATION_HORIZONTAL;  // Default
 
   // Parse config and detect orientation from Waybar's bar position
@@ -220,6 +223,8 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
       instance->click_activate = parse_bool(value);
     } else if (strcmp(key, "middle-click-close") == 0) {
       instance->middle_click_close = parse_bool(value);
+    } else if (strcmp(key, "signal") == 0) {
+      instance->signal = atoi(value);
     } else if (strcmp(key, "__position") == 0) {
       position = value;
     }
@@ -314,7 +319,14 @@ void wbcffi_deinit(void* instance_ptr) {
 }
 
 // Handle POSIX signals from Waybar
-void wbcffi_refresh(void* instance_ptr, int) {
+void wbcffi_refresh(void* instance_ptr, int signal) {
+  auto* instance = static_cast<TaskbarInstance*>(instance_ptr);
+  
+  // If a signal offset is configured, ignore other modules' RT signals
+  if (instance->signal >= 0 && signal != SIGRTMIN + instance->signal) {
+    return;
+  }
+  
   wbcffi_update(instance_ptr);
 }
 
