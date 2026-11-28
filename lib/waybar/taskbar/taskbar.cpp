@@ -114,12 +114,14 @@ struct TaskbarInstance {
   std::map<int, Window> windows;              // window_id -> Window
   std::map<std::string, Group> groups;        // app_id -> Group (for grouped mode)
   std::map<std::string, std::string> icon_cache;  // app_id -> icon_name (cache icons)
+  GtkLabel* active_title_label;  // Label for active window title
   int max_icons;
   int icon_size;
   bool group_windows;
   bool show_window_count;  // Show badge with count (requires group_windows)
   bool active_first;   // Show active/focused window first
   bool active_last;    // Show active/focused window last
+  bool show_active_title;  // Show active window title next to icon (requires active-first or active-last)
   bool tooltip_enabled;
   std::string tooltip_format;
   bool click_activate;         // Click to activate window
@@ -227,12 +229,14 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
   
   auto* instance = new TaskbarInstance();
   instance->init_info = init_info;
+  instance->active_title_label = nullptr;  // Will be created if needed
   instance->max_icons = 0;  // Default: no limit (0 means unlimited)
   instance->icon_size = 24;  // Default
   instance->group_windows = false;  // Default: each window separate
   instance->show_window_count = false;  // Default: no badges
   instance->active_first = false;  // Default
   instance->active_last = false;   // Default
+  instance->show_active_title = false;  // Default: no active title
   instance->tooltip_enabled = false;  // Default: no tooltips
   instance->tooltip_format = "{title}";  // Default
   instance->click_activate = true;  // Default
@@ -263,6 +267,8 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
       instance->active_first = parse_bool(value);
     } else if (strcmp(key, "active-last") == 0) {
       instance->active_last = parse_bool(value);
+    } else if (strcmp(key, "show-active-title") == 0) {
+      instance->show_active_title = parse_bool(value);
     } else if (strcmp(key, "tooltip") == 0) {
       instance->tooltip_enabled = parse_bool(value);
     } else if (strcmp(key, "tooltip-format") == 0) {
@@ -363,6 +369,11 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
     fprintf(stderr, "[HOOPOO TASKBAR] ERROR: show-window-count requires group-windows to be enabled. Disabling show-window-count.\n");
     instance->show_window_count = false;
   }
+  
+  if (instance->show_active_title && !instance->active_first && !instance->active_last) {
+    fprintf(stderr, "[HOOPOO TASKBAR] ERROR: show-active-title requires active-first or active-last to be enabled. Disabling show-active-title.\n");
+    instance->show_active_title = false;
+  }
 
   // Get root widget
   GtkContainer* root = init_info->get_root_widget(init_info->obj);
@@ -373,6 +384,16 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
   
   // Set widget name for CSS styling (#taskbar)
   gtk_widget_set_name(GTK_WIDGET(instance->container), "taskbar");
+  
+  // Create active title label if enabled (don't pack yet, will be positioned during update)
+  if (instance->show_active_title) {
+    instance->active_title_label = GTK_LABEL(gtk_label_new(""));
+    gtk_label_set_ellipsize(instance->active_title_label, PANGO_ELLIPSIZE_END);
+    gtk_widget_set_name(GTK_WIDGET(instance->active_title_label), "active-title");
+    gtk_widget_set_hexpand(GTK_WIDGET(instance->active_title_label), FALSE);
+    gtk_widget_set_halign(GTK_WIDGET(instance->active_title_label), GTK_ALIGN_START);
+    // Don't pack yet - will be added in correct position during first update
+  }
 
   // Add to Waybar
   gtk_container_add(root, GTK_WIDGET(instance->container));
@@ -791,6 +812,48 @@ void wbcffi_update(void* instance_ptr) {
   } else {
     // UNGROUPED MODE: Each window gets its own button
     update_ungrouped_mode(instance);
+  }
+  
+  // Update active title label AFTER icons are rendered
+  if (instance->show_active_title && instance->active_title_label) {
+    std::string active_title;
+    for (const auto& pair : instance->windows) {
+      if (pair.second.is_focused) {
+        active_title = pair.second.title;
+        break;
+      }
+    }
+    
+    // Check if label is already in container
+    GtkWidget* parent = gtk_widget_get_parent(GTK_WIDGET(instance->active_title_label));
+    bool is_packed = (parent == GTK_WIDGET(instance->container));
+    
+    if (!active_title.empty()) {
+      gtk_label_set_text(instance->active_title_label, active_title.c_str());
+      
+      // Add to container if not already there
+      if (!is_packed) {
+        fprintf(stderr, "[TASKBAR] Adding title: active_first=%d, active_last=%d\n", 
+                instance->active_first, instance->active_last);
+        
+        if (instance->active_first) {
+          fprintf(stderr, "[TASKBAR] Packing title at position 0 (LEFT)\n");
+          gtk_box_pack_start(instance->container, GTK_WIDGET(instance->active_title_label), FALSE, TRUE, 8);
+        } else {
+          fprintf(stderr, "[TASKBAR] Packing title at end (RIGHT)\n");
+          gtk_box_pack_start(instance->container, GTK_WIDGET(instance->active_title_label), FALSE, TRUE, 8);
+        }
+      }
+      
+      // Always reorder to correct position (even on updates)
+      if (instance->active_first) {
+        gtk_box_reorder_child(instance->container, GTK_WIDGET(instance->active_title_label), 0);
+      }
+      
+      gtk_widget_show(GTK_WIDGET(instance->active_title_label));
+    } else {
+      gtk_widget_hide(GTK_WIDGET(instance->active_title_label));
+    }
   }
 }
 
