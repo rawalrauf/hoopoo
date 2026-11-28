@@ -18,6 +18,50 @@
 #include <set>
 #include <algorithm>
 
+// Reorder and limit helper - handles active-first/active-last logic
+template<typename T>
+static void reorder_and_limit(std::vector<T>& items, T focused_item, bool has_focused,
+                               bool active_first, bool active_last, int max_items) {
+  if (active_first && has_focused) {
+    // Move focused to front BEFORE limiting
+    auto it = std::find(items.begin(), items.end(), focused_item);
+    if (it != items.end()) {
+      items.erase(it);
+      items.insert(items.begin(), focused_item);
+    }
+    
+    // Apply limit
+    if (max_items > 0 && items.size() > (size_t)max_items) {
+      items.resize(max_items);
+    }
+  } else if (active_last && has_focused) {
+    // Apply limit FIRST, ensuring focused is included
+    if (max_items > 0 && items.size() > (size_t)max_items) {
+      // Remove focused temporarily
+      auto it = std::find(items.begin(), items.end(), focused_item);
+      if (it != items.end()) {
+        items.erase(it);
+      }
+      // Resize to limit-1
+      items.resize(max_items - 1);
+      // Add focused back at end
+      items.push_back(focused_item);
+    }
+    
+    // Move focused to end (might already be there)
+    auto it = std::find(items.begin(), items.end(), focused_item);
+    if (it != items.end()) {
+      items.erase(it);
+      items.push_back(focused_item);
+    }
+  } else {
+    // No reordering, just apply limit
+    if (max_items > 0 && items.size() > (size_t)max_items) {
+      items.resize(max_items);
+    }
+  }
+}
+
 // CFFI interface structures (from Waybar)
 extern "C" {
 
@@ -640,75 +684,21 @@ static void update_grouped_mode(TaskbarInstance* instance) {
     }
   }
   
-  // Sort groups based on active-first or active-last
+  // Build ordered list and apply active-first/active-last logic
   std::vector<std::string> ordered_apps;
+  std::string focused_app;
+  bool has_focused_app = false;
+  
   for (const auto& pair : app_groups) {
     ordered_apps.push_back(pair.first);
-  }
-  
-  // For active-first: Reorder FIRST, then limit (keeps active at front)
-  // For active-last: Limit FIRST, then reorder (keeps active at end within limit)
-  
-  if (instance->active_first) {
-    // Move focused app to front BEFORE limiting
-    for (auto it = ordered_apps.begin(); it != ordered_apps.end(); ++it) {
-      if (has_focused[*it]) {
-        std::string focused_app = *it;
-        ordered_apps.erase(it);
-        ordered_apps.insert(ordered_apps.begin(), focused_app);
-        break;
-      }
-    }
-    
-    // Then apply max_icons limit
-    if (instance->max_icons > 0 && ordered_apps.size() > (size_t)instance->max_icons) {
-      ordered_apps.resize(instance->max_icons);
-    }
-  } else if (instance->active_last) {
-    // Apply limit FIRST
-    if (instance->max_icons > 0 && ordered_apps.size() > (size_t)instance->max_icons) {
-      
-      // Ensure focused app is included in the limit
-      std::string focused_app;
-      bool has_focused_app = false;
-      for (const auto& app_id : ordered_apps) {
-        if (has_focused[app_id]) {
-          focused_app = app_id;
-          has_focused_app = true;
-          break;
-        }
-      }
-      
-      if (has_focused_app) {
-        // Remove focused app temporarily
-        auto it = std::find(ordered_apps.begin(), ordered_apps.end(), focused_app);
-        if (it != ordered_apps.end()) {
-          ordered_apps.erase(it);
-        }
-        // Resize to limit-1
-        ordered_apps.resize(instance->max_icons - 1);
-        // Add focused app back at end
-        ordered_apps.push_back(focused_app);
-      } else {
-        ordered_apps.resize(instance->max_icons);
-      }
-    }
-    
-    // Then move focused app to end (within the limited list)
-    for (auto it = ordered_apps.begin(); it != ordered_apps.end(); ++it) {
-      if (has_focused[*it]) {
-        std::string focused_app = *it;
-        ordered_apps.erase(it);
-        ordered_apps.push_back(focused_app);
-        break;
-      }
-    }
-  } else {
-    // No reordering, just apply limit
-    if (instance->max_icons > 0 && ordered_apps.size() > (size_t)instance->max_icons) {
-      ordered_apps.resize(instance->max_icons);
+    if (has_focused[pair.first]) {
+      focused_app = pair.first;
+      has_focused_app = true;
     }
   }
+  
+  reorder_and_limit(ordered_apps, focused_app, has_focused_app,
+                    instance->active_first, instance->active_last, instance->max_icons);
   
   // Remove groups that no longer exist OR exceed the limit
   std::set<std::string> ordered_set(ordered_apps.begin(), ordered_apps.end());
@@ -889,68 +879,23 @@ static void update_grouped_mode(TaskbarInstance* instance) {
 
 // Update in ungrouped mode (each window separate)
 static void update_ungrouped_mode(TaskbarInstance* instance) {
-  // Clear all existing groups (we'll use groups map to store individual windows)
-  for (auto& pair : instance->groups) {
-    if (pair.second.button) {
-      gtk_widget_destroy(GTK_WIDGET(pair.second.button));
-    }
-  }
-  instance->groups.clear();
-  
-  // Build list of windows ordered by active-first/active-last
+  // Build ordered list and apply active-first/active-last logic
   std::vector<int> ordered_windows;
   int focused_window_id = -1;
+  bool has_focused_window = false;
   
   for (const auto& pair : instance->windows) {
     ordered_windows.push_back(pair.first);
     if (pair.second.is_focused) {
       focused_window_id = pair.first;
+      has_focused_window = true;
     }
   }
   
-  // For active-first: Reorder FIRST, then limit
-  // For active-last: Limit FIRST, then reorder (within limited list)
+  reorder_and_limit(ordered_windows, focused_window_id, has_focused_window,
+                    instance->active_first, instance->active_last, instance->max_icons);
   
-  if (instance->active_first && focused_window_id != -1) {
-    // Move focused window to front BEFORE limiting
-    auto it = std::find(ordered_windows.begin(), ordered_windows.end(), focused_window_id);
-    if (it != ordered_windows.end()) {
-      ordered_windows.erase(it);
-      ordered_windows.insert(ordered_windows.begin(), focused_window_id);
-    }
-    
-    // Then apply limit
-    if (instance->max_icons > 0 && ordered_windows.size() > (size_t)instance->max_icons) {
-      ordered_windows.resize(instance->max_icons);
-    }
-  } else if (instance->active_last && focused_window_id != -1) {
-    // Apply limit FIRST, ensuring focused window is included
-    if (instance->max_icons > 0 && ordered_windows.size() > (size_t)instance->max_icons) {
-      // Remove focused window temporarily
-      auto it = std::find(ordered_windows.begin(), ordered_windows.end(), focused_window_id);
-      if (it != ordered_windows.end()) {
-        ordered_windows.erase(it);
-      }
-      // Resize to limit-1
-      ordered_windows.resize(instance->max_icons - 1);
-      // Add focused window back at end
-      ordered_windows.push_back(focused_window_id);
-    }
-    
-    // Move to end within limited list (might already be there)
-    auto it = std::find(ordered_windows.begin(), ordered_windows.end(), focused_window_id);
-    if (it != ordered_windows.end()) {
-      ordered_windows.erase(it);
-      ordered_windows.push_back(focused_window_id);
-    }
-  } else {
-    // No reordering, just apply limit
-    if (instance->max_icons > 0 && ordered_windows.size() > (size_t)instance->max_icons) {
-      ordered_windows.resize(instance->max_icons);
-    }
-  }
-  
-  // Clear all existing groups (remove buttons not in ordered list)
+  // Remove buttons for windows no longer in ordered list
   std::set<int> ordered_set(ordered_windows.begin(), ordered_windows.end());
   std::vector<std::string> to_remove;
   for (auto& pair : instance->groups) {
@@ -971,75 +916,112 @@ static void update_ungrouped_mode(TaskbarInstance* instance) {
     instance->groups.erase(key);
   }
   
-  // Create button for each window
+  // Update or create buttons for each window
+  int position = 0;
   for (int window_id : ordered_windows) {
     const Window& win = instance->windows[window_id];
-    
-    // Use window ID as unique key (convert to string)
     std::string key = "window_" + std::to_string(window_id);
     
-    Group new_group(win.app_id);
-    new_group.window_ids.push_back(window_id);
-    
-    // Create button
-    GtkButton* button = GTK_BUTTON(gtk_button_new());
-    gtk_button_set_relief(button, GTK_RELIEF_NONE);
-    new_group.button = button;
-    
-    // Add active class if focused
-    if (win.is_focused) {
-      gtk_style_context_add_class(
-        gtk_widget_get_style_context(GTK_WIDGET(button)),
-        "active"
-      );
-    }
-    
-    // Set tooltip (single window)
-    if (instance->tooltip_enabled && !instance->tooltip_format.empty()) {
-      std::string formatted = format_tooltip(instance->tooltip_format, win);
-      gtk_widget_set_tooltip_text(GTK_WIDGET(button), formatted.c_str());
-    }
-    
-    // Connect click handler
-    std::vector<int>* ids = new std::vector<int>();
-    ids->push_back(window_id);
-    g_object_set_data_full(G_OBJECT(button), "window_ids", ids,
-                           [](gpointer data) { delete static_cast<std::vector<int>*>(data); });
-    g_signal_connect(button, "clicked", G_CALLBACK(on_button_clicked), instance);
-    
-    // Connect button press for middle click
-    g_signal_connect(button, "button-press-event", G_CALLBACK(on_button_press), instance);
-    
-    // Use overlay (no badge in ungrouped mode)
-    GtkOverlay* overlay = GTK_OVERLAY(gtk_overlay_new());
-    
-    // Load icon
-    GtkImage* icon = load_icon_widget(win.app_id, instance);
-    
-    gtk_widget_show(GTK_WIDGET(icon));
-    gtk_widget_show(GTK_WIDGET(overlay));
-    gtk_container_add(GTK_CONTAINER(overlay), GTK_WIDGET(icon));
-    gtk_container_add(GTK_CONTAINER(button), GTK_WIDGET(overlay));
-    gtk_widget_show(GTK_WIDGET(button));
-    
-    // Set cursor to pointer
-    g_signal_connect(button, "realize", G_CALLBACK(+[](GtkWidget* widget, gpointer) {
-      GdkWindow* window = gtk_widget_get_window(widget);
-      if (window) {
-        GdkDisplay* display = gdk_window_get_display(window);
-        GdkCursor* cursor = gdk_cursor_new_from_name(display, "pointer");
-        if (cursor) {
-          gdk_window_set_cursor(window, cursor);
-          g_object_unref(cursor);
+    // Check if button exists
+    if (instance->groups.find(key) != instance->groups.end()) {
+      // Update existing button
+      Group& group = instance->groups[key];
+      
+      // Update active class
+      if (group.button) {
+        GtkStyleContext* style_ctx = gtk_widget_get_style_context(GTK_WIDGET(group.button));
+        if (win.is_focused) {
+          gtk_style_context_add_class(style_ctx, "active");
+        } else {
+          gtk_style_context_remove_class(style_ctx, "active");
         }
+        
+        // Update tooltip
+        if (instance->tooltip_enabled && !instance->tooltip_format.empty()) {
+          std::string formatted = format_tooltip(instance->tooltip_format, win);
+          gtk_widget_set_tooltip_text(GTK_WIDGET(group.button), formatted.c_str());
+        } else {
+          gtk_widget_set_has_tooltip(GTK_WIDGET(group.button), FALSE);
+        }
+        
+        // Update window IDs
+        std::vector<int>* ids = new std::vector<int>();
+        ids->push_back(window_id);
+        g_object_set_data_full(G_OBJECT(group.button), "window_ids", ids,
+                               [](gpointer data) { delete static_cast<std::vector<int>*>(data); });
+        
+        // Reorder if needed
+        gtk_box_reorder_child(instance->container, GTK_WIDGET(group.button), position);
       }
-    }), nullptr);
+    } else {
+      // Create new button
+      Group new_group(win.app_id);
+      new_group.window_ids.push_back(window_id);
+      
+      GtkButton* button = GTK_BUTTON(gtk_button_new());
+      gtk_button_set_relief(button, GTK_RELIEF_NONE);
+      new_group.button = button;
+      
+      // Add active class if focused
+      if (win.is_focused) {
+        gtk_style_context_add_class(
+          gtk_widget_get_style_context(GTK_WIDGET(button)),
+          "active"
+        );
+      }
+      
+      // Set tooltip
+      if (instance->tooltip_enabled && !instance->tooltip_format.empty()) {
+        std::string formatted = format_tooltip(instance->tooltip_format, win);
+        gtk_widget_set_tooltip_text(GTK_WIDGET(button), formatted.c_str());
+      }
+      
+      // Connect click handler
+      std::vector<int>* ids = new std::vector<int>();
+      ids->push_back(window_id);
+      g_object_set_data_full(G_OBJECT(button), "window_ids", ids,
+                             [](gpointer data) { delete static_cast<std::vector<int>*>(data); });
+      g_signal_connect(button, "clicked", G_CALLBACK(on_button_clicked), instance);
+      
+      // Connect button press for middle click
+      g_signal_connect(button, "button-press-event", G_CALLBACK(on_button_press), instance);
+      
+      // Use overlay (no badge in ungrouped mode)
+      GtkOverlay* overlay = GTK_OVERLAY(gtk_overlay_new());
+      
+      // Load icon
+      GtkImage* icon = load_icon_widget(win.app_id, instance);
+      
+      gtk_widget_show(GTK_WIDGET(icon));
+      gtk_widget_show(GTK_WIDGET(overlay));
+      gtk_container_add(GTK_CONTAINER(overlay), GTK_WIDGET(icon));
+      gtk_container_add(GTK_CONTAINER(button), GTK_WIDGET(overlay));
+      gtk_widget_show(GTK_WIDGET(button));
+      
+      // Set cursor to pointer
+      g_signal_connect(button, "realize", G_CALLBACK(+[](GtkWidget* widget, gpointer) {
+        GdkWindow* window = gtk_widget_get_window(widget);
+        if (window) {
+          GdkDisplay* display = gdk_window_get_display(window);
+          GdkCursor* cursor = gdk_cursor_new_from_name(display, "pointer");
+          if (cursor) {
+            gdk_window_set_cursor(window, cursor);
+            g_object_unref(cursor);
+          }
+        }
+      }), nullptr);
+      
+      gtk_box_pack_start(instance->container, GTK_WIDGET(button), FALSE, FALSE, 0);
+      
+      // Reorder the newly added button to the correct position
+      gtk_box_reorder_child(instance->container, GTK_WIDGET(button), position);
+      
+      new_group.icon = icon;
+      new_group.badge = nullptr;  // No badge in ungrouped mode
+      instance->groups[key] = new_group;
+    }
     
-    gtk_box_pack_start(instance->container, GTK_WIDGET(button), FALSE, FALSE, 0);
-    
-    new_group.icon = icon;
-    new_group.badge = nullptr;  // No badge in ungrouped mode
-    instance->groups[key] = new_group;
+    position++;
   }
 }
 
