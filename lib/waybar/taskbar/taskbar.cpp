@@ -125,6 +125,7 @@ struct TaskbarInstance {
   bool click_activate;         // Click to activate window
   bool middle_click_close;     // Middle click to close window
   int signal;                  // RTMIN+n offset to filter on (-1 = any signal)
+  std::set<std::string> ignore_list;  // app_ids to ignore
   GtkOrientation orientation;
 };
 
@@ -239,6 +240,8 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
 
   // Parse config and detect orientation from Waybar's bar position
   std::string position = "";  // Will be set from Waybar bar config
+  std::string ignore_list_str = "";  // Comma-separated or JSON array
+  
   for (size_t i = 0; i < config_entries_len; i++) {
     const char* key = config_entries[i].key;
     const char* value = config_entries[i].value;
@@ -269,8 +272,38 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
       instance->middle_click_close = parse_bool(value);
     } else if (strcmp(key, "signal") == 0) {
       instance->signal = atoi(value);
+    } else if (strcmp(key, "ignore-list") == 0) {
+      ignore_list_str = value;
     } else if (strcmp(key, "__position") == 0) {
       position = value;
+    }
+  }
+  
+  // Parse ignore-list (comma-separated string or JSON array)
+  if (!ignore_list_str.empty()) {
+    // Strip quotes, brackets, spaces, tabs, newlines
+    ignore_list_str.erase(std::remove(ignore_list_str.begin(), ignore_list_str.end(), '"'), ignore_list_str.end());
+    ignore_list_str.erase(std::remove(ignore_list_str.begin(), ignore_list_str.end(), '['), ignore_list_str.end());
+    ignore_list_str.erase(std::remove(ignore_list_str.begin(), ignore_list_str.end(), ']'), ignore_list_str.end());
+    ignore_list_str.erase(std::remove(ignore_list_str.begin(), ignore_list_str.end(), ' '), ignore_list_str.end());
+    ignore_list_str.erase(std::remove(ignore_list_str.begin(), ignore_list_str.end(), '\t'), ignore_list_str.end());
+    ignore_list_str.erase(std::remove(ignore_list_str.begin(), ignore_list_str.end(), '\n'), ignore_list_str.end());
+    ignore_list_str.erase(std::remove(ignore_list_str.begin(), ignore_list_str.end(), '\r'), ignore_list_str.end());
+    
+    // Split by comma
+    size_t start = 0;
+    size_t comma_pos;
+    while ((comma_pos = ignore_list_str.find(',', start)) != std::string::npos) {
+      std::string app_id = ignore_list_str.substr(start, comma_pos - start);
+      if (!app_id.empty()) {
+        instance->ignore_list.insert(app_id);
+      }
+      start = comma_pos + 1;
+    }
+    // Last item
+    std::string app_id = ignore_list_str.substr(start);
+    if (!app_id.empty()) {
+      instance->ignore_list.insert(app_id);
     }
   }
   
@@ -654,9 +687,13 @@ void wbcffi_update(void* instance_ptr) {
   // Get current windows from Niri
   auto niri_windows = get_niri_windows();
   
-  // Update window map
+  // Filter out ignored app_ids
   std::map<int, Window> new_windows;
   for (const auto& win : niri_windows) {
+    // Skip windows in ignore-list
+    if (instance->ignore_list.count(win.app_id) > 0) {
+      continue;
+    }
     new_windows[win.id] = win;
   }
   instance->windows = new_windows;
