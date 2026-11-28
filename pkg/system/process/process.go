@@ -3,8 +3,71 @@
 package process
 
 import (
+  "os"
   "os/exec"
+  "strconv"
+  "strings"
+  "syscall"
 )
+
+// sigRTMIN is the first realtime signal as reported by glibc (signals 32 and
+// 33 are reserved for NPTL). Used to resolve "RTMIN+n" to an absolute signal.
+const sigRTMIN = 34
+
+// rtSignalOffset resolves "RTMIN+n" / "SIGRTMIN+n" to its offset n.
+func rtSignalOffset(signal string) (int, bool) {
+  name := strings.TrimPrefix(strings.ToUpper(signal), "SIG")
+  if !strings.HasPrefix(name, "RTMIN+") {
+    return 0, false
+  }
+  offset, err := strconv.Atoi(strings.TrimPrefix(name, "RTMIN+"))
+  if err != nil || offset < 0 || offset > 30 {
+    return 0, false
+  }
+  return offset, true
+}
+
+// hasSignalHandler reports whether pid has a handler installed for signum,
+// using the SigCgt bitmask from /proc/<pid>/status.
+func hasSignalHandler(pid, signum int) bool {
+  if signum < 1 || signum > 64 {
+    return false
+  }
+  data, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/status")
+  if err != nil {
+    return false
+  }
+  for _, line := range strings.Split(string(data), "\n") {
+    if !strings.HasPrefix(line, "SigCgt:") {
+      continue
+    }
+    mask, err := strconv.ParseUint(strings.TrimSpace(strings.TrimPrefix(line, "SigCgt:")), 16, 64)
+    if err != nil {
+      return false
+    }
+    return mask&(1<<uint(signum-1)) != 0
+  }
+  return false
+}
+
+// sendRT delivers a realtime signal to processes matching matchArgs (passed to
+// pgrep). Processes without a handler installed are skipped: the default action
+// for realtime signals is termination, which would kill a still-starting
+// process before it can register its handler.
+func sendRT(signum int, matchArgs []string) error {
+  out, err := exec.Command("pgrep", matchArgs...).Output()
+  if err != nil {
+    return err
+  }
+  for _, field := range strings.Fields(string(out)) {
+    pid, err := strconv.Atoi(field)
+    if err != nil || !hasSignalHandler(pid, signum) {
+      continue
+    }
+    syscall.Kill(pid, syscall.Signal(signum))
+  }
+  return nil
+}
 
 // IsRunning checks if a process with the given name is running (exact match)
 func IsRunning(name string) bool {
@@ -52,12 +115,21 @@ func Start(name string, args ...string) error {
   return cmd.Start()
 }
 
-// SendSignal sends a signal to a process (exact name match)
+// SendSignal sends a signal to a process (exact name match).
+// Realtime signals (RTMIN+n) are only delivered to processes that have a
+// handler installed, so a still-starting process is never killed.
 func SendSignal(signal, name string) error {
+  if offset, ok := rtSignalOffset(signal); ok {
+    return sendRT(sigRTMIN+offset, []string{"-x", name})
+  }
   return exec.Command("pkill", "-"+signal, "-x", name).Run()
 }
 
-// SendSignalPattern sends a signal to processes matching a pattern
+// SendSignalPattern sends a signal to processes matching a pattern.
+// Realtime signals are guarded the same way as SendSignal.
 func SendSignalPattern(signal, pattern string) error {
+  if offset, ok := rtSignalOffset(signal); ok {
+    return sendRT(sigRTMIN+offset, []string{"-f", pattern})
+  }
   return exec.Command("pkill", "-"+signal, "-f", pattern).Run()
 }
