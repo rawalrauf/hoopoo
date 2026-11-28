@@ -126,6 +126,7 @@ struct TaskbarInstance {
   bool middle_click_close;     // Middle click to close window
   int signal;                  // RTMIN+n offset to filter on (-1 = any signal)
   std::set<std::string> ignore_list;  // app_ids to ignore
+  bool active_only;            // Show only the active/focused window
   GtkOrientation orientation;
 };
 
@@ -236,6 +237,7 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
   instance->click_activate = true;  // Default
   instance->middle_click_close = false;  // Default
   instance->signal = -1;  // Default: refresh on any RT signal (no filtering)
+  instance->active_only = false;  // Default: show all windows
   instance->orientation = GTK_ORIENTATION_HORIZONTAL;  // Default
 
   // Parse config and detect orientation from Waybar's bar position
@@ -272,6 +274,8 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
       instance->middle_click_close = parse_bool(value);
     } else if (strcmp(key, "signal") == 0) {
       instance->signal = atoi(value);
+    } else if (strcmp(key, "active-only") == 0) {
+      instance->active_only = parse_bool(value);
     } else if (strcmp(key, "ignore-list") == 0) {
       ignore_list_str = value;
     } else if (strcmp(key, "__position") == 0) {
@@ -687,13 +691,19 @@ void wbcffi_update(void* instance_ptr) {
   // Get current windows from Niri
   auto niri_windows = get_niri_windows();
   
-  // Filter out ignored app_ids
+  // Filter windows
   std::map<int, Window> new_windows;
   for (const auto& win : niri_windows) {
     // Skip windows in ignore-list
     if (instance->ignore_list.count(win.app_id) > 0) {
       continue;
     }
+    
+    // Skip non-focused windows if active-only is enabled
+    if (instance->active_only && !win.is_focused) {
+      continue;
+    }
+    
     new_windows[win.id] = win;
   }
   instance->windows = new_windows;
