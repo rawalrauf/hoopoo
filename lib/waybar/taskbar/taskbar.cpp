@@ -127,6 +127,7 @@ struct TaskbarInstance {
   int signal;                  // RTMIN+n offset to filter on (-1 = any signal)
   std::set<std::string> ignore_list;  // app_ids to ignore
   bool active_only;            // Show only the active/focused window
+  bool all_outputs;            // Show windows from all outputs (default: focused output only)
   GtkOrientation orientation;
 };
 
@@ -238,6 +239,7 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
   instance->middle_click_close = false;  // Default
   instance->signal = -1;  // Default: refresh on any RT signal (no filtering)
   instance->active_only = false;  // Default: show all windows
+  instance->all_outputs = true;  // Default: show all windows from all outputs
   instance->orientation = GTK_ORIENTATION_HORIZONTAL;  // Default
 
   // Parse config and detect orientation from Waybar's bar position
@@ -276,6 +278,8 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
       instance->signal = atoi(value);
     } else if (strcmp(key, "active-only") == 0) {
       instance->active_only = parse_bool(value);
+    } else if (strcmp(key, "all-outputs") == 0) {
+      instance->all_outputs = parse_bool(value);
     } else if (strcmp(key, "ignore-list") == 0) {
       ignore_list_str = value;
     } else if (strcmp(key, "__position") == 0) {
@@ -452,6 +456,60 @@ static std::vector<Window> get_niri_windows() {
 
   return windows;
 }
+
+// Get workspace IDs on focused output
+static std::set<int> get_focused_output_workspace_ids() {
+  std::set<int> workspace_ids;
+  
+  FILE* fp = popen("niri msg -j workspaces 2>/dev/null", "r");
+  if (!fp) return workspace_ids;
+  
+  char buffer[32768];
+  size_t size = fread(buffer, 1, sizeof(buffer) - 1, fp);
+  buffer[size] = '\0';
+  pclose(fp);
+  
+  JsonParser* parser = json_parser_new();
+  std::string focused_output;
+  
+  if (json_parser_load_from_data(parser, buffer, -1, nullptr)) {
+    JsonNode* root = json_parser_get_root(parser);
+    if (root && JSON_NODE_HOLDS_ARRAY(root)) {
+      JsonArray* array = json_node_get_array(root);
+      guint length = json_array_get_length(array);
+      
+      // Find focused workspace's output
+      for (guint i = 0; i < length; i++) {
+        JsonObject* obj = json_array_get_object_element(array, i);
+        bool is_focused = json_object_has_member(obj, "is_focused") &&
+                          json_object_get_boolean_member(obj, "is_focused");
+        if (is_focused) {
+          const char* output = json_object_get_string_member(obj, "output");
+          if (output) {
+            focused_output = output;
+            break;
+          }
+        }
+      }
+      
+      // Get all workspace IDs on focused output
+      if (!focused_output.empty()) {
+        for (guint i = 0; i < length; i++) {
+          JsonObject* obj = json_array_get_object_element(array, i);
+          const char* output = json_object_get_string_member(obj, "output");
+          if (output && focused_output == output) {
+            int ws_id = json_object_get_int_member(obj, "id");
+            workspace_ids.insert(ws_id);
+          }
+        }
+      }
+    }
+  }
+  g_object_unref(parser);
+  
+  return workspace_ids;
+}
+
 
 // Find icon for app_id (comprehensive version from Waybar)
 static std::string toLowerCase(const std::string& input) {
@@ -691,17 +749,36 @@ void wbcffi_update(void* instance_ptr) {
   // Get current windows from Niri
   auto niri_windows = get_niri_windows();
   
+  // Lazy-load workspace query (only when needed)
+  std::set<int> focused_output_workspaces;
+  bool workspace_query_done = false;
+  
   // Filter windows
   std::map<int, Window> new_windows;
   for (const auto& win : niri_windows) {
-    // Skip windows in ignore-list
+    // Skip windows in ignore-list (FASTEST - O(1) set lookup)
     if (instance->ignore_list.count(win.app_id) > 0) {
       continue;
     }
     
-    // Skip non-focused windows if active-only is enabled
+    // Skip non-focused windows if active-only is enabled (CHEAP - O(1) bool check)
     if (instance->active_only && !win.is_focused) {
       continue;
+    }
+    
+    // Skip windows not on focused output (EXPENSIVE - requires workspace query)
+    // Only query workspaces if we have windows that passed the cheap filters
+    if (!instance->all_outputs) {
+      if (!workspace_query_done) {
+        focused_output_workspaces = get_focused_output_workspace_ids();
+        workspace_query_done = true;
+      }
+      
+      if (!focused_output_workspaces.empty()) {
+        if (focused_output_workspaces.count(win.workspace_id) == 0) {
+          continue;
+        }
+      }
     }
     
     new_windows[win.id] = win;
