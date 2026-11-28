@@ -1039,19 +1039,6 @@ static void update_grouped_mode(TaskbarInstance* instance) {
       gtk_container_add(GTK_CONTAINER(button), GTK_WIDGET(overlay));
       gtk_widget_show(GTK_WIDGET(button));
       
-      // Set cursor to pointer after widget is realized
-      g_signal_connect(button, "realize", G_CALLBACK(+[](GtkWidget* widget, gpointer) {
-        GdkWindow* window = gtk_widget_get_window(widget);
-        if (window) {
-          GdkDisplay* display = gdk_window_get_display(window);
-          GdkCursor* cursor = gdk_cursor_new_from_name(display, "pointer");
-          if (cursor) {
-            gdk_window_set_cursor(window, cursor);
-            g_object_unref(cursor);
-          }
-        }
-      }), nullptr);
-      
       gtk_box_pack_start(instance->container, GTK_WIDGET(button), FALSE, FALSE, 0);
       
       // Reorder the newly added button to the correct position
@@ -1185,18 +1172,6 @@ static void update_ungrouped_mode(TaskbarInstance* instance) {
       gtk_container_add(GTK_CONTAINER(button), GTK_WIDGET(overlay));
       gtk_widget_show(GTK_WIDGET(button));
       
-      // Set cursor to pointer
-      g_signal_connect(button, "realize", G_CALLBACK(+[](GtkWidget* widget, gpointer) {
-        GdkWindow* window = gtk_widget_get_window(widget);
-        if (window) {
-          GdkDisplay* display = gdk_window_get_display(window);
-          GdkCursor* cursor = gdk_cursor_new_from_name(display, "pointer");
-          if (cursor) {
-            gdk_window_set_cursor(window, cursor);
-            g_object_unref(cursor);
-          }
-        }
-      }), nullptr);
       
       gtk_box_pack_start(instance->container, GTK_WIDGET(button), FALSE, FALSE, 0);
       
