@@ -288,6 +288,9 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
       instance->all_outputs = parse_bool(value);
     } else if (strcmp(key, "ignore-list") == 0) {
       ignore_list_str = value;
+    } else if (strcmp(key, "orientation") == 0) {
+      // User can explicitly set orientation: "vertical" or "horizontal"
+      position = value;
     } else if (strcmp(key, "__position") == 0) {
       position = value;
     }
@@ -352,10 +355,13 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
   position.erase(std::remove(position.begin(), position.end(), '\n'), position.end());
   position.erase(std::remove(position.begin(), position.end(), '\r'), position.end());
 
-  // Determine orientation based on bar position
-  if (position == "left" || position == "right") {
+  // Determine orientation based on bar position or explicit orientation config
+  if (position == "left" || position == "right" || position == "vertical") {
     instance->orientation = GTK_ORIENTATION_VERTICAL;
+  } else if (position == "top" || position == "bottom" || position == "horizontal") {
+    instance->orientation = GTK_ORIENTATION_HORIZONTAL;
   } else {
+    // Fallback to horizontal if unknown
     instance->orientation = GTK_ORIENTATION_HORIZONTAL;
   }
 
@@ -833,16 +839,7 @@ void wbcffi_update(void* instance_ptr) {
       
       // Add to container if not already there
       if (!is_packed) {
-        fprintf(stderr, "[TASKBAR] Adding title: active_first=%d, active_last=%d\n", 
-                instance->active_first, instance->active_last);
-        
-        if (instance->active_first) {
-          fprintf(stderr, "[TASKBAR] Packing title at position 0 (LEFT)\n");
-          gtk_box_pack_start(instance->container, GTK_WIDGET(instance->active_title_label), FALSE, TRUE, 8);
-        } else {
-          fprintf(stderr, "[TASKBAR] Packing title at end (RIGHT)\n");
-          gtk_box_pack_start(instance->container, GTK_WIDGET(instance->active_title_label), FALSE, TRUE, 8);
-        }
+        gtk_box_pack_start(instance->container, GTK_WIDGET(instance->active_title_label), FALSE, TRUE, 8);
       }
       
       // Always reorder to correct position (even on updates)
