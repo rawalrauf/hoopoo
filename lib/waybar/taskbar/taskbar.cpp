@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <set>
 #include <algorithm>
 
 // CFFI interface structures (from Waybar)
@@ -71,6 +72,7 @@ struct TaskbarInstance {
   int max_icons;
   int icon_size;
   bool group_windows;
+  bool show_window_count;  // Show badge with count (requires group_windows)
   bool active_first;   // Show active/focused window first
   bool active_last;    // Show active/focused window last
   bool tooltip_enabled;
@@ -83,23 +85,106 @@ struct TaskbarInstance {
 // CFFI ABI version
 size_t wbcffi_version = 2;
 
+// Helper functions
+static bool parse_bool(const char* value) {
+  if (!value) return false;
+  std::string val = value;
+  val.erase(std::remove(val.begin(), val.end(), '"'), val.end());
+  val.erase(std::remove(val.begin(), val.end(), ' '), val.end());
+  val.erase(std::remove(val.begin(), val.end(), '\n'), val.end());
+  return val == "true";
+}
+
+static std::string format_tooltip(const std::string& template_str, const Window& win) {
+  std::string formatted = template_str;
+  
+  // Replace {title}
+  size_t pos = formatted.find("{title}");
+  if (pos != std::string::npos) {
+    std::string title_text = win.title.empty() ? win.app_id : win.title;
+    formatted.replace(pos, 7, title_text);
+  }
+  
+  // Replace {app_id}
+  pos = formatted.find("{app_id}");
+  if (pos != std::string::npos) {
+    formatted.replace(pos, 8, win.app_id);
+  }
+  
+  // Replace {pid}
+  pos = formatted.find("{pid}");
+  if (pos != std::string::npos) {
+    formatted.replace(pos, 5, std::to_string(win.pid));
+  }
+  
+  // Replace {workspace_id}
+  pos = formatted.find("{workspace_id}");
+  if (pos != std::string::npos) {
+    formatted.replace(pos, 14, std::to_string(win.workspace_id));
+  }
+  
+  return formatted;
+}
+
+// Forward declarations (need these before load_icon_widget)
+static std::string toLowerCase(const std::string& input);
+static std::string find_desktop_file(const std::string& app_id);
+static std::string get_icon_from_desktop_file(const std::string& desktop_file);
+static std::string find_icon_path(const std::string& app_id, TaskbarInstance* instance);
+
+static GtkImage* load_icon_widget(const std::string& app_id, TaskbarInstance* instance) {
+  std::string icon_name = find_icon_path(app_id, instance);
+  GtkImage* icon;
+  
+  if (!icon_name.empty() && icon_name[0] == '/') {
+    // Absolute path - load from file with proper scaling
+    int scale_factor = gtk_widget_get_scale_factor(GTK_WIDGET(instance->container));
+    int scaled_size = instance->icon_size * scale_factor;
+    
+    GdkPixbuf* pixbuf = gdk_pixbuf_new_from_file_at_scale(
+        icon_name.c_str(), scaled_size, scaled_size, TRUE, nullptr);
+    if (pixbuf) {
+      // Create cairo surface with proper scale factor
+      cairo_surface_t* surface = gdk_cairo_surface_create_from_pixbuf(
+          pixbuf, scale_factor, nullptr);
+      icon = GTK_IMAGE(gtk_image_new_from_surface(surface));
+      cairo_surface_destroy(surface);
+      g_object_unref(pixbuf);
+    } else {
+      // Fallback to icon name if file load fails
+      icon = GTK_IMAGE(gtk_image_new_from_icon_name(
+          "application-x-executable", GTK_ICON_SIZE_LARGE_TOOLBAR));
+      gtk_image_set_pixel_size(icon, instance->icon_size);
+    }
+  } else {
+    // Icon name - use GTK icon theme
+    icon = GTK_IMAGE(gtk_image_new_from_icon_name(
+        icon_name.c_str(), GTK_ICON_SIZE_LARGE_TOOLBAR));
+    gtk_image_set_pixel_size(icon, instance->icon_size);
+  }
+  
+  return icon;
+}
+
 // Forward declarations
 void wbcffi_update(void* instance_ptr);
+static void update_grouped_mode(TaskbarInstance* instance);
+static void update_ungrouped_mode(TaskbarInstance* instance);
 
 // Initialize module
 void* wbcffi_init(const wbcffi_init_info* init_info,
                   const wbcffi_config_entry* config_entries,
                   size_t config_entries_len) {
-  fprintf(stderr, "[HOOPOO TASKBAR] wbcffi_init called\n");
   
   auto* instance = new TaskbarInstance();
   instance->init_info = init_info;
   instance->max_icons = 0;  // Default: no limit (0 means unlimited)
   instance->icon_size = 24;  // Default
-  instance->group_windows = true;  // Default
+  instance->group_windows = false;  // Default: each window separate
+  instance->show_window_count = false;  // Default: no badges
   instance->active_first = false;  // Default
   instance->active_last = false;   // Default
-  instance->tooltip_enabled = true;  // Default
+  instance->tooltip_enabled = false;  // Default: no tooltips
   instance->tooltip_format = "{title}";  // Default
   instance->click_activate = true;  // Default
   instance->middle_click_close = false;  // Default
@@ -111,66 +196,32 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
     const char* key = config_entries[i].key;
     const char* value = config_entries[i].value;
 
-    fprintf(stderr, "[HOOPOO TASKBAR] Config: %s = %s\n", key, value);
 
     if (strcmp(key, "max-icons") == 0) {
       instance->max_icons = atoi(value);
     } else if (strcmp(key, "icon-size") == 0) {
       instance->icon_size = atoi(value);
     } else if (strcmp(key, "group-windows") == 0) {
-      // Parse boolean - handle both "true" and true (without quotes)
-      std::string val = value;
-      val.erase(std::remove(val.begin(), val.end(), '"'), val.end());
-      val.erase(std::remove(val.begin(), val.end(), ' '), val.end());
-      val.erase(std::remove(val.begin(), val.end(), '\n'), val.end());
-      instance->group_windows = (val == "true");
-      fprintf(stderr, "[HOOPOO TASKBAR] Parsed group-windows: %s\n", instance->group_windows ? "true" : "false");
+      instance->group_windows = parse_bool(value);
+    } else if (strcmp(key, "show-window-count") == 0) {
+      instance->show_window_count = parse_bool(value);
     } else if (strcmp(key, "active-first") == 0) {
-      std::string val = value;
-      val.erase(std::remove(val.begin(), val.end(), '"'), val.end());
-      val.erase(std::remove(val.begin(), val.end(), ' '), val.end());
-      val.erase(std::remove(val.begin(), val.end(), '\n'), val.end());
-      instance->active_first = (val == "true");
-      fprintf(stderr, "[HOOPOO TASKBAR] Parsed active-first: %s\n", instance->active_first ? "true" : "false");
+      instance->active_first = parse_bool(value);
     } else if (strcmp(key, "active-last") == 0) {
-      std::string val = value;
-      val.erase(std::remove(val.begin(), val.end(), '"'), val.end());
-      val.erase(std::remove(val.begin(), val.end(), ' '), val.end());
-      val.erase(std::remove(val.begin(), val.end(), '\n'), val.end());
-      instance->active_last = (val == "true");
-      fprintf(stderr, "[HOOPOO TASKBAR] Parsed active-last: %s\n", instance->active_last ? "true" : "false");
+      instance->active_last = parse_bool(value);
     } else if (strcmp(key, "tooltip") == 0) {
-      std::string val = value;
-      val.erase(std::remove(val.begin(), val.end(), '"'), val.end());
-      val.erase(std::remove(val.begin(), val.end(), ' '), val.end());
-      val.erase(std::remove(val.begin(), val.end(), '\n'), val.end());
-      instance->tooltip_enabled = (val == "true");
+      instance->tooltip_enabled = parse_bool(value);
     } else if (strcmp(key, "tooltip-format") == 0) {
       std::string val = value;
       val.erase(std::remove(val.begin(), val.end(), '"'), val.end());
       val.erase(std::remove(val.begin(), val.end(), '\n'), val.end());
       instance->tooltip_format = val;
     } else if (strcmp(key, "click-activate") == 0) {
-      std::string val = value;
-      val.erase(std::remove(val.begin(), val.end(), '"'), val.end());
-      val.erase(std::remove(val.begin(), val.end(), ' '), val.end());
-      val.erase(std::remove(val.begin(), val.end(), '\n'), val.end());
-      instance->click_activate = (val == "true");
+      instance->click_activate = parse_bool(value);
     } else if (strcmp(key, "middle-click-close") == 0) {
-      std::string val = value;
-      val.erase(std::remove(val.begin(), val.end(), '"'), val.end());
-      val.erase(std::remove(val.begin(), val.end(), ' '), val.end());
-      val.erase(std::remove(val.begin(), val.end(), '\n'), val.end());
-      instance->middle_click_close = (val == "true");
-    }
-  }
-
-  // Get bar position from Waybar's bar config (not from module config)
-  // Waybar passes this through config_entries with key "__position"
-  for (size_t i = 0; i < config_entries_len; i++) {
-    if (strcmp(config_entries[i].key, "__position") == 0) {
-      position = config_entries[i].value;
-      break;
+      instance->middle_click_close = parse_bool(value);
+    } else if (strcmp(key, "__position") == 0) {
+      position = value;
     }
   }
   
@@ -211,10 +262,17 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
   } else {
     instance->orientation = GTK_ORIENTATION_HORIZONTAL;
   }
+
+  // Validate config for conflicts
+  if (instance->active_first && instance->active_last) {
+    fprintf(stderr, "[HOOPOO TASKBAR] ERROR: Both active-first and active-last are enabled. Using active-first only.\n");
+    instance->active_last = false;
+  }
   
-  fprintf(stderr, "[HOOPOO TASKBAR] Bar position: %s, using orientation: %s\n",
-          position.c_str(),
-          instance->orientation == GTK_ORIENTATION_VERTICAL ? "VERTICAL" : "HORIZONTAL");
+  if (instance->show_window_count && !instance->group_windows) {
+    fprintf(stderr, "[HOOPOO TASKBAR] ERROR: show-window-count requires group-windows to be enabled. Disabling show-window-count.\n");
+    instance->show_window_count = false;
+  }
 
   // Get root widget
   GtkContainer* root = init_info->get_root_widget(init_info->obj);
@@ -232,7 +290,6 @@ void* wbcffi_init(const wbcffi_init_info* init_info,
   // Trigger initial update
   wbcffi_update(instance);
   
-  fprintf(stderr, "[HOOPOO TASKBAR] Initial update called, waiting for external signals\n");
 
   return instance;
 }
@@ -257,8 +314,7 @@ void wbcffi_deinit(void* instance_ptr) {
 }
 
 // Handle POSIX signals from Waybar
-void wbcffi_refresh(void* instance_ptr, int signal) {
-  fprintf(stderr, "[HOOPOO TASKBAR] Received signal %d, updating...\n", signal);
+void wbcffi_refresh(void* instance_ptr, int) {
   wbcffi_update(instance_ptr);
 }
 
@@ -485,6 +541,7 @@ static std::string find_icon_path(const std::string& app_id, TaskbarInstance* in
   return app_id;
 }
 
+
 // Click handler - focus window
 static void on_button_clicked(GtkButton* button, gpointer user_data) {
   auto* instance = static_cast<TaskbarInstance*>(user_data);
@@ -525,6 +582,9 @@ static gboolean on_button_press(GtkWidget* widget, GdkEventButton* event, gpoint
     snprintf(cmd, sizeof(cmd), "niri msg action close-window --id %d", window_id);
     system(cmd);
     
+    // Trigger immediate update (don't wait for signal)
+    wbcffi_update(instance);
+    
     return TRUE;  // Event handled
   }
   
@@ -545,6 +605,17 @@ void wbcffi_update(void* instance_ptr) {
   }
   instance->windows = new_windows;
   
+  if (instance->group_windows) {
+    // GROUPED MODE: Group windows by app_id
+    update_grouped_mode(instance);
+  } else {
+    // UNGROUPED MODE: Each window gets its own button
+    update_ungrouped_mode(instance);
+  }
+}
+
+// Update in grouped mode (traditional taskbar)
+static void update_grouped_mode(TaskbarInstance* instance) {
   // Build groups (app_id -> window IDs)
   std::map<std::string, std::vector<int>> app_groups;
   std::map<std::string, bool> has_focused;
@@ -563,8 +634,11 @@ void wbcffi_update(void* instance_ptr) {
     ordered_apps.push_back(pair.first);
   }
   
+  // For active-first: Reorder FIRST, then limit (keeps active at front)
+  // For active-last: Limit FIRST, then reorder (keeps active at end within limit)
+  
   if (instance->active_first) {
-    // Move focused app to front
+    // Move focused app to front BEFORE limiting
     for (auto it = ordered_apps.begin(); it != ordered_apps.end(); ++it) {
       if (has_focused[*it]) {
         std::string focused_app = *it;
@@ -573,8 +647,42 @@ void wbcffi_update(void* instance_ptr) {
         break;
       }
     }
+    
+    // Then apply max_icons limit
+    if (instance->max_icons > 0 && ordered_apps.size() > (size_t)instance->max_icons) {
+      ordered_apps.resize(instance->max_icons);
+    }
   } else if (instance->active_last) {
-    // Move focused app to end
+    // Apply limit FIRST
+    if (instance->max_icons > 0 && ordered_apps.size() > (size_t)instance->max_icons) {
+      
+      // Ensure focused app is included in the limit
+      std::string focused_app;
+      bool has_focused_app = false;
+      for (const auto& app_id : ordered_apps) {
+        if (has_focused[app_id]) {
+          focused_app = app_id;
+          has_focused_app = true;
+          break;
+        }
+      }
+      
+      if (has_focused_app) {
+        // Remove focused app temporarily
+        auto it = std::find(ordered_apps.begin(), ordered_apps.end(), focused_app);
+        if (it != ordered_apps.end()) {
+          ordered_apps.erase(it);
+        }
+        // Resize to limit-1
+        ordered_apps.resize(instance->max_icons - 1);
+        // Add focused app back at end
+        ordered_apps.push_back(focused_app);
+      } else {
+        ordered_apps.resize(instance->max_icons);
+      }
+    }
+    
+    // Then move focused app to end (within the limited list)
     for (auto it = ordered_apps.begin(); it != ordered_apps.end(); ++it) {
       if (has_focused[*it]) {
         std::string focused_app = *it;
@@ -583,17 +691,20 @@ void wbcffi_update(void* instance_ptr) {
         break;
       }
     }
+  } else {
+    // No reordering, just apply limit
+    if (instance->max_icons > 0 && ordered_apps.size() > (size_t)instance->max_icons) {
+      ordered_apps.resize(instance->max_icons);
+    }
   }
   
-  // Apply max_icons limit
-  if (instance->max_icons > 0 && ordered_apps.size() > (size_t)instance->max_icons) {
-    ordered_apps.resize(instance->max_icons);
-  }
-  
-  // Remove groups that no longer exist
+  // Remove groups that no longer exist OR exceed the limit
+  std::set<std::string> ordered_set(ordered_apps.begin(), ordered_apps.end());
   std::vector<std::string> to_remove;
   for (auto& pair : instance->groups) {
-    if (app_groups.find(pair.first) == app_groups.end()) {
+    // Remove if window no longer exists OR not in our limited ordered list
+    if (app_groups.find(pair.first) == app_groups.end() || 
+        ordered_set.find(pair.first) == ordered_set.end()) {
       to_remove.push_back(pair.first);
     }
   }
@@ -616,36 +727,7 @@ void wbcffi_update(void* instance_ptr) {
       for (size_t i = 0; i < window_ids.size() && i < 10; i++) {
         const Window& win = instance->windows[window_ids[i]];
         if (i > 0) tooltip += "\n";
-        
-        // Template replacement for {title}, {app_id}, {pid}, {workspace_id}
-        std::string formatted = instance->tooltip_format;
-        
-        // Replace {title}
-        size_t pos = formatted.find("{title}");
-        if (pos != std::string::npos) {
-          std::string title_text = win.title.empty() ? win.app_id : win.title;
-          formatted.replace(pos, 7, title_text);
-        }
-        
-        // Replace {app_id}
-        pos = formatted.find("{app_id}");
-        if (pos != std::string::npos) {
-          formatted.replace(pos, 8, win.app_id);
-        }
-        
-        // Replace {pid}
-        pos = formatted.find("{pid}");
-        if (pos != std::string::npos) {
-          formatted.replace(pos, 5, std::to_string(win.pid));
-        }
-        
-        // Replace {workspace_id}
-        pos = formatted.find("{workspace_id}");
-        if (pos != std::string::npos) {
-          formatted.replace(pos, 14, std::to_string(win.workspace_id));
-        }
-        
-        tooltip += formatted;
+        tooltip += format_tooltip(instance->tooltip_format, win);
       }
       if (window_ids.size() > 10) {
         tooltip += "\n... and " + std::to_string(window_ids.size() - 10) + " more";
@@ -664,7 +746,7 @@ void wbcffi_update(void* instance_ptr) {
         snprintf(badge_text, sizeof(badge_text), "%d", count);
         gtk_label_set_text(group.badge, badge_text);
         
-        if (instance->group_windows && count > 1) {
+        if (instance->show_window_count && count > 1) {
           gtk_widget_show(GTK_WIDGET(group.badge));
         } else {
           gtk_widget_hide(GTK_WIDGET(group.badge));
@@ -731,38 +813,8 @@ void wbcffi_update(void* instance_ptr) {
       // Use overlay for badge
       GtkOverlay* overlay = GTK_OVERLAY(gtk_overlay_new());
       
-      // Icon - handle both icon names and absolute paths
-      std::string icon_name = find_icon_path(app_id, instance);
-      GtkImage* icon;
-      
-      if (!icon_name.empty() && icon_name[0] == '/') {
-        // Absolute path - load from file with proper scaling
-        // Get scale factor for HiDPI support
-        int scale_factor = gtk_widget_get_scale_factor(GTK_WIDGET(instance->container));
-        int scaled_size = instance->icon_size * scale_factor;
-        
-        GdkPixbuf* pixbuf = gdk_pixbuf_new_from_file_at_scale(
-            icon_name.c_str(), scaled_size, scaled_size, TRUE, nullptr);
-        if (pixbuf) {
-          // Create cairo surface with proper scale factor
-          cairo_surface_t* surface = gdk_cairo_surface_create_from_pixbuf(
-              pixbuf, scale_factor, nullptr);
-          icon = GTK_IMAGE(gtk_image_new_from_surface(surface));
-          cairo_surface_destroy(surface);
-          g_object_unref(pixbuf);
-        } else {
-          // Fallback to icon name if file load fails
-          icon = GTK_IMAGE(gtk_image_new_from_icon_name(
-              "application-x-executable", GTK_ICON_SIZE_LARGE_TOOLBAR));
-          gtk_image_set_pixel_size(icon, instance->icon_size);
-        }
-      } else {
-        // Icon name - use GTK icon theme
-        icon = GTK_IMAGE(gtk_image_new_from_icon_name(
-            icon_name.c_str(), GTK_ICON_SIZE_LARGE_TOOLBAR));
-        gtk_image_set_pixel_size(icon, instance->icon_size);
-      }
-      
+      // Load icon
+      GtkImage* icon = load_icon_widget(app_id, instance);
       gtk_container_add(GTK_CONTAINER(overlay), GTK_WIDGET(icon));
       new_group.icon = icon;
       
@@ -787,8 +839,8 @@ void wbcffi_update(void* instance_ptr) {
       gtk_widget_set_no_show_all(GTK_WIDGET(badge), TRUE);
       gtk_widget_hide(GTK_WIDGET(badge));
       
-      // Show badge only if grouping is enabled AND count > 1
-      if (instance->group_windows && count > 1) {
+      // Show badge only if show-window-count is enabled AND count > 1
+      if (instance->show_window_count && count > 1) {
         gtk_widget_show(GTK_WIDGET(badge));
       }
       
@@ -813,10 +865,169 @@ void wbcffi_update(void* instance_ptr) {
       
       gtk_box_pack_start(instance->container, GTK_WIDGET(button), FALSE, FALSE, 0);
       
+      // Reorder the newly added button to the correct position
+      gtk_box_reorder_child(instance->container, GTK_WIDGET(button), position);
+      
       instance->groups[app_id] = new_group;
     }
     
     position++;
+  }
+}
+
+// Update in ungrouped mode (each window separate)
+static void update_ungrouped_mode(TaskbarInstance* instance) {
+  // Clear all existing groups (we'll use groups map to store individual windows)
+  for (auto& pair : instance->groups) {
+    if (pair.second.button) {
+      gtk_widget_destroy(GTK_WIDGET(pair.second.button));
+    }
+  }
+  instance->groups.clear();
+  
+  // Build list of windows ordered by active-first/active-last
+  std::vector<int> ordered_windows;
+  int focused_window_id = -1;
+  
+  for (const auto& pair : instance->windows) {
+    ordered_windows.push_back(pair.first);
+    if (pair.second.is_focused) {
+      focused_window_id = pair.first;
+    }
+  }
+  
+  // For active-first: Reorder FIRST, then limit
+  // For active-last: Limit FIRST, then reorder (within limited list)
+  
+  if (instance->active_first && focused_window_id != -1) {
+    // Move focused window to front BEFORE limiting
+    auto it = std::find(ordered_windows.begin(), ordered_windows.end(), focused_window_id);
+    if (it != ordered_windows.end()) {
+      ordered_windows.erase(it);
+      ordered_windows.insert(ordered_windows.begin(), focused_window_id);
+    }
+    
+    // Then apply limit
+    if (instance->max_icons > 0 && ordered_windows.size() > (size_t)instance->max_icons) {
+      ordered_windows.resize(instance->max_icons);
+    }
+  } else if (instance->active_last && focused_window_id != -1) {
+    // Apply limit FIRST, ensuring focused window is included
+    if (instance->max_icons > 0 && ordered_windows.size() > (size_t)instance->max_icons) {
+      // Remove focused window temporarily
+      auto it = std::find(ordered_windows.begin(), ordered_windows.end(), focused_window_id);
+      if (it != ordered_windows.end()) {
+        ordered_windows.erase(it);
+      }
+      // Resize to limit-1
+      ordered_windows.resize(instance->max_icons - 1);
+      // Add focused window back at end
+      ordered_windows.push_back(focused_window_id);
+    }
+    
+    // Move to end within limited list (might already be there)
+    auto it = std::find(ordered_windows.begin(), ordered_windows.end(), focused_window_id);
+    if (it != ordered_windows.end()) {
+      ordered_windows.erase(it);
+      ordered_windows.push_back(focused_window_id);
+    }
+  } else {
+    // No reordering, just apply limit
+    if (instance->max_icons > 0 && ordered_windows.size() > (size_t)instance->max_icons) {
+      ordered_windows.resize(instance->max_icons);
+    }
+  }
+  
+  // Clear all existing groups (remove buttons not in ordered list)
+  std::set<int> ordered_set(ordered_windows.begin(), ordered_windows.end());
+  std::vector<std::string> to_remove;
+  for (auto& pair : instance->groups) {
+    // Extract window_id from key "window_123"
+    std::string key = pair.first;
+    if (key.find("window_") == 0) {
+      int window_id = std::stoi(key.substr(7));
+      if (instance->windows.find(window_id) == instance->windows.end() ||
+          ordered_set.find(window_id) == ordered_set.end()) {
+        to_remove.push_back(key);
+      }
+    }
+  }
+  for (const auto& key : to_remove) {
+    if (instance->groups[key].button) {
+      gtk_widget_destroy(GTK_WIDGET(instance->groups[key].button));
+    }
+    instance->groups.erase(key);
+  }
+  
+  // Create button for each window
+  for (int window_id : ordered_windows) {
+    const Window& win = instance->windows[window_id];
+    
+    // Use window ID as unique key (convert to string)
+    std::string key = "window_" + std::to_string(window_id);
+    
+    Group new_group(win.app_id);
+    new_group.window_ids.push_back(window_id);
+    
+    // Create button
+    GtkButton* button = GTK_BUTTON(gtk_button_new());
+    gtk_button_set_relief(button, GTK_RELIEF_NONE);
+    new_group.button = button;
+    
+    // Add active class if focused
+    if (win.is_focused) {
+      gtk_style_context_add_class(
+        gtk_widget_get_style_context(GTK_WIDGET(button)),
+        "active"
+      );
+    }
+    
+    // Set tooltip (single window)
+    if (instance->tooltip_enabled && !instance->tooltip_format.empty()) {
+      std::string formatted = format_tooltip(instance->tooltip_format, win);
+      gtk_widget_set_tooltip_text(GTK_WIDGET(button), formatted.c_str());
+    }
+    
+    // Connect click handler
+    std::vector<int>* ids = new std::vector<int>();
+    ids->push_back(window_id);
+    g_object_set_data_full(G_OBJECT(button), "window_ids", ids,
+                           [](gpointer data) { delete static_cast<std::vector<int>*>(data); });
+    g_signal_connect(button, "clicked", G_CALLBACK(on_button_clicked), instance);
+    
+    // Connect button press for middle click
+    g_signal_connect(button, "button-press-event", G_CALLBACK(on_button_press), instance);
+    
+    // Use overlay (no badge in ungrouped mode)
+    GtkOverlay* overlay = GTK_OVERLAY(gtk_overlay_new());
+    
+    // Load icon
+    GtkImage* icon = load_icon_widget(win.app_id, instance);
+    
+    gtk_widget_show(GTK_WIDGET(icon));
+    gtk_widget_show(GTK_WIDGET(overlay));
+    gtk_container_add(GTK_CONTAINER(overlay), GTK_WIDGET(icon));
+    gtk_container_add(GTK_CONTAINER(button), GTK_WIDGET(overlay));
+    gtk_widget_show(GTK_WIDGET(button));
+    
+    // Set cursor to pointer
+    g_signal_connect(button, "realize", G_CALLBACK(+[](GtkWidget* widget, gpointer) {
+      GdkWindow* window = gtk_widget_get_window(widget);
+      if (window) {
+        GdkDisplay* display = gdk_window_get_display(window);
+        GdkCursor* cursor = gdk_cursor_new_from_name(display, "pointer");
+        if (cursor) {
+          gdk_window_set_cursor(window, cursor);
+          g_object_unref(cursor);
+        }
+      }
+    }), nullptr);
+    
+    gtk_box_pack_start(instance->container, GTK_WIDGET(button), FALSE, FALSE, 0);
+    
+    new_group.icon = icon;
+    new_group.badge = nullptr;  // No badge in ungrouped mode
+    instance->groups[key] = new_group;
   }
 }
 
