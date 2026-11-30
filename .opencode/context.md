@@ -474,14 +474,20 @@ bin/hoopoo                      (single binary, 5-10MB)
 - `refresh-*` (14 commands: config file refresh utilities)
 - `launch-*` (15 commands: application launchers with focus logic, walker integration)
 - `font-*` (3 commands: current, list, set - state file-based font management)
-- `menu-*` (2 commands: keybindings, tmux-keybindings - interactive search menus)
+- `menu-*` (3 commands: menu, keybindings, tmux-keybindings - interactive search menus with walker)
+  - **Status:** hoopoo-menu is IN PROGRESS (partial migration)
+  - **Completed menus:** Main, Learn, Trigger, Reminder, Capture, Screenshot, Screenrecord, Webcam, Share, Toggles, Hardware, Appearance, Windows, TopBar, WaybarPosition, Font, Setup (partial), Monitors (complete), MonitorScale, MonitorResolution, MonitorTransform, PowerProfile, SystemSleep, Security, System
+  - **TODO in Setup menu:**
+    - Config menu (line 330 in menus.go) - shows "TODO: Config menu"
+    - Defaults menu (lines 571-576) - Browser/Terminal/Editor selection - shows "TODO: Browser/Terminal/Editor selection"
+  - **Also TODO:** InstallMenu, RemoveMenu, UpdateMenu (placeholders)
 - `sudo-reset` (1 command: reset faillock)
 - `capture-*` (5 commands: screenshot with satty, screenrecording with webcam, text extraction OCR, color picker, transcode)
 - `share-*` (3 commands: clipboard, file, folder - LocalSend integration with portal file picker)
 - `transcode` (1 command: picture/video transcoding with portal file picker)
 - `file-select` (1 command: native file/folder picker using XDG Desktop Portal)
 
-**Total:** 111 Go commands migrated
+**Total:** 112 Go commands migrated (hoopoo-menu not fully complete)
 
 ## Architecture Principles
 
