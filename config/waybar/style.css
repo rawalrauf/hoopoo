@@ -1,4 +1,5 @@
 @import "../hoopoo/current/theme/waybar.css";
+
 * {
     background-color: @background;
     color: @foreground;
@@ -8,8 +9,7 @@
     font-weight: bold;
     font-size: 15px;
 }
-#cpu,
-#memory,
+
 #workspaces,
 #clock,
 #battery,
@@ -19,16 +19,25 @@
 #backlight,
 #custom-download-indicator {
     padding: 5px 10px;
-    margin: 0px 0px;
+    margin: 0;
     margin-top: 2px;
 }
+
 #workspaces {
-    margin-right:10px;
-    padding: 0px 10px;
+    padding: 0px 5px;
 }
+
+#workspaces button {
+    all:initial;
+    padding: 0.05rem;
+    margin-right:10px;
+    min-height: 0;
+}
+
 #custom-hoopoo {
   margin: 0 10px;
 }
+
 #custom-screenrecording-indicator,
 #custom-idle-indicator,
 #custom-notification-silencing-indicator,
@@ -40,46 +49,45 @@
   padding: 0 5px;
   margin-top: 2px;
 }
+
 #custom-screenrecording-indicator.active,
 #custom-idle-indicator.active,
 #custom-notification-silencing-indicator.active,
 #custom-voxtype.recording {
   color: #a55555;
 }
+
 #custom-weather.unavailable {
   min-width: 0;
   margin: 0;
   padding: 0;
 }
+
 #battery.critical {
   color: #cc2424;
 }
-#workspaces button {
-    all:initial;
-    padding: 0.05rem;
-    margin-right:10px;
-    min-height: 0;
+
+#taskbar {
+  padding: 5px;
 }
-#taskbar button{
-  all:initial;
+
+#taskbar button {
+  all: initial;
+  min-width: 25px;
+  min-height: 25px;
+  margin-left: 5px ;
 }
-#taskbar.first button{
-  padding:0 10px;
+
+#taskbar #active-title {
+  margin-left: -10px;
 }
-#taskbar.first button.active {
-    opacity: 0;
-    padding: 0;
-    margin-left:-20px;
-}
-#taskbar.second button{
-  opacity: 0;
-  padding: 0;
-  margin-left: -20px;
-  margin-right: -20px;
-}
-#taskbar.second button.active{
-  opacity: 1;
-  margin: 0;
-  padding: 0 10px;
+
+#taskbar button label {
+  all: initial;
+  background-color: @accent;
+  color: @background;
+  font-size: 10px;
+  padding: 0 3px;
+  border-radius: 10px;
 }
 

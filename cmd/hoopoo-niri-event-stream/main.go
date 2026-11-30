@@ -92,7 +92,7 @@ func main() {
 
 	// Register handlers
 	dispatcher.Register(&MonitorRecoveryHandler{})
-	dispatcher.Register(NewWaybarTitleHandler())
+	// WaybarTitleHandler removed - taskbar CFFI module handles active window title
 	dispatcher.Register(&WaybarTaskbarHandler{})
 
 	if err := dispatcher.Start(); err != nil {

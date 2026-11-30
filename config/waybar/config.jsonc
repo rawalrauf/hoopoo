@@ -5,16 +5,13 @@
   "exclusive": true,
   "passthrough": false,
   "gtk-layer-shell": true,
-  "height": 25,
+  "height": 35,
   "modules-left": [
     "niri/workspaces",
-    "wlr/taskbar#first",
-    "wlr/taskbar#second",
-    "niri/window"
+    "cffi/taskbar"
   ],
   "modules-center": [
-    "cpu",
-    "memory",
+    "clock",
     "custom/weather",
     "custom/update",
     "custom/voxtype",
@@ -28,75 +25,39 @@
     "network",
     "backlight",
     "pulseaudio",
-    "pulseaudio#microphone",
     "battery",
-    "clock",
     "custom/hoopoo",
   ],
 "niri/workspaces": {
   "format": "{icon} {index}",
   "format-icons": {
-    "focused": "󰔰",
-    "urgent": "󰀦",
+    "focused": "",
     "default": ""
   }
 },
-  "wlr/taskbar#first": {
-    "format": "{icon}",
-    "all-outputs": false,
-    "active-first": true,
+  "cffi/taskbar": {
+    "module_path": "/usr/lib/hoopoo/hoopoo-waybar-taskbar.so",
+    "orientation": "horizontal",
+    "cursor": "default",
+    "max-icons": 15,
     "icon-size": 18,
+    "all-outputs": false,
+    "group-windows": true,
+    "show-window-count": true,
+    "active-only": false,
+    "active-first": false,
+    "active-last": true,
+    "show-active-title": true,
     "tooltip": true,
     "tooltip-format": "{title}",
-    "on-click": "activate",
-    "on-click-middle": "close",
+    "click-activate": true,
+    "middle-click-close": true,
+    "signal": 12,
     "ignore-list": [
-      "ffplay", //webcamoverlay
-      "at.yrlf.wl_mirror", //mirror window
+      "ffplay",
+      "at.yrlf.wl_mirror",
       "polkit-gnome-authentication-agent-1"
-    ],
-  },
-
-  "wlr/taskbar#second": {
-    "format": "{icon}",
-    "all-outputs": false,
-    "active-first": true,
-    "icon-size": 18,
-    "tooltip": false,
-    "on-click-middle": "close",
-    "ignore-list": [
-      "ffplay", //webcamoverlay
-      "at.yrlf.wl_mirror", //mirror window
-      "polkit-gnome-authentication-agent-1"
-    ],
-  },
-
-  "niri/window": {
-    "format": "{title}",
-    "tooltip": false,
-    "separate-outputs": true
-  },
-  "cpu": {
-    "interval": 2,
-    "format": "  {icon0}{icon1}{icon2}{icon3} {usage:>2}%",
-    "tooltip": false,
-    "on-click": "hoopoo-launch-system-monitor",
-    "format-icons": [
-      "▁",
-      "▂",
-      "▃",
-      "▄",
-      "▅",
-      "▆",
-      "▇",
-      "█"
-    ],
-  },
-  "memory": {
-    "interval": 30,
-    "tooltip": false,
-    "on-click": "hoopoo-launch-system-monitor",
-    "format": "  {used:0.1f}G",
+    ]
   },
   "clock": {
     "format": "{:%I:%M %p}",
@@ -155,14 +116,6 @@
         " "
       ],
     },
-  },
-  "pulseaudio#microphone": {
-    "format": "{format_source}",
-    "format-source": " {volume}%",
-    "format-source-muted": "  Muted",
-    "on-click": "hoopoo-audio-input-mute",
-    "on-scroll-up": "pamixer --default-source -d 5",
-    "on-scroll-down": "pamixer --default-source -i 5",
   },
   "network": {
     "on-click":"hoopoo-launch-wifi",
