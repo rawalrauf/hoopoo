@@ -1,13 +1,14 @@
+
 @import "../hoopoo/current/theme/waybar.css";
 
 * {
-    background-color: @background;
-    color: @foreground;
-    font-family: '0xProto Nerd Font';
-    border: none;
-    border-radius: 0;
-    font-weight: bold;
-    font-size: 15px;
+  background-color: @background;
+  color: @foreground;
+  font-family: '0xProto Nerd Font';
+  border: none;
+  border-radius: 0;
+  font-weight: bold;
+  font-size: 15px;
 }
 
 #workspaces,
@@ -36,6 +37,7 @@
 
 #custom-hoopoo {
   margin: 0 10px;
+  margin-top: 2px;
 }
 
 #custom-screenrecording-indicator,
@@ -68,6 +70,7 @@
 }
 
 #taskbar {
+  margin-top: 2px;
   padding: 5px;
 }
 

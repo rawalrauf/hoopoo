@@ -15,8 +15,12 @@ $(TARGET): taskbar.cpp
 	$(CXX) $(CXXFLAGS) -shared -o $(BUILD_DIR)/$(TARGET) taskbar.cpp $(LIBS)
 	@echo "  Built to $(BUILD_DIR)/$(TARGET)"
 
-install-system: $(TARGET)
+install-system:
 	@echo "Installing waybar taskbar module to $(INSTALL_DIR_SYSTEM)..."
+	@if [ ! -f "$(BUILD_DIR)/$(TARGET)" ]; then \
+		echo "  Error: $(BUILD_DIR)/$(TARGET) not found. Run 'make' first."; \
+		exit 1; \
+	fi
 	@sudo mkdir -p $(INSTALL_DIR_SYSTEM)
 	@sudo install -m 755 $(BUILD_DIR)/$(TARGET) $(INSTALL_DIR_SYSTEM)/
 	@echo "  Installed $(INSTALL_DIR_SYSTEM)/$(TARGET)"

@@ -720,7 +720,7 @@ static std::string find_icon_path(const std::string& app_id, TaskbarInstance* in
 }
 
 
-// Click handler - focus window
+// Click handler - focus window (cycles through grouped windows)
 static void on_button_clicked(GtkButton* button, gpointer user_data) {
   auto* instance = static_cast<TaskbarInstance*>(user_data);
   
@@ -733,11 +733,58 @@ static void on_button_clicked(GtkButton* button, gpointer user_data) {
   std::vector<int>* window_ids = static_cast<std::vector<int>*>(data);
   if (window_ids->empty()) return;
   
-  // Focus the first window (or most recently focused in group)
-  int window_id = (*window_ids)[0];
+  // Get app_id from button
+  gpointer app_id_data = g_object_get_data(G_OBJECT(button), "app_id");
+  if (!app_id_data) {
+    // Fallback: focus first window
+    int window_id = (*window_ids)[0];
+    char cmd[256];
+    snprintf(cmd, sizeof(cmd), "niri msg action focus-window --id %d", window_id);
+    system(cmd);
+    return;
+  }
+  
+  std::string clicked_app_id = *static_cast<std::string*>(app_id_data);
+  
+  // Find currently focused window
+  int focused_window_id = -1;
+  std::string focused_app_id;
+  for (const auto& pair : instance->windows) {
+    if (pair.second.is_focused) {
+      focused_window_id = pair.first;
+      focused_app_id = pair.second.app_id;
+      break;
+    }
+  }
+  
+  int target_window_id = -1;
+  
+  if (focused_app_id == clicked_app_id && window_ids->size() > 1) {
+    // Same group clicked - cycle to next window
+    // Find current window position in group
+    int current_index = -1;
+    for (size_t i = 0; i < window_ids->size(); i++) {
+      if ((*window_ids)[i] == focused_window_id) {
+        current_index = i;
+        break;
+      }
+    }
+    
+    if (current_index >= 0) {
+      // Focus next window (wrap around to 0 if at end)
+      int next_index = (current_index + 1) % window_ids->size();
+      target_window_id = (*window_ids)[next_index];
+    } else {
+      // Current window not found in group (shouldn't happen), focus first
+      target_window_id = (*window_ids)[0];
+    }
+  } else {
+    // Different group clicked - focus first window
+    target_window_id = (*window_ids)[0];
+  }
   
   char cmd[256];
-  snprintf(cmd, sizeof(cmd), "niri msg action focus-window --id %d", window_id);
+  snprintf(cmd, sizeof(cmd), "niri msg action focus-window --id %d", target_window_id);
   system(cmd);
 }
 
@@ -955,10 +1002,13 @@ static void update_grouped_mode(TaskbarInstance* instance) {
           gtk_widget_set_has_tooltip(GTK_WIDGET(group.button), FALSE);
         }
         
-        // Update window IDs
+        // Update window IDs and app_id
         std::vector<int>* ids = new std::vector<int>(window_ids);
         g_object_set_data_full(G_OBJECT(group.button), "window_ids", ids, 
                                [](gpointer data) { delete static_cast<std::vector<int>*>(data); });
+        std::string* app_id_ptr = new std::string(app_id);
+        g_object_set_data_full(G_OBJECT(group.button), "app_id", app_id_ptr,
+                               [](gpointer data) { delete static_cast<std::string*>(data); });
         
         // Reorder if needed
         gtk_box_reorder_child(instance->container, GTK_WIDGET(group.button), position);
@@ -991,6 +1041,9 @@ static void update_grouped_mode(TaskbarInstance* instance) {
       std::vector<int>* ids = new std::vector<int>(window_ids);
       g_object_set_data_full(G_OBJECT(button), "window_ids", ids,
                              [](gpointer data) { delete static_cast<std::vector<int>*>(data); });
+      std::string* app_id_ptr = new std::string(app_id);
+      g_object_set_data_full(G_OBJECT(button), "app_id", app_id_ptr,
+                             [](gpointer data) { delete static_cast<std::string*>(data); });
       g_signal_connect(button, "clicked", G_CALLBACK(on_button_clicked), instance);
       
       // Connect button press for middle click
@@ -1128,11 +1181,14 @@ static void update_ungrouped_mode(TaskbarInstance* instance) {
           gtk_widget_set_has_tooltip(GTK_WIDGET(group.button), FALSE);
         }
         
-        // Update window IDs
+        // Update window IDs and app_id
         std::vector<int>* ids = new std::vector<int>();
         ids->push_back(window_id);
         g_object_set_data_full(G_OBJECT(group.button), "window_ids", ids,
                                [](gpointer data) { delete static_cast<std::vector<int>*>(data); });
+        std::string* app_id_ptr = new std::string(win.app_id);
+        g_object_set_data_full(G_OBJECT(group.button), "app_id", app_id_ptr,
+                               [](gpointer data) { delete static_cast<std::string*>(data); });
         
         // Reorder if needed
         gtk_box_reorder_child(instance->container, GTK_WIDGET(group.button), position);
@@ -1165,6 +1221,9 @@ static void update_ungrouped_mode(TaskbarInstance* instance) {
       ids->push_back(window_id);
       g_object_set_data_full(G_OBJECT(button), "window_ids", ids,
                              [](gpointer data) { delete static_cast<std::vector<int>*>(data); });
+      std::string* app_id_ptr = new std::string(win.app_id);
+      g_object_set_data_full(G_OBJECT(button), "app_id", app_id_ptr,
+                             [](gpointer data) { delete static_cast<std::string*>(data); });
       g_signal_connect(button, "clicked", G_CALLBACK(on_button_clicked), instance);
       
       // Connect button press for middle click

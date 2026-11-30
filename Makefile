@@ -34,7 +34,8 @@ clean:
 	@echo "  Removed $(BUILD_DIR)"
 
 # Install binaries to ~/.local/share/hoopoo/bin/ (no sudo needed)
-install: all
+# Only copies from build dir, doesn't rebuild
+install:
 	@echo "Installing binaries to ~/.local/share/hoopoo/bin/..."
 	@mkdir -p ~/.local/share/hoopoo/bin
 	@for bin in $(BUILD_DIR)/bin/hoopoo-*; do \
@@ -48,8 +49,8 @@ install: all
 		echo "  Installed hoopoo-qt"; \
 	fi
 
-# Install only Qt binary (fast, no Go rebuild)
-install-qt: qt
+# Install only Qt binary (doesn't rebuild)
+install-qt:
 	@echo "Installing hoopoo-qt to ~/.local/share/hoopoo/bin/..."
 	@mkdir -p ~/.local/share/hoopoo/bin
 	@if [ -f "$(BUILD_DIR)/bin/hoopoo-qt" ]; then \
