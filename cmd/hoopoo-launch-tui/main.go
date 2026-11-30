@@ -57,8 +57,8 @@ func main() {
   }
   termArgs = append(termArgs, args...)
 
-  // Launch with setsid (native Go way)
+  // Launch with setsid (native Go way) and WAIT for it to finish
   cmd := exec.Command("xdg-terminal-exec", termArgs...)
   cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
-  cmd.Start()
+  cmd.Run() // Changed from Start() to Run() to wait for terminal to close
 }

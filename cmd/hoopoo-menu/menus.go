@@ -327,7 +327,7 @@ func SetupMenu() []menu.MenuItem {
     {Icon: "", Label: "Defaults", Action: &menu.SubmenuAction{MenuFunc: DefaultsMenu}},
     {Icon: "󰱔", Label: "DNS", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"setup", "dns"}}},
     {Icon: "", Label: "Security", Action: &menu.SubmenuAction{MenuFunc: SecurityMenu}},
-    {Icon: "", Label: "Config", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Config menu"}}},
+    {Icon: "", Label: "Config", Action: &menu.SubmenuAction{MenuFunc: ConfigMenu}},
   }
 }
 
@@ -557,6 +557,55 @@ func SystemSleepMenu() []menu.MenuItem {
   }
 
   return items
+}
+
+// ConfigMenu - edit configuration files
+func ConfigMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "", Label: "Niri", Action: &menu.FuncAction{Fn: func() error {
+      if err := editConfigFile(filepath.Join(paths.UserConfig(), "niri", "config.kdl")); err != nil {
+        return err
+      }
+      return exec.Command("hoopoo", "restart", "niri").Run()
+    }}},
+    {Icon: "", Label: "Swayidle", Action: &menu.FuncAction{Fn: func() error {
+      if err := editConfigFile(filepath.Join(paths.UserConfig(), "swayidle", "swayidle.conf")); err != nil {
+        return err
+      }
+      return exec.Command("hoopoo", "restart", "swayidle").Run()
+    }}},
+    {Icon: "", Label: "Hyprlock", Action: &menu.FuncAction{Fn: func() error {
+      if err := editConfigFile(filepath.Join(paths.UserConfig(), "hypr", "hyprlock.conf")); err != nil {
+        return err
+      }
+      exec.Command("pkill", "-x", "hyprlock").Run() // Kill if running, ignore errors
+      return nil
+    }}},
+    {Icon: "", Label: "Swayosd", Action: &menu.FuncAction{Fn: func() error {
+      if err := editConfigFile(filepath.Join(paths.UserConfig(), "swayosd", "config.toml")); err != nil {
+        return err
+      }
+      return exec.Command("hoopoo", "restart", "swayosd").Run()
+    }}},
+    {Icon: "󰌧", Label: "Walker", Action: &menu.FuncAction{Fn: func() error {
+      if err := editConfigFile(filepath.Join(paths.UserConfig(), "walker", "config.toml")); err != nil {
+        return err
+      }
+      return exec.Command("hoopoo", "restart", "walker").Run()
+    }}},
+    {Icon: "󰍜", Label: "Waybar", Action: &menu.FuncAction{Fn: func() error {
+      if err := editConfigFile(filepath.Join(paths.UserConfig(), "waybar", "config.jsonc")); err != nil {
+        return err
+      }
+      return exec.Command("hoopoo", "restart", "waybar").Run()
+    }}},
+    {Icon: "󰞅", Label: "Compose Shortcuts", Action: &menu.FuncAction{Fn: func() error {
+      if err := editConfigFile(filepath.Join(os.Getenv("HOME"), ".XCompose")); err != nil {
+        return err
+      }
+      return exec.Command("hoopoo", "restart", "xcompose").Run()
+    }}},
+  }
 }
 
 // SecurityMenu - security settings

@@ -6,7 +6,6 @@ package main
 import (
   "os"
   "os/exec"
-  "syscall"
 )
 
 func main() {
@@ -28,7 +27,7 @@ func main() {
   }
 
   if isTerminal {
-    // Launch in terminal
+    // Launch in terminal and WAIT for it to close
     args := []string{"hoopoo", "launch", "tui", editor}
     args = append(args, os.Args[1:]...)
     
@@ -36,15 +35,15 @@ func main() {
     cmd.Stdin = os.Stdin
     cmd.Stdout = os.Stdout
     cmd.Stderr = os.Stderr
-    cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+    // Don't use Setsid for terminal editors - we want to wait for them
     cmd.Run()
   } else {
-    // Launch GUI editor directly
+    // Launch GUI editor and WAIT for it to close (like bash exec)
     args := []string{editor}
     args = append(args, os.Args[1:]...)
     
     cmd := exec.Command(args[0], args[1:]...)
-    cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
-    cmd.Start()
+    // Use Run() instead of Start() to wait for editor to close
+    cmd.Run()
   }
 }
