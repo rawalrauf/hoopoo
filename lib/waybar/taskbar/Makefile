@@ -4,23 +4,26 @@ CXX = g++
 CXXFLAGS = -std=c++17 -fPIC -Wall -Wextra
 LIBS = `pkg-config --cflags --libs gtk+-3.0 json-glib-1.0`
 TARGET = hoopoo-waybar-taskbar.so
-INSTALL_DIR_USER = $(HOME)/.local/lib/hoopoo
+BUILD_DIR = $(HOME)/.local/share/hoopoo-build/lib/waybar
 INSTALL_DIR_SYSTEM = /usr/lib/hoopoo
 
 all: $(TARGET)
 
 $(TARGET): taskbar.cpp
-	$(CXX) $(CXXFLAGS) -shared -o $(TARGET) taskbar.cpp $(LIBS)
-
-install-user: $(TARGET)
-	mkdir -p $(INSTALL_DIR_USER)
-	install -m 755 $(TARGET) $(INSTALL_DIR_USER)/
+	@echo "Building waybar taskbar module..."
+	@mkdir -p $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) -shared -o $(BUILD_DIR)/$(TARGET) taskbar.cpp $(LIBS)
+	@echo "  Built to $(BUILD_DIR)/$(TARGET)"
 
 install-system: $(TARGET)
-	mkdir -p $(INSTALL_DIR_SYSTEM)
-	install -m 755 $(TARGET) $(INSTALL_DIR_SYSTEM)/
+	@echo "Installing waybar taskbar module to $(INSTALL_DIR_SYSTEM)..."
+	@sudo mkdir -p $(INSTALL_DIR_SYSTEM)
+	@sudo install -m 755 $(BUILD_DIR)/$(TARGET) $(INSTALL_DIR_SYSTEM)/
+	@echo "  Installed $(INSTALL_DIR_SYSTEM)/$(TARGET)"
 
 clean:
-	rm -f $(TARGET)
+	@echo "Cleaning waybar taskbar module..."
+	@rm -f $(BUILD_DIR)/$(TARGET)
+	@echo "  Removed $(BUILD_DIR)/$(TARGET)"
 
-.PHONY: all install-user install-system clean
+.PHONY: all install-system clean

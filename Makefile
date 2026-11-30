@@ -1,45 +1,50 @@
 .PHONY: all go qt clean install test bench
 
+# Build directory
+BUILD_DIR = $(HOME)/.local/share/hoopoo-build
+
 # Build everything
 all: go qt
 
 # Build all Go binaries
 go:
 	@echo "Building Go binaries..."
-	@mkdir -p bin
+	@mkdir -p $(BUILD_DIR)/bin
 	@for cmd in cmd/hoopoo-*; do \
 		if [ -d "$$cmd" ]; then \
 			name=$$(basename $$cmd); \
 			echo "  Building $$name..."; \
-			go build -ldflags="-s -w" -o bin/$$name ./$$cmd; \
+			go build -ldflags="-s -w" -o $(BUILD_DIR)/bin/$$name ./$$cmd; \
 		fi \
 	done
 
-# Build Qt GUI utilities
+# Build Qt GUI utilities (shadow build)
 qt:
 	@echo "Building Qt GUI utilities..."
-	@$(MAKE) -C qt
-	@cp qt/hoopoo-qt bin/ 2>/dev/null || true
+	@mkdir -p $(BUILD_DIR)/qt
+	@cd $(BUILD_DIR)/qt && qmake $(CURDIR)/qt/hoopoo-qt.pro && $(MAKE)
+	@echo "  Copying hoopoo-qt to $(BUILD_DIR)/bin/"
+	@mkdir -p $(BUILD_DIR)/bin
+	@cp $(BUILD_DIR)/qt/hoopoo-qt $(BUILD_DIR)/bin/
 
 # Clean build artifacts
 clean:
 	@echo "Cleaning build artifacts..."
-	@rm -f bin/hoopoo-* 2>/dev/null || true
-	@find bin -type f -executable -exec file {} \; | grep ELF | cut -d: -f1 | xargs rm -f
-	@$(MAKE) -C qt clean 2>/dev/null || true
+	@rm -rf $(BUILD_DIR)
+	@echo "  Removed $(BUILD_DIR)"
 
 # Install binaries to ~/.local/share/hoopoo/bin/ (no sudo needed)
 install: all
 	@echo "Installing binaries to ~/.local/share/hoopoo/bin/..."
 	@mkdir -p ~/.local/share/hoopoo/bin
-	@for bin in bin/hoopoo-*; do \
+	@for bin in $(BUILD_DIR)/bin/hoopoo-*; do \
 		if [ -f "$$bin" ] && file "$$bin" | grep -q ELF; then \
 			install -m755 "$$bin" ~/.local/share/hoopoo/bin/$$(basename $$bin); \
 			echo "  Installed $$(basename $$bin)"; \
 		fi \
 	done
-	@if [ -f "bin/hoopoo-qt" ]; then \
-		install -m755 bin/hoopoo-qt ~/.local/share/hoopoo/bin/hoopoo-qt; \
+	@if [ -f "$(BUILD_DIR)/bin/hoopoo-qt" ]; then \
+		install -m755 $(BUILD_DIR)/bin/hoopoo-qt ~/.local/share/hoopoo/bin/hoopoo-qt; \
 		echo "  Installed hoopoo-qt"; \
 	fi
 
@@ -47,11 +52,11 @@ install: all
 install-qt: qt
 	@echo "Installing hoopoo-qt to ~/.local/share/hoopoo/bin/..."
 	@mkdir -p ~/.local/share/hoopoo/bin
-	@if [ -f "bin/hoopoo-qt" ]; then \
-		install -m755 bin/hoopoo-qt ~/.local/share/hoopoo/bin/hoopoo-qt; \
+	@if [ -f "$(BUILD_DIR)/bin/hoopoo-qt" ]; then \
+		install -m755 $(BUILD_DIR)/bin/hoopoo-qt ~/.local/share/hoopoo/bin/hoopoo-qt; \
 		echo "  Installed hoopoo-qt"; \
 	else \
-		echo "  Error: bin/hoopoo-qt not found"; \
+		echo "  Error: $(BUILD_DIR)/bin/hoopoo-qt not found"; \
 		exit 1; \
 	fi
 
@@ -63,7 +68,7 @@ bench:
 # Test a single command
 test:
 	@echo "Testing Go binaries..."
-	@for bin in bin/hoopoo-*; do \
+	@for bin in $(BUILD_DIR)/bin/hoopoo-*; do \
 		if [ -f "$$bin" ] && file "$$bin" | grep -q ELF; then \
 			echo "Testing $$(basename $$bin)..."; \
 			$$bin || true; \

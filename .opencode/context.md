@@ -12,7 +12,8 @@ Hoopoo is an Arch Linux-based distribution focused on performance and user exper
 - Main development repository for core commands and utilities
 - Currently on `go` branch doing bash → Go migration
 - 282 total commands, migrating and testing one by one
-- Commands live in `bin/hoopoo-*` (bash) and `cmd/hoopoo-*/main.go` (Go)
+- Source code only - all binaries built to external directory (`~/.local/share/hoopoo-build/`)
+- Commands live in `cmd/hoopoo-*/main.go` (Go source)
 - Shared Go libraries in `pkg/` with professional sub-package architecture:
   - `pkg/notification/` - desktop notifications (mako integration)
     - `pkg/notification/progress/` - progress bar formatting
@@ -81,10 +82,15 @@ To add a new Qt dialog/feature:
 6. Build: `make install-qt`
 
 **Build System:**
-- `make qt` - Builds Qt binary only
+- **External build directory:** `~/.local/share/hoopoo-build/` (outside repo, keeps source clean)
+- `make go` - Builds Go binaries to `hoopoo-build/bin/`
+- `make qt` - Builds Qt binary to `hoopoo-build/bin/` (shadow build, no artifacts in source)
+- `make all` - Builds both Go and Qt
+- `make install` - Installs binaries from build dir to `~/.local/share/hoopoo/bin/` (user PATH)
 - `make install-qt` - Fast iteration: rebuilds and installs Qt only (skips Go)
-- `make install` - Builds both Go and Qt, installs everything
-- Build artifacts are gitignored: `bin/`, `qt/Makefile`, `qt/*.o`, `qt/qrc_*`, `qt/moc_*`, `qt/hoopoo-qt`
+- `make clean` - Removes entire build directory
+- Build artifacts never touch source tree (`.gitignore` prevents accidents)
+- **Waybar taskbar module:** `lib/waybar/taskbar/` builds to `hoopoo-build/lib/waybar/`, installs to `/usr/lib/hoopoo/` (system-wide)
 
 **Theme Integration:**
 - Template: `default/themed/qt.toml.tpl` with color placeholders
@@ -93,8 +99,9 @@ To add a new Qt dialog/feature:
 - Only colors are read from file (hardcoded dimensions for fast startup)
 
 **Installation:**
-- Qt binary installs to: `~/.local/share/hoopoo/bin/hoopoo-qt` (already in PATH)
-- Go binaries stay in repo `bin/` during development (not system-installed yet)
+- Qt binary installs to: `~/.local/share/hoopoo/bin/hoopoo-qt` (user PATH)
+- Go binaries install to: `~/.local/share/hoopoo/bin/hoopoo-*` (user PATH)
+- Waybar module installs to: `/usr/lib/hoopoo/hoopoo-waybar-taskbar.so` (system-wide, requires sudo)
 
 **Dependencies (required packages):**
 - `qt5-base` - Qt core libraries
@@ -645,3 +652,66 @@ A command port is complete when:
 - ✅ Final code review completed with no issues found
 - ✅ Goroutines used where beneficial for performance
 - ✅ Command works through dispatcher in test environment
+
+### Waybar Taskbar CFFI Module (`lib/waybar/taskbar/`)
+
+Custom waybar module for Niri compositor with advanced features.
+
+**Features:**
+- Window grouping by app_id with badge counts
+- Active window ordering (active-first/active-last)
+- Active window title display with auto-truncation
+- Signal-driven updates (SIGRTMIN+12) via hoopoo-niri-event-stream
+- Performance-optimized filter hierarchy (ignore-list → active-only → all-outputs)
+- Lazy workspace queries (only when needed)
+- Multi-monitor support (all-outputs filter)
+- Vertical bar orientation support
+- Click-to-focus, middle-click-to-close
+- Tooltips with custom format
+
+**Build & Install:**
+```bash
+cd lib/waybar/taskbar
+make                    # Builds to ~/.local/share/hoopoo-build/lib/waybar/
+make install-system     # Installs to /usr/lib/hoopoo/ (requires sudo)
+```
+
+**Configuration (waybar config.jsonc):**
+```json
+"cffi/taskbar": {
+  "module_path": "/usr/lib/hoopoo/hoopoo-waybar-taskbar.so",
+  "orientation": "horizontal",  // or "vertical" for vertical bars
+  "max-icons": 15,
+  "icon-size": 18,
+  "group-windows": true,
+  "show-window-count": true,
+  "active-first": false,
+  "active-last": true,
+  "show-active-title": true,
+  "tooltip": true,
+  "tooltip-format": "{title}",
+  "click-activate": true,
+  "middle-click-close": true,
+  "signal": 12,
+  "ignore-list": ["ffplay", "polkit-gnome-authentication-agent-1"],
+  "active-only": false,
+  "all-outputs": false
+}
+```
+
+**CSS Styling:**
+```css
+#taskbar button { }              /* All window buttons */
+#taskbar button.active { }       /* Active window button */
+#taskbar #active-title { }       /* Active window title label */
+```
+
+**Signal Integration:**
+- hoopoo-niri-event-stream sends SIGRTMIN+12 on window/workspace changes
+- Module filters updates by signal number (configurable via "signal" option)
+- RT signal offsets: +12 for taskbar (valid range: 1-30, SIGRTMIN=34)
+
+**Performance:**
+- Filter hierarchy: ignore-list (O(1) set) → active-only (O(1) bool) → all-outputs (lazy query)
+- Workspace query only called when windows pass cheap filters AND all-outputs=false
+- Widget reuse: buttons/overlays/badges reused across updates (no recreation)
