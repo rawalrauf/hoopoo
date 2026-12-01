@@ -6,6 +6,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"hoopoo/pkg/notification"
 )
 
 type EditorInfo struct {
@@ -85,10 +87,12 @@ func SetDefault(editorName string) error {
 	os.Setenv("EDITOR", editor.Command)
 
 	// Send notification
-	exec.Command("hoopoo", "notification", "send", "-u", "low",
-		"--glyph="+editor.Glyph,
-		editor.Name+" is now the default editor",
-		"Effective after logging out").Run()
+	notification.Send(notification.Options{
+		Glyph:       editor.Glyph,
+		Headline:    editor.Name + " is now the default editor",
+		Description: "Effective after logging out",
+		Urgency:     "low",
+	})
 
 	return nil
 }

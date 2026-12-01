@@ -14,6 +14,8 @@ import (
   "hoopoo/pkg/font"
   "hoopoo/pkg/hardware"
   "hoopoo/pkg/niri"
+  "hoopoo/pkg/system/channels"
+  "hoopoo/pkg/system/power"
   "hoopoo/pkg/system/process"
   "hoopoo/pkg/terminal"
   "hoopoo/pkg/toggle"
@@ -204,12 +206,7 @@ func GetCurrentMonitorTransform(output string) string {
 
 // GetCurrentUpdateChannel returns the update channel (stable/dev)
 func GetCurrentUpdateChannel() string {
-  cmd := exec.Command("hoopoo", "channel")
-  output, err := cmd.Output()
-  if err != nil {
-    return "stable"
-  }
-  return strings.TrimSpace(string(output))
+  return channels.GetCurrentChannel()
 }
 
 // IsSuspendDisabled checks if suspend is disabled
@@ -219,8 +216,7 @@ func IsSuspendDisabled() bool {
 
 // IsHibernationAvailable checks if hibernation is available
 func IsHibernationAvailable() bool {
-  cmd := exec.Command("hoopoo", "hibernation", "available")
-  return cmd.Run() == nil
+  return power.IsHibernationAvailable()
 }
 
 // HasExternalMonitors checks if external monitors are connected

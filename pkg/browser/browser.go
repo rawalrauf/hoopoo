@@ -10,6 +10,7 @@ import (
   "regexp"
   "strings"
 
+  "hoopoo/pkg/notification"
   "hoopoo/pkg/system/paths"
 )
 
@@ -77,9 +78,11 @@ func SetDefault(browserName string) error {
   exec.Command("xdg-mime", "default", browser.DesktopID, "text/html").Run()
 
   // Send notification
-  exec.Command("hoopoo", "notification", "send", "-u", "low",
-    "--glyph="+browser.Glyph,
-    browser.Name+" is now the default browser").Run()
+  notification.Send(notification.Options{
+    Glyph:    browser.Glyph,
+    Headline: browser.Name + " is now the default browser",
+    Urgency:  "low",
+  })
 
   return nil
 }

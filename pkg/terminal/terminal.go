@@ -7,6 +7,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"hoopoo/pkg/notification"
 )
 
 type TerminalInfo struct {
@@ -86,9 +88,11 @@ NoDisplay=true
 	os.WriteFile(desktopPath, []byte(desktopEntry), 0644)
 
 	// Send notification
-	exec.Command("hoopoo", "notification", "send", "-u", "low",
-		"--glyph="+terminal.Glyph,
-		terminal.Name+" is now the default terminal").Run()
+	notification.Send(notification.Options{
+		Glyph:    terminal.Glyph,
+		Headline: terminal.Name + " is now the default terminal",
+		Urgency:  "low",
+	})
 
 	return nil
 }
