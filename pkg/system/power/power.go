@@ -4,9 +4,32 @@ package power
 import (
 	"bufio"
 	"os"
+	"os/exec"
 	"strconv"
 	"strings"
 )
+
+// GetCurrentProfile returns the active power profile (balanced, performance, power-saver)
+func GetCurrentProfile() string {
+	// Use direct D-Bus call instead of powerprofilesctl (54x faster: 3.4ms vs 185ms)
+	cmd := exec.Command("busctl", "--system", "get-property",
+		"net.hadess.PowerProfiles",
+		"/net/hadess/PowerProfiles",
+		"net.hadess.PowerProfiles",
+		"ActiveProfile")
+	output, err := cmd.Output()
+	if err != nil {
+		return ""
+	}
+
+	// Parse D-Bus output: s "balanced" -> balanced
+	result := strings.TrimSpace(string(output))
+	if strings.HasPrefix(result, "s \"") && strings.HasSuffix(result, "\"") {
+		result = result[3 : len(result)-1]
+	}
+
+	return result
+}
 
 // IsHibernationAvailable checks if hibernation is supported and configured
 func IsHibernationAvailable() bool {

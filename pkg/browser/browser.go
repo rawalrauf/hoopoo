@@ -23,14 +23,14 @@ type BrowserInfo struct {
 
 // SupportedBrowsers maps browser names to their info
 var SupportedBrowsers = map[string]BrowserInfo{
-  "chromium":     {"Chromium", "chromium.desktop", ""},
+  "chromium":     {"Chromium", "chromium.desktop", ""},
   "chrome":       {"Chrome", "google-chrome.desktop", "󰊯"},
   "brave":        {"Brave", "brave-browser.desktop", "󰖟"},
   "brave-origin": {"Brave Origin", "brave-origin-beta.desktop", "󰖟"},
   "edge":         {"Edge", "microsoft-edge.desktop", "󰇩"},
   "firefox":      {"Firefox", "firefox.desktop", "󰈹"},
-  "zen":          {"Zen", "zen.desktop", "󰰷"},
-  "vivaldi":      {"Vivaldi", "vivaldi-stable.desktop", ""},
+  "zen":          {"Zen", "zen.desktop", "󰖟"},
+  "vivaldi":      {"Vivaldi", "vivaldi-stable.desktop", "󰖟"},
 }
 
 // GetDefault returns the default browser desktop file name
@@ -119,9 +119,9 @@ func GetExecutable(desktopFile string) (string, error) {
 
 // IsChromiumBased checks if browser supports Chromium-based features (web apps)
 func IsChromiumBased(desktopFile string) bool {
-  prefixes := []string{"google-chrome", "brave-browser", "microsoft-edge", 
+  prefixes := []string{"google-chrome", "brave-browser", "microsoft-edge",
                        "opera", "vivaldi", "helium", "chromium"}
-  
+
   for _, prefix := range prefixes {
     if strings.HasPrefix(desktopFile, prefix) {
       return true
@@ -161,13 +161,13 @@ func DetectPrivateFlag(execPath string) string {
   // Check if it's Firefox (has MOZ_LOG in help)
   cmd := exec.Command(execPath, "--help")
   output, _ := cmd.CombinedOutput()
-  
+
   if strings.Contains(string(output), "MOZ_LOG") {
     return "--private-window"
   } else if strings.Contains(execPath, "edge") {
     return "--inprivate"
   }
-  
+
   return "--incognito" // Default for Chromium-based
 }
 
@@ -175,19 +175,19 @@ func DetectPrivateFlag(execPath string) string {
 // e.g., "https://www.youtube.com/watch?v=123" -> "youtube.com"
 func ExtractDomain(url string) string {
   cleanDomain := url
-  
+
   // Remove protocol
   re := regexp.MustCompile(`^[a-zA-Z0-9+.-]+://`)
   cleanDomain = re.ReplaceAllString(cleanDomain, "")
-  
+
   // Remove www.
   cleanDomain = strings.TrimPrefix(cleanDomain, "www.")
-  
+
   // Remove path
   if idx := strings.Index(cleanDomain, "/"); idx != -1 {
     cleanDomain = cleanDomain[:idx]
   }
-  
+
   return cleanDomain
 }
 
@@ -198,10 +198,10 @@ func URLToAppIDBase(url string) string {
   stripped := url
   re := regexp.MustCompile(`^[a-zA-Z0-9+.-]+://`)
   stripped = re.ReplaceAllString(stripped, "")
-  
+
   // Remove trailing slash
   stripped = strings.TrimSuffix(stripped, "/")
-  
+
   if strings.Contains(stripped, "/") {
     parts := strings.SplitN(stripped, "/", 2)
     domain := parts[0]
@@ -209,7 +209,7 @@ func URLToAppIDBase(url string) string {
     path = strings.ReplaceAll(path, "/", "_")
     return domain + "__" + path
   }
-  
+
   return stripped + "__"
 }
 

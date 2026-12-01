@@ -16,15 +16,15 @@ type EditorInfo struct {
 }
 
 var SupportedEditors = map[string]EditorInfo{
-	"code":         {"VSCode", "code", ""},
-	"cursor":       {"Cursor", "cursor", ""},
-	"zed":          {"Zed", "zeditor", ""},
-	"zeditor":      {"Zed", "zeditor", ""},
-	"sublime_text": {"Sublime Text", "sublime_text", ""},
-	"helix":        {"Helix", "helix", ""},
-	"vim":          {"Vim", "vim", ""},
-	"emacs":        {"Emacs", "emacs", ""},
-	"nvim":         {"Neovim", "nvim", ""},
+	"code":         {"VSCode", "code", ""},
+	"cursor":       {"Cursor", "cursor", ""},
+	"zed":          {"Zed", "zeditor", ""},
+	"zeditor":      {"Zed", "zeditor", ""},
+	"sublime_text": {"Sublime Text", "sublime_text", ""},
+	"helix":        {"Helix", "helix", ""},
+	"vim":          {"Vim", "vim", ""},
+	"emacs":        {"Emacs", "emacs", ""},
+	"nvim":         {"Neovim", "nvim", ""},
 }
 
 // GetDefaultName returns the current default editor command (e.g., "nvim", "code")

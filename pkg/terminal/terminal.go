@@ -17,10 +17,10 @@ type TerminalInfo struct {
 }
 
 var SupportedTerminals = map[string]TerminalInfo{
-	"alacritty": {"Alacritty", "Alacritty.desktop", ""},
-	"foot":      {"Foot", "foot.desktop", ""},
-	"ghostty":   {"Ghostty", "com.mitchellh.ghostty.desktop", ""},
-	"kitty":     {"Kitty", "kitty.desktop", ""},
+	"alacritty": {"Alacritty", "Alacritty.desktop", ""},
+	"foot":      {"Foot", "foot.desktop", ""},
+	"ghostty":   {"Ghostty", "com.mitchellh.ghostty.desktop", ""},
+	"kitty":     {"Kitty", "kitty.desktop", ""},
 }
 
 // GetDefaultName returns the current default terminal name (e.g., "foot", "kitty")
