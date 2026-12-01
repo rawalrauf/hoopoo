@@ -251,7 +251,7 @@ func AppearanceMenu() []menu.MenuItem {
     {Icon: "󰟵", Label: "Unlock Screen", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "walker", "-m", "menus:hoopoounlocks", "--width", "800", "--minheight", "400"}}},
     {Icon: "", Label: "Background", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "walker", "-m", "menus:hoopooBackgroundSelector", "--width", "800", "--minheight", "400"}}},
     {Icon: "", Label: "Font", Action: &menu.SubmenuAction{MenuFunc: FontMenu}},
-    {Icon: "󰝘", Label: "Windows", Action: &menu.SubmenuAction{MenuFunc: WindowsMenu}},
+    {Icon: "", Label: "Windows", Action: &menu.SubmenuAction{MenuFunc: WindowsMenu}},
     {Icon: "󰍜", Label: "Top Bar", Action: &menu.SubmenuAction{MenuFunc: TopBarMenu}},
   }
 }
@@ -291,7 +291,7 @@ func FontMenu() []menu.MenuItem {
   output, err := cmd.Output()
   if err != nil {
     return []menu.MenuItem{
-      {Icon: "󰀦", Label: "Error loading fonts", Action: &menu.CommandAction{Command: "echo", Args: []string{"Failed to load fonts"}}},
+      {Icon: "", Label: "Error loading fonts", Action: &menu.CommandAction{Command: "echo", Args: []string{"Failed to load fonts"}}},
     }
   }
 
@@ -317,18 +317,46 @@ func FontMenu() []menu.MenuItem {
 
 // SetupMenu - system configuration
 func SetupMenu() []menu.MenuItem {
-  return []menu.MenuItem{
+  items := []menu.MenuItem{
     {Icon: "", Label: "Audio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "audio"}}},
     {Icon: "", Label: "Wifi", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "wifi"}}},
     {Icon: "󰂯", Label: "Bluetooth", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "bluetooth"}}},
     {Icon: "󰍹", Label: "Monitors", Action: &menu.SubmenuAction{MenuFunc: MonitorsMenu}},
+  }
+
+  // Add Keybindings if config exists
+  if _, err := os.Stat(filepath.Join(paths.UserConfig(), "niri", "bindings.kdl")); err == nil {
+    items = append(items, menu.MenuItem{
+      Icon: "",
+      Label: "Keybindings",
+      Action: &menu.FuncAction{Fn: func() error {
+        return editConfigFile(filepath.Join(paths.UserConfig(), "niri", "bindings.kdl"))
+      }},
+    })
+  }
+
+  // Add Input if config exists
+  if _, err := os.Stat(filepath.Join(paths.UserConfig(), "niri", "input.kdl")); err == nil {
+    items = append(items, menu.MenuItem{
+      Icon: "",
+      Label: "Input",
+      Action: &menu.FuncAction{Fn: func() error {
+        return editConfigFile(filepath.Join(paths.UserConfig(), "niri", "input.kdl"))
+      }},
+    })
+  }
+
+  // Add remaining items
+  items = append(items, []menu.MenuItem{
     {Icon: "󱐋", Label: "Power Profile", Action: &menu.SubmenuAction{MenuFunc: PowerProfileMenu}},
     {Icon: "", Label: "System Sleep", Action: &menu.SubmenuAction{MenuFunc: SystemSleepMenu}},
     {Icon: "", Label: "Defaults", Action: &menu.SubmenuAction{MenuFunc: DefaultsMenu}},
     {Icon: "󰱔", Label: "DNS", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"setup", "dns"}}},
     {Icon: "", Label: "Security", Action: &menu.SubmenuAction{MenuFunc: SecurityMenu}},
     {Icon: "", Label: "Config", Action: &menu.SubmenuAction{MenuFunc: ConfigMenu}},
-  }
+  }...)
+
+  return items
 }
 
 // MonitorsMenu - display configuration (resolution, scale, transform)
@@ -701,7 +729,7 @@ func desktopFileExists(desktopID string) bool {
 func SecurityMenu() []menu.MenuItem {
   return []menu.MenuItem{
     {Icon: "󰈷", Label: "Fingerprint", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"setup", "security", "fingerprint"}}},
-    {Icon: "", Label: "Fido2", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"setup", "security", "fido2"}}},
+    {Icon: "", Label: "Fido2", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"setup", "security", "fido2"}}},
   }
 }
 
