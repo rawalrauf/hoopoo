@@ -13,6 +13,25 @@ import (
   "hoopoo/pkg/system/paths"
 )
 
+// BrowserInfo holds metadata about a browser
+type BrowserInfo struct {
+  Name      string
+  DesktopID string
+  Glyph     string
+}
+
+// SupportedBrowsers maps browser names to their info
+var SupportedBrowsers = map[string]BrowserInfo{
+  "chromium":     {"Chromium", "chromium.desktop", ""},
+  "chrome":       {"Chrome", "google-chrome.desktop", "󰊯"},
+  "brave":        {"Brave", "brave-browser.desktop", "󰖟"},
+  "brave-origin": {"Brave Origin", "brave-origin-beta.desktop", "󰖟"},
+  "edge":         {"Edge", "microsoft-edge.desktop", "󰇩"},
+  "firefox":      {"Firefox", "firefox.desktop", "󰈹"},
+  "zen":          {"Zen", "zen.desktop", "󰰷"},
+  "vivaldi":      {"Vivaldi", "vivaldi-stable.desktop", ""},
+}
+
 // GetDefault returns the default browser desktop file name
 func GetDefault() (string, error) {
   cmd := exec.Command("xdg-settings", "get", "default-web-browser")
@@ -21,6 +40,48 @@ func GetDefault() (string, error) {
     return "", err
   }
   return strings.TrimSpace(string(output)), nil
+}
+
+// GetDefaultName returns the current default browser name (e.g., "firefox", "chrome")
+func GetDefaultName() string {
+  cmd := exec.Command("xdg-settings", "get", "default-web-browser")
+  output, err := cmd.Output()
+  if err != nil {
+    return ""
+  }
+
+  desktopID := strings.TrimSpace(string(output))
+
+  // Map desktop ID back to browser name
+  for name, browser := range SupportedBrowsers {
+    if browser.DesktopID == desktopID {
+      return name
+    }
+  }
+
+  // Unknown browser, return raw desktop ID
+  return desktopID
+}
+
+// SetDefault sets the default browser
+func SetDefault(browserName string) error {
+  browser, ok := SupportedBrowsers[browserName]
+  if !ok {
+    return nil // Invalid browser
+  }
+
+  // Set as default browser
+  exec.Command("xdg-settings", "set", "default-web-browser", browser.DesktopID).Run()
+  exec.Command("xdg-mime", "default", browser.DesktopID, "x-scheme-handler/http").Run()
+  exec.Command("xdg-mime", "default", browser.DesktopID, "x-scheme-handler/https").Run()
+  exec.Command("xdg-mime", "default", browser.DesktopID, "text/html").Run()
+
+  // Send notification
+  exec.Command("hoopoo", "notification", "send", "-u", "low",
+    "--glyph="+browser.Glyph,
+    browser.Name+" is now the default browser").Run()
+
+  return nil
 }
 
 // GetExecutable finds the executable path from a .desktop file

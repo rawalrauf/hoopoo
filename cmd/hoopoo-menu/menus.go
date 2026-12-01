@@ -619,10 +619,139 @@ func SecurityMenu() []menu.MenuItem {
 // DefaultsMenu - default applications
 func DefaultsMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "", Label: "Browser", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Browser selection"}}},
-    {Icon: "", Label: "Terminal", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Terminal selection"}}},
-    {Icon: "", Label: "Editor", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Editor selection"}}},
+    {Icon: "", Label: "Browser", Action: &menu.SubmenuAction{MenuFunc: DefaultBrowserMenu}},
+    {Icon: "", Label: "Terminal", Action: &menu.SubmenuAction{MenuFunc: DefaultTerminalMenu}},
+    {Icon: "", Label: "Editor", Action: &menu.SubmenuAction{MenuFunc: DefaultEditorMenu}},
   }
+}
+
+// DefaultBrowserMenu - browser selection
+func DefaultBrowserMenu() []menu.MenuItem {
+  current := menu.GetCurrentBrowser()
+  
+  browsers := []struct {
+    Name      string
+    DesktopID string
+    Icon      string
+  }{
+    {"Chromium", "chromium.desktop", ""},
+    {"Chrome", "google-chrome.desktop", "󰊯"},
+    {"Brave", "brave-browser.desktop", "󰖟"},
+    {"Brave Origin", "brave-origin-beta.desktop", "󰖟"},
+    {"Edge", "microsoft-edge.desktop", "󰇩"},
+    {"Firefox", "firefox.desktop", "󰈹"},
+    {"Zen", "zen.desktop", "󰰷"},
+    {"Vivaldi", "vivaldi-stable.desktop", ""},
+  }
+  
+  var items []menu.MenuItem
+  for _, browser := range browsers {
+    // Check if browser desktop file exists
+    if !desktopFileExists(browser.DesktopID) {
+      continue
+    }
+    
+    // Extract browser key from desktop ID
+    browserKey := strings.TrimSuffix(browser.DesktopID, ".desktop")
+    browserKey = strings.ReplaceAll(browserKey, "google-chrome", "chrome")
+    browserKey = strings.ReplaceAll(browserKey, "brave-browser", "brave")
+    browserKey = strings.ReplaceAll(browserKey, "brave-origin-beta", "brave-origin")
+    browserKey = strings.ReplaceAll(browserKey, "microsoft-edge", "edge")
+    browserKey = strings.ReplaceAll(browserKey, "vivaldi-stable", "vivaldi")
+    
+    items = append(items, menu.MenuItem{
+      Icon:   browser.Icon,
+      Label:  menu.Checkmark(browser.Name, current == browserKey),
+      Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"default", "browser", browserKey}},
+    })
+  }
+  
+  return items
+}
+
+// DefaultTerminalMenu - terminal selection
+func DefaultTerminalMenu() []menu.MenuItem {
+  current := menu.GetCurrentTerminal()
+  
+  terminals := []struct {
+    Name    string
+    Command string
+    Icon    string
+  }{
+    {"Alacritty", "alacritty", ""},
+    {"Foot", "foot", ""},
+    {"Ghostty", "ghostty", ""},
+    {"Kitty", "kitty", ""},
+  }
+  
+  var items []menu.MenuItem
+  for _, term := range terminals {
+    // Check if terminal command exists
+    if exec.Command("command", "-v", term.Command).Run() != nil {
+      continue
+    }
+    
+    items = append(items, menu.MenuItem{
+      Icon:   term.Icon,
+      Label:  menu.Checkmark(term.Name, current == term.Command),
+      Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"default", "terminal", term.Command}},
+    })
+  }
+  
+  return items
+}
+
+// DefaultEditorMenu - editor selection
+func DefaultEditorMenu() []menu.MenuItem {
+  current := menu.GetCurrentEditor()
+  
+  editors := []struct {
+    Name    string
+    Command string
+    Icon    string
+  }{
+    {"Neovim", "nvim", ""},
+    {"VSCode", "code", ""},
+    {"Cursor", "cursor", ""},
+    {"Zed", "zeditor", ""},
+    {"Sublime Text", "sublime_text", ""},
+    {"Helix", "helix", ""},
+    {"Vim", "vim", ""},
+    {"Emacs", "emacs", ""},
+  }
+  
+  var items []menu.MenuItem
+  for _, editor := range editors {
+    // Check if editor command exists
+    if exec.Command("command", "-v", editor.Command).Run() != nil {
+      continue
+    }
+    
+    items = append(items, menu.MenuItem{
+      Icon:   editor.Icon,
+      Label:  menu.Checkmark(editor.Name, current == editor.Command),
+      Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"default", "editor", editor.Command}},
+    })
+  }
+  
+  return items
+}
+
+// desktopFileExists checks if a desktop file exists in common locations
+func desktopFileExists(desktopID string) bool {
+  locations := []string{
+    filepath.Join(os.Getenv("HOME"), ".local/share/applications", desktopID),
+    filepath.Join(os.Getenv("HOME"), ".nix-profile/share/applications", desktopID),
+    filepath.Join("/usr/share/applications", desktopID),
+  }
+  
+  for _, path := range locations {
+    if _, err := os.Stat(path); err == nil {
+      return true
+    }
+  }
+  
+  return false
 }
 
 // InstallMenu - placeholder

@@ -6,12 +6,16 @@ import (
   "fmt"
   "os"
   "os/exec"
+  "path/filepath"
   "strings"
 
+  "hoopoo/pkg/browser"
+  "hoopoo/pkg/editor"
   "hoopoo/pkg/font"
   "hoopoo/pkg/hardware"
   "hoopoo/pkg/niri"
   "hoopoo/pkg/system/process"
+  "hoopoo/pkg/terminal"
   "hoopoo/pkg/toggle"
 )
 
@@ -120,34 +124,17 @@ func GetCurrentPowerProfile() string {
 
 // GetCurrentBrowser returns the current default browser
 func GetCurrentBrowser() string {
-  cmd := exec.Command("xdg-settings", "get", "default-web-browser")
-  output, err := cmd.Output()
-  if err != nil {
-    return ""
-  }
-  browser := strings.TrimSpace(string(output))
-  // Strip .desktop extension
-  return strings.TrimSuffix(browser, ".desktop")
+  return browser.GetDefaultName()
 }
 
 // GetCurrentTerminal returns the current default terminal
 func GetCurrentTerminal() string {
-  // Check hoopoo's terminal state
-  cmd := exec.Command("hoopoo", "default", "terminal")
-  output, err := cmd.Output()
-  if err != nil {
-    return ""
-  }
-  return strings.TrimSpace(string(output))
+  return terminal.GetDefaultName()
 }
 
 // GetCurrentEditor returns the current default editor
 func GetCurrentEditor() string {
-  // Check EDITOR env var first
-  if editor := os.Getenv("EDITOR"); editor != "" {
-    return editor
-  }
-  return ""
+  return editor.GetDefaultName()
 }
 
 // GetCurrentMonitorScale returns the current monitor scale for a specific output
