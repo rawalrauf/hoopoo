@@ -687,7 +687,7 @@ func DefaultTerminalMenu() []menu.MenuItem {
   var items []menu.MenuItem
   for _, term := range terminals {
     // Check if terminal command exists
-    if exec.Command("command", "-v", term.Command).Run() != nil {
+    if _, err := exec.LookPath(term.Command); err != nil {
       continue
     }
     
@@ -723,7 +723,7 @@ func DefaultEditorMenu() []menu.MenuItem {
   var items []menu.MenuItem
   for _, editor := range editors {
     // Check if editor command exists
-    if exec.Command("command", "-v", editor.Command).Run() != nil {
+    if _, err := exec.LookPath(editor.Command); err != nil {
       continue
     }
     
