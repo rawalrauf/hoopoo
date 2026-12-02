@@ -796,10 +796,65 @@ func InstallMenu() []menu.MenuItem {
 
 
 
-// InstallDevelopmentMenu - placeholder
+// InstallDevelopmentMenu - development environments
 func InstallDevelopmentMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "󰏔", Label: "TODO: Development installers", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+    {Icon: "", Label: "JavaScript", Action: &menu.SubmenuAction{MenuFunc: InstallJavaScriptMenu}},
+    {Icon: "󰛦", Label: "TypeScript", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env typescript"}}},
+    {Icon: "", Label: "Python", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env python"}}},
+    {Icon: "", Label: "Java", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env java"}}},
+    {Icon: "", Label: "Go", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env go"}}},
+    {Icon: "", Label: "Rust", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env rust"}}},
+    {Icon: "", Label: "PHP", Action: &menu.SubmenuAction{MenuFunc: InstallPHPMenu}},
+    {Icon: "󱈙", Label: "Kotlin", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env kotlin"}}},
+    {Icon: "󰪮", Label: ".NET/C#", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env dotnet"}}},
+    {Icon: "", Label: "Docker Databases", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install docker dbs"}}},
+    {Icon: "", Label: "More...", Action: &menu.SubmenuAction{MenuFunc: InstallMoreLanguagesMenu}},
+  }
+}
+
+// InstallJavaScriptMenu - JavaScript runtimes
+func InstallJavaScriptMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "", Label: "Node.js", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env node"}}},
+    {Icon: "", Label: "Bun", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env bun"}}},
+    {Icon: "", Label: "Deno", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env deno"}}},
+  }
+}
+
+// InstallPHPMenu - PHP and frameworks
+func InstallPHPMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "", Label: "PHP", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env php"}}},
+    {Icon: "", Label: "Laravel", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env laravel"}}},
+    {Icon: "", Label: "Symfony", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env symfony"}}},
+  }
+}
+
+// InstallMoreLanguagesMenu - niche/legacy languages
+func InstallMoreLanguagesMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "", Label: "Ruby", Action: &menu.SubmenuAction{MenuFunc: InstallRubyMenu}},
+    {Icon: "", Label: "Elixir", Action: &menu.SubmenuAction{MenuFunc: InstallElixirMenu}},
+    {Icon: "", Label: "Zig", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env zig"}}},
+    {Icon: "", Label: "Scala", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env scala"}}},
+    {Icon: "", Label: "Clojure", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env clojure"}}},
+    {Icon: "", Label: "OCaml", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env ocaml"}}},
+  }
+}
+
+// InstallRubyMenu - Ruby and Rails
+func InstallRubyMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "", Label: "Ruby", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env ruby"}}},
+  }
+}
+
+// InstallElixirMenu - Elixir and Phoenix
+func InstallElixirMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "", Label: "Elixir", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env elixir"}}},
+    {Icon: "", Label: "Phoenix", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env phoenix"}}},
   }
 }
 
