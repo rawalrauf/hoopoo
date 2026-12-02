@@ -11,15 +11,9 @@ import (
 )
 
 func main() {
-  // List all AUR packages
+  // Setup pipe: yay -Slqa | fzf
   listCmd := exec.Command("yay", "-Slqa")
-  listOutput, err := listCmd.Output()
-  if err != nil {
-    fmt.Fprintf(os.Stderr, "error listing AUR packages: %v\n", err)
-    os.Exit(1)
-  }
-
-  // Run fzf with preview
+  
   fzfCmd := exec.Command("fzf",
     "--multi",
     "--preview", "yay -Siia {1}",
@@ -33,11 +27,23 @@ func main() {
     "--bind", "alt-B:change-preview:yay -Siia {1}",
     "--color", "pointer:green,marker:green",
   )
-  fzfCmd.Stdin = strings.NewReader(string(listOutput))
-  fzfCmd.Stdout = os.Stdout
+  
+  // Pipe yay output directly to fzf (like bash: yay -Slqa | fzf)
+  fzfCmd.Stdin, _ = listCmd.StdoutPipe()
   fzfCmd.Stderr = os.Stderr
 
+  // Start yay first
+  if err := listCmd.Start(); err != nil {
+    fmt.Fprintf(os.Stderr, "error starting yay: %v\n", err)
+    os.Exit(1)
+  }
+
+  // Get fzf output
   output, err := fzfCmd.Output()
+  
+  // Wait for yay to finish
+  listCmd.Wait()
+  
   if err != nil {
     // User cancelled or no selection
     os.Exit(0)
@@ -71,7 +77,4 @@ func main() {
 
   // Update file database
   exec.Command("sudo", "updatedb").Run()
-
-  // Show done
-  exec.Command("hoopoo", "show", "done").Run()
 }

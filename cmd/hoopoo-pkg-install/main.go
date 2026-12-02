@@ -11,15 +11,9 @@ import (
 )
 
 func main() {
-  // List all packages
+  // Setup pipe: pacman -Slq | fzf
   listCmd := exec.Command("pacman", "-Slq")
-  listOutput, err := listCmd.Output()
-  if err != nil {
-    fmt.Fprintf(os.Stderr, "error listing packages: %v\n", err)
-    os.Exit(1)
-  }
 
-  // Run fzf with preview
   fzfCmd := exec.Command("fzf",
     "--multi",
     "--preview", "pacman -Sii {1}",
@@ -31,11 +25,20 @@ func main() {
     "--bind", "alt-k:preview-up,alt-j:preview-down",
     "--color", "pointer:green,marker:green",
   )
-  fzfCmd.Stdin = strings.NewReader(string(listOutput))
-  fzfCmd.Stdout = os.Stdout
+
+  // Pipe pacman output directly to fzf
+  fzfCmd.Stdin, _ = listCmd.StdoutPipe()
   fzfCmd.Stderr = os.Stderr
 
+  // Start pacman first
+  if err := listCmd.Start(); err != nil {
+    fmt.Fprintf(os.Stderr, "error starting pacman: %v\n", err)
+    os.Exit(1)
+  }
+
+  // Get fzf output
   output, err := fzfCmd.Output()
+
   if err != nil {
     // User cancelled or no selection
     os.Exit(0)
@@ -61,7 +64,4 @@ func main() {
     fmt.Fprintf(os.Stderr, "error installing packages: %v\n", err)
     os.Exit(1)
   }
-
-  // Show done
-  exec.Command("hoopoo", "show", "done").Run()
 }

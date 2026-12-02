@@ -781,8 +781,8 @@ func ConfigNiriMenu() []menu.MenuItem {
 // InstallMenu - software installation
 func InstallMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "󰣇", Label: "Package", Action: &menu.SubmenuAction{MenuFunc: InstallPackageMenu}},
-    {Icon: "󰣇", Label: "AUR", Action: &menu.SubmenuAction{MenuFunc: InstallAURMenu}},
+    {Icon: "󰣇", Label: "Package", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg install"}}},
+    {Icon: "󰣇", Label: "AUR", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg aur install"}}},
     {Icon: "", Label: "Web App", Action: &menu.SubmenuAction{MenuFunc: InstallWebAppMenu}},
     {Icon: "", Label: "TUI", Action: &menu.SubmenuAction{MenuFunc: InstallTUIMenu}},
     {Icon: "", Label: "Service", Action: &menu.SubmenuAction{MenuFunc: InstallServiceMenu}},
@@ -797,19 +797,6 @@ func InstallMenu() []menu.MenuItem {
   }
 }
 
-// InstallPackageMenu - Arch package installer
-func InstallPackageMenu() []menu.MenuItem {
-  return []menu.MenuItem{
-    {Icon: "󰣇", Label: "Search & Install", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "hoopoo pkg install"}}},
-  }
-}
-
-// InstallAURMenu - AUR package installer
-func InstallAURMenu() []menu.MenuItem {
-  return []menu.MenuItem{
-    {Icon: "󰣇", Label: "Search & Install", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "hoopoo pkg aur install"}}},
-  }
-}
 
 // InstallWebAppMenu - placeholder
 func InstallWebAppMenu() []menu.MenuItem {
