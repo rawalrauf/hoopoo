@@ -729,7 +729,7 @@ func desktopFileExists(desktopID string) bool {
 func SecurityMenu() []menu.MenuItem {
   return []menu.MenuItem{
     {Icon: "󰈷", Label: "Fingerprint", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo setup security fingerprint"}}},
-    {Icon: "", Label: "Fido2", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo setup security fido2"}}},
+    {Icon: "", Label: "Fido2", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo setup security fido2"}}},
   }
 }
 
@@ -782,10 +782,106 @@ func ConfigMenu() []menu.MenuItem {
   }
 }
 
-// InstallMenu - placeholder
+// InstallMenu - software installation
 func InstallMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "󰏔", Label: "TODO: Install menu", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+    {Icon: "󰣇", Label: "Package", Action: &menu.SubmenuAction{MenuFunc: InstallPackageMenu}},
+    {Icon: "󰣇", Label: "AUR", Action: &menu.SubmenuAction{MenuFunc: InstallAURMenu}},
+    {Icon: "", Label: "Web App", Action: &menu.SubmenuAction{MenuFunc: InstallWebAppMenu}},
+    {Icon: "", Label: "TUI", Action: &menu.SubmenuAction{MenuFunc: InstallTUIMenu}},
+    {Icon: "", Label: "Service", Action: &menu.SubmenuAction{MenuFunc: InstallServiceMenu}},
+    {Icon: "", Label: "Style", Action: &menu.SubmenuAction{MenuFunc: InstallStyleMenu}},
+    {Icon: "󰵮", Label: "Development", Action: &menu.SubmenuAction{MenuFunc: InstallDevelopmentMenu}},
+    {Icon: "", Label: "Editor", Action: &menu.SubmenuAction{MenuFunc: InstallEditorMenu}},
+    {Icon: "", Label: "Terminal", Action: &menu.SubmenuAction{MenuFunc: InstallTerminalMenu}},
+    {Icon: "", Label: "Browser", Action: &menu.SubmenuAction{MenuFunc: InstallBrowserMenu}},
+    {Icon: "󱚤", Label: "AI", Action: &menu.SubmenuAction{MenuFunc: InstallAIMenu}},
+    {Icon: "", Label: "Gaming", Action: &menu.SubmenuAction{MenuFunc: InstallGamingMenu}},
+    {Icon: "󰍲", Label: "Windows", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo windows vm install"}}},
+  }
+}
+
+// InstallPackageMenu - placeholder
+func InstallPackageMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "󰏔", Label: "TODO: Package installer", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+  }
+}
+
+// InstallAURMenu - placeholder
+func InstallAURMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "󰏔", Label: "TODO: AUR installer", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+  }
+}
+
+// InstallWebAppMenu - placeholder
+func InstallWebAppMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "󰏔", Label: "TODO: Web app installer", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+  }
+}
+
+// InstallTUIMenu - placeholder
+func InstallTUIMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "󰏔", Label: "TODO: TUI installer", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+  }
+}
+
+// InstallServiceMenu - placeholder
+func InstallServiceMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "󰏔", Label: "TODO: Service installers", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+  }
+}
+
+// InstallStyleMenu - placeholder
+func InstallStyleMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "󰏔", Label: "TODO: Style installers", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+  }
+}
+
+// InstallDevelopmentMenu - placeholder
+func InstallDevelopmentMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "󰏔", Label: "TODO: Development environments", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+  }
+}
+
+// InstallEditorMenu - placeholder
+func InstallEditorMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "󰏔", Label: "TODO: Editor installers", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+  }
+}
+
+// InstallTerminalMenu - placeholder
+func InstallTerminalMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "󰏔", Label: "TODO: Terminal installers", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+  }
+}
+
+// InstallBrowserMenu - placeholder
+func InstallBrowserMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "󰏔", Label: "TODO: Browser installers", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+  }
+}
+
+// InstallAIMenu - placeholder
+func InstallAIMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "󰏔", Label: "TODO: AI installers", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+  }
+}
+
+// InstallGamingMenu - placeholder
+func InstallGamingMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "󰏔", Label: "TODO: Gaming installers", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
   }
 }
 
