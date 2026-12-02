@@ -736,12 +736,7 @@ func SecurityMenu() []menu.MenuItem {
 // ConfigMenu - edit configuration files
 func ConfigMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "", Label: "Niri", Action: &menu.FuncAction{Fn: func() error {
-      if err := editConfigFile(filepath.Join(paths.UserConfig(), "niri", "config.kdl")); err != nil {
-        return err
-      }
-      return exec.Command("hoopoo", "restart", "niri").Run()
-    }}},
+    {Icon: "", Label: "Niri", Action: &menu.SubmenuAction{MenuFunc: ConfigNiriMenu}},
     {Icon: "", Label: "Swayidle", Action: &menu.FuncAction{Fn: func() error {
       if err := editConfigFile(filepath.Join(paths.UserConfig(), "swayidle", "swayidle.conf")); err != nil {
         return err
@@ -922,6 +917,55 @@ func SystemMenu() []menu.MenuItem {
     menu.MenuItem{Icon: "󰜉", Label: "Restart", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"system", "reboot"}}},
     menu.MenuItem{Icon: "󰐥", Label: "Shutdown", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"system", "shutdown"}}},
   )
+
+  return items
+}
+
+
+// ConfigNiriMenu - edit Niri configuration files
+func ConfigNiriMenu() []menu.MenuItem {
+  items := []menu.MenuItem{
+    {Icon: "", Label: "Main Config", Action: &menu.FuncAction{Fn: func() error {
+      if err := editConfigFile(filepath.Join(paths.UserConfig(), "niri", "config.kdl")); err != nil {
+        return err
+      }
+      return exec.Command("hoopoo", "restart", "niri").Run()
+    }}},
+    {Icon: "󰍹", Label: "Monitors", Action: &menu.FuncAction{Fn: func() error {
+      if err := editConfigFile(filepath.Join(paths.UserConfig(), "niri", "monitors.kdl")); err != nil {
+        return err
+      }
+      return exec.Command("hoopoo", "restart", "niri").Run()
+    }}},
+  }
+
+  // Add Keybindings if config exists
+  if _, err := os.Stat(filepath.Join(paths.UserConfig(), "niri", "bindings.kdl")); err == nil {
+    items = append(items, menu.MenuItem{
+      Icon:   "",
+      Label:  "Keybindings",
+      Action: &menu.FuncAction{Fn: func() error {
+        if err := editConfigFile(filepath.Join(paths.UserConfig(), "niri", "bindings.kdl")); err != nil {
+          return err
+        }
+        return exec.Command("hoopoo", "restart", "niri").Run()
+      }},
+    })
+  }
+
+  // Add Input if config exists
+  if _, err := os.Stat(filepath.Join(paths.UserConfig(), "niri", "input.kdl")); err == nil {
+    items = append(items, menu.MenuItem{
+      Icon:   "󾺺",
+      Label:  "Input",
+      Action: &menu.FuncAction{Fn: func() error {
+        if err := editConfigFile(filepath.Join(paths.UserConfig(), "niri", "input.kdl")); err != nil {
+          return err
+        }
+        return exec.Command("hoopoo", "restart", "niri").Run()
+      }},
+    })
+  }
 
   return items
 }
