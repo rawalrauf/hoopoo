@@ -834,8 +834,8 @@ func InstallPHPMenu() []menu.MenuItem {
 // InstallMoreLanguagesMenu - niche/legacy languages
 func InstallMoreLanguagesMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "", Label: "Ruby", Action: &menu.SubmenuAction{MenuFunc: InstallRubyMenu}},
-    {Icon: "", Label: "Elixir", Action: &menu.SubmenuAction{MenuFunc: InstallElixirMenu}},
+    {Icon: "", Label: "Ruby", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env ruby"}}},
+    {Icon: "", Label: "Elixir", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env elixir"}}},
     {Icon: "", Label: "Zig", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env zig"}}},
     {Icon: "", Label: "Scala", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env scala"}}},
     {Icon: "", Label: "Clojure", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env clojure"}}},
@@ -843,20 +843,8 @@ func InstallMoreLanguagesMenu() []menu.MenuItem {
   }
 }
 
-// InstallRubyMenu - Ruby and Rails
-func InstallRubyMenu() []menu.MenuItem {
-  return []menu.MenuItem{
-    {Icon: "", Label: "Ruby", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env ruby"}}},
-  }
-}
-
-// InstallElixirMenu - Elixir and Phoenix
-func InstallElixirMenu() []menu.MenuItem {
-  return []menu.MenuItem{
-    {Icon: "", Label: "Elixir", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env elixir"}}},
-    {Icon: "", Label: "Phoenix", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env phoenix"}}},
-  }
-}
+// InstallRubyMenu - removed (Ruby installs language only now)
+// InstallElixirMenu - removed (Elixir installs language only now)
 
 // InstallEditorMenu - placeholder
 func InstallEditorMenu() []menu.MenuItem {

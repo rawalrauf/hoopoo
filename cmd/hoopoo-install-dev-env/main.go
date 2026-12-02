@@ -2,7 +2,7 @@ package main
 
 // hoopoo:summary=Install a supported development environment.
 // hoopoo:name=dev-env
-// hoopoo:args=<ruby|node|bun|deno|go|laravel|symfony|php|python|elixir|phoenix|rust|java|kotlin|zig|ocaml|dotnet|clojure|scala|typescript> [--force]
+// hoopoo:args=<ruby|node|bun|deno|go|laravel|symfony|php|python|elixir|rust|java|kotlin|zig|ocaml|dotnet|clojure|scala|typescript> [--force]
 // hoopoo:examples=hoopoo install dev-env ruby | hoopoo install dev-env node
 // hoopoo:requires-sudo=true
 
@@ -84,7 +84,7 @@ func installNode() error {
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "Usage: hoopoo install dev-env <ruby|node|bun|deno|go|laravel|symfony|php|python|elixir|phoenix|rust|java|kotlin|zig|ocaml|dotnet|clojure|scala|typescript> [--force]")
+		fmt.Fprintln(os.Stderr, "Usage: hoopoo install dev-env <ruby|node|bun|deno|go|laravel|symfony|php|python|elixir|rust|java|kotlin|zig|ocaml|dotnet|clojure|scala|typescript> [--force]")
 		os.Exit(1)
 	}
 
@@ -100,7 +100,7 @@ func main() {
 
 	// Map language names to friendly display names
 	langNames := map[string]string{
-		"ruby":       "Ruby on Rails",
+		"ruby":       "Ruby",
 		"node":       "Node.js",
 		"bun":        "Bun",
 		"deno":       "Deno",
@@ -110,7 +110,6 @@ func main() {
 		"symfony":    "PHP and Symfony",
 		"python":     "Python",
 		"elixir":     "Elixir",
-		"phoenix":    "Phoenix Framework",
 		"rust":       "Rust",
 		"java":       "Java",
 		"kotlin":     "Kotlin",
@@ -137,7 +136,7 @@ func main() {
 
 	switch lang {
 	case "ruby":
-		fmt.Println("\nInstalling Ruby on Rails...\n")
+		fmt.Println("\nInstalling Ruby...\n")
 		runCommand("hoopoo", "pkg", "add", "libyaml")
 		runCommand("mise", "settings", "add", "ruby.compile", "false")
 		runCommand("mise", "settings", "add", "idiomatic_version_file_enable_tools", "ruby")
@@ -146,9 +145,6 @@ func main() {
 		homeDir := os.Getenv("HOME")
 		gemrcPath := filepath.Join(homeDir, ".gemrc")
 		os.WriteFile(gemrcPath, []byte("gem: --no-document\n"), 0644)
-		
-		runCommand("mise", "x", "ruby", "--", "gem", "install", "rails", "--no-document")
-		fmt.Println("\nYou can now run: rails new myproject")
 
 	case "node":
 		if err := installNode(); err != nil {
@@ -206,15 +202,6 @@ func main() {
 		runCommand("mise", "use", "--global", "erlang@latest")
 		runCommand("mise", "use", "--global", "elixir@latest")
 		runCommand("mise", "x", "elixir", "--", "mix", "local.hex", "--force")
-
-	case "phoenix":
-		fmt.Println("\nInstalling Phoenix Framework...\n")
-		runCommand("mise", "use", "--global", "erlang@latest")
-		runCommand("mise", "use", "--global", "elixir@latest")
-		runCommand("mise", "x", "elixir", "--", "mix", "local.hex", "--force")
-		runCommand("mise", "x", "elixir", "--", "mix", "local.rebar", "--force")
-		runCommand("mise", "x", "elixir", "--", "mix", "archive.install", "hex", "phx_new", "--force")
-		fmt.Println("\nYou can now run: mix phx.new my_app")
 
 	case "rust":
 		fmt.Println("\nInstalling Rust...\n")
