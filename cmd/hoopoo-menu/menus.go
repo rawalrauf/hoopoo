@@ -845,11 +845,11 @@ func InstallMoreLanguagesMenu() []menu.MenuItem {
 func InstallEditorMenu() []menu.MenuItem {
   return []menu.MenuItem{
     {Icon: "", Label: "VSCode", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install vscode"}}},
-    {Icon: "", Label: "Cursor", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg add cursor-bin && setsid cursor"}}},
+    {Icon: "", Label: "Cursor", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg add cursor-bin && setsid cursor"}}},
     {Icon: "", Label: "Zed", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install zed"}}},
     {Icon: "", Label: "Sublime Text", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg add sublime-text-4 && setsid sublime_text"}}},
     {Icon: "", Label: "Helix", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install helix"}}},
-    {Icon: "", Label: "Vim", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg add vim"}}},
+    {Icon: "", Label: "Vim", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg add vim"}}},
     {Icon: "", Label: "Emacs", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg add emacs-wayland && systemctl --user enable --now emacs.service"}}},
   }
 }
@@ -857,17 +857,22 @@ func InstallEditorMenu() []menu.MenuItem {
 // InstallTerminalMenu - terminal emulators
 func InstallTerminalMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "", Label: "Alacritty", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install terminal alacritty"}}},
-    {Icon: "", Label: "Foot", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install terminal foot"}}},
-    {Icon: "", Label: "Ghostty", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install terminal ghostty"}}},
-    {Icon: "", Label: "Kitty", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install terminal kitty"}}},
+    {Icon: "", Label: "Alacritty", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install terminal alacritty"}}},
+    {Icon: "", Label: "Foot", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install terminal foot"}}},
+    {Icon: "", Label: "Ghostty", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install terminal ghostty"}}},
+    {Icon: "", Label: "Kitty", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install terminal kitty"}}},
   }
 }
 
-// InstallBrowserMenu - placeholder
+// InstallBrowserMenu - web browsers
 func InstallBrowserMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "󰏔", Label: "TODO: Browser installers", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+    {Icon: "", Label: "Chrome", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser chrome"}}},
+    {Icon: "", Label: "Edge", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser edge"}}},
+    {Icon: "", Label: "Brave", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser brave"}}},
+    {Icon: "", Label: "Brave Origin", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser brave-origin"}}},
+    {Icon: "", Label: "Firefox", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser firefox"}}},
+    {Icon: "󰖟", Label: "Zen", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser zen"}}},
   }
 }
 
