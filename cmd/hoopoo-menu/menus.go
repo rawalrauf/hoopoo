@@ -322,40 +322,13 @@ func SetupMenu() []menu.MenuItem {
     {Icon: "", Label: "Wifi", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "wifi"}}},
     {Icon: "󰂯", Label: "Bluetooth", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "bluetooth"}}},
     {Icon: "󰍹", Label: "Monitors", Action: &menu.SubmenuAction{MenuFunc: MonitorsMenu}},
-  }
-
-  // Add Keybindings if config exists
-  if _, err := os.Stat(filepath.Join(paths.UserConfig(), "niri", "bindings.kdl")); err == nil {
-    items = append(items, menu.MenuItem{
-      Icon: "",
-      Label: "Keybindings",
-      Action: &menu.FuncAction{Fn: func() error {
-        return editConfigFile(filepath.Join(paths.UserConfig(), "niri", "bindings.kdl"))
-      }},
-    })
-  }
-
-  // Add Input if config exists
-  if _, err := os.Stat(filepath.Join(paths.UserConfig(), "niri", "input.kdl")); err == nil {
-    items = append(items, menu.MenuItem{
-      Icon: "",
-      Label: "Input",
-      Action: &menu.FuncAction{Fn: func() error {
-        return editConfigFile(filepath.Join(paths.UserConfig(), "niri", "input.kdl"))
-      }},
-    })
-  }
-
-  // Add remaining items
-  items = append(items, []menu.MenuItem{
     {Icon: "󱐋", Label: "Power Profile", Action: &menu.SubmenuAction{MenuFunc: PowerProfileMenu}},
     {Icon: "", Label: "System Sleep", Action: &menu.SubmenuAction{MenuFunc: SystemSleepMenu}},
     {Icon: "", Label: "Defaults", Action: &menu.SubmenuAction{MenuFunc: DefaultsMenu}},
     {Icon: "󰱔", Label: "DNS", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo setup dns"}}},
     {Icon: "", Label: "Security", Action: &menu.SubmenuAction{MenuFunc: SecurityMenu}},
-    {Icon: "", Label: "Config", Action: &menu.SubmenuAction{MenuFunc: ConfigMenu}},
-  }...)
-
+    {Icon: "", Label: "Advanced", Action: &menu.SubmenuAction{MenuFunc: AdvancedMenu}},
+  }
   return items
 }
 
@@ -365,9 +338,6 @@ func MonitorsMenu() []menu.MenuItem {
     {Icon: "󰹑", Label: "Resolution", Action: &menu.SubmenuAction{MenuFunc: MonitorResolutionMenu}},
     {Icon: "󰍹", Label: "Scale", Action: &menu.SubmenuAction{MenuFunc: MonitorScaleMenu}},
     {Icon: "󰑨", Label: "Transform", Action: &menu.SubmenuAction{MenuFunc: MonitorTransformMenu}},
-    {Icon: "󱋆", Label: "Edit Config", Action: &menu.FuncAction{Fn: func() error {
-      return editConfigFile(filepath.Join(paths.UserConfig(), "niri", "monitors.kdl"))
-    }}},
   }
 }
 
@@ -734,9 +704,9 @@ func SecurityMenu() []menu.MenuItem {
 }
 
 // ConfigMenu - edit configuration files
-func ConfigMenu() []menu.MenuItem {
+func AdvancedMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "", Label: "Niri", Action: &menu.SubmenuAction{MenuFunc: ConfigNiriMenu}},
+    {Icon: "", Label: "Niri", Action: &menu.SubmenuAction{MenuFunc: ConfigNiriMenu}},
     {Icon: "", Label: "Swayidle", Action: &menu.FuncAction{Fn: func() error {
       if err := editConfigFile(filepath.Join(paths.UserConfig(), "swayidle", "swayidle.conf")); err != nil {
         return err
@@ -775,6 +745,37 @@ func ConfigMenu() []menu.MenuItem {
       return exec.Command("hoopoo", "restart", "xcompose").Run()
     }}},
   }
+}
+
+// ConfigNiriMenu - edit Niri configuration files
+func ConfigNiriMenu() []menu.MenuItem {
+  items := []menu.MenuItem{}
+
+  // Helper function to add conditional config items
+  addNiriConfig := func(filename, icon, label string) {
+    if _, err := os.Stat(filepath.Join(paths.UserConfig(), "niri", filename)); err == nil {
+      items = append(items, menu.MenuItem{
+        Icon:   icon,
+        Label:  label,
+        Action: &menu.FuncAction{Fn: func() error {
+          if err := editConfigFile(filepath.Join(paths.UserConfig(), "niri", filename)); err != nil {
+            return err
+          }
+          return exec.Command("hoopoo", "restart", "niri").Run()
+        }},
+      })
+    }
+  }
+
+  // Add all Niri config files (only if they exist)
+  addNiriConfig("autostart.kdl", "", "Autostart")
+  addNiriConfig("input.kdl", "", "Input")
+  addNiriConfig("bindings.kdl", "", "Keybindings")
+  addNiriConfig("looknfeel.kdl", "", "Look and Feel")
+  addNiriConfig("monitors.kdl", "󰍹", "Monitors")
+  addNiriConfig("window-rules.kdl", "󰕬", "Window Rules")
+
+  return items
 }
 
 // InstallMenu - software installation
@@ -921,51 +922,3 @@ func SystemMenu() []menu.MenuItem {
   return items
 }
 
-
-// ConfigNiriMenu - edit Niri configuration files
-func ConfigNiriMenu() []menu.MenuItem {
-  items := []menu.MenuItem{
-    {Icon: "", Label: "Main Config", Action: &menu.FuncAction{Fn: func() error {
-      if err := editConfigFile(filepath.Join(paths.UserConfig(), "niri", "config.kdl")); err != nil {
-        return err
-      }
-      return exec.Command("hoopoo", "restart", "niri").Run()
-    }}},
-    {Icon: "󰍹", Label: "Monitors", Action: &menu.FuncAction{Fn: func() error {
-      if err := editConfigFile(filepath.Join(paths.UserConfig(), "niri", "monitors.kdl")); err != nil {
-        return err
-      }
-      return exec.Command("hoopoo", "restart", "niri").Run()
-    }}},
-  }
-
-  // Add Keybindings if config exists
-  if _, err := os.Stat(filepath.Join(paths.UserConfig(), "niri", "bindings.kdl")); err == nil {
-    items = append(items, menu.MenuItem{
-      Icon:   "",
-      Label:  "Keybindings",
-      Action: &menu.FuncAction{Fn: func() error {
-        if err := editConfigFile(filepath.Join(paths.UserConfig(), "niri", "bindings.kdl")); err != nil {
-          return err
-        }
-        return exec.Command("hoopoo", "restart", "niri").Run()
-      }},
-    })
-  }
-
-  // Add Input if config exists
-  if _, err := os.Stat(filepath.Join(paths.UserConfig(), "niri", "input.kdl")); err == nil {
-    items = append(items, menu.MenuItem{
-      Icon:   "󾺺",
-      Label:  "Input",
-      Action: &menu.FuncAction{Fn: func() error {
-        if err := editConfigFile(filepath.Join(paths.UserConfig(), "niri", "input.kdl")); err != nil {
-          return err
-        }
-        return exec.Command("hoopoo", "restart", "niri").Run()
-      }},
-    })
-  }
-
-  return items
-}
