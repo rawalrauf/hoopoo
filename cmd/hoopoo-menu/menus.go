@@ -349,11 +349,11 @@ func SetupMenu() []menu.MenuItem {
   // Add remaining items
   items = append(items, []menu.MenuItem{
     {Icon: "󱐋", Label: "Power Profile", Action: &menu.SubmenuAction{MenuFunc: PowerProfileMenu}},
-    {Icon: "", Label: "System Sleep", Action: &menu.SubmenuAction{MenuFunc: SystemSleepMenu}},
-    {Icon: "", Label: "Defaults", Action: &menu.SubmenuAction{MenuFunc: DefaultsMenu}},
+    {Icon: "", Label: "System Sleep", Action: &menu.SubmenuAction{MenuFunc: SystemSleepMenu}},
+    {Icon: "", Label: "Defaults", Action: &menu.SubmenuAction{MenuFunc: DefaultsMenu}},
     {Icon: "󰱔", Label: "DNS", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo setup dns"}}},
-    {Icon: "", Label: "Security", Action: &menu.SubmenuAction{MenuFunc: SecurityMenu}},
-    {Icon: "", Label: "Config", Action: &menu.SubmenuAction{MenuFunc: ConfigMenu}},
+    {Icon: "", Label: "Security", Action: &menu.SubmenuAction{MenuFunc: SecurityMenu}},
+    {Icon: "", Label: "Config", Action: &menu.SubmenuAction{MenuFunc: ConfigMenu}},
   }...)
 
   return items
@@ -728,8 +728,8 @@ func desktopFileExists(desktopID string) bool {
 // SecurityMenu - security settings
 func SecurityMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "󰈷", Label: "Fingerprint", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"setup", "security", "fingerprint"}}},
-    {Icon: "", Label: "Fido2", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"setup", "security", "fido2"}}},
+    {Icon: "󰈷", Label: "Fingerprint", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo setup security fingerprint"}}},
+    {Icon: "", Label: "Fido2", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo setup security fido2"}}},
   }
 }
 
