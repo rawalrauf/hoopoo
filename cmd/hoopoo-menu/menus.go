@@ -797,17 +797,17 @@ func InstallMenu() []menu.MenuItem {
   }
 }
 
-// InstallPackageMenu - placeholder
+// InstallPackageMenu - Arch package installer
 func InstallPackageMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "󰏔", Label: "TODO: Package installer", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+    {Icon: "󰣇", Label: "Search & Install", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "hoopoo pkg install"}}},
   }
 }
 
-// InstallAURMenu - placeholder
+// InstallAURMenu - AUR package installer
 func InstallAURMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "󰏔", Label: "TODO: AUR installer", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+    {Icon: "󰣇", Label: "Search & Install", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "hoopoo pkg aur install"}}},
   }
 }
 
