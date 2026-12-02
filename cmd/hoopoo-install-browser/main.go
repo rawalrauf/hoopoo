@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 
+	"hoopoo/pkg/browser"
 	"hoopoo/pkg/system/paths"
 )
 
@@ -64,108 +65,118 @@ func setupFirefoxWayland() error {
 	return os.WriteFile(envFile, []byte("MOZ_ENABLE_WAYLAND=1\n"), 0644)
 }
 
+func setupChromiumBrowser(browserName string) {
+	homeDir := os.Getenv("HOME")
+
+	// Map browser to policy directory and flags file
+	var policyDir, flagsFile string
+
+	switch browserName {
+	case "chrome":
+		policyDir = "/etc/opt/chrome/policies/managed"
+		flagsFile = filepath.Join(homeDir, ".config", "chrome-flags.conf")
+	case "edge":
+		policyDir = "/etc/opt/edge/policies/managed"
+		flagsFile = filepath.Join(homeDir, ".config", "microsoft-edge-stable-flags.conf")
+	case "brave":
+		policyDir = "/etc/brave/policies/managed"
+		flagsFile = filepath.Join(homeDir, ".config", "brave-flags.conf")
+	case "brave-origin":
+		policyDir = "/etc/brave/policies/managed"
+		flagsFile = filepath.Join(homeDir, ".config", "brave-origin-beta-flags.conf")
+	}
+
+	// Setup policy directory
+	setupPolicyDirectory(policyDir)
+
+	// Copy chromium flags (includes extensions)
+	if browserName == "brave-origin" {
+		// FIXME: Use normal chromium flags when Brave Origin wrapper has been fixed
+		os.MkdirAll(filepath.Dir(flagsFile), 0755)
+		hoopooPath := paths.Hoopoo()
+		flagsContent := fmt.Sprintf("--load-extension=%s/default/chromium/extensions/copy-url\n", hoopooPath)
+		os.WriteFile(flagsFile, []byte(flagsContent), 0644)
+	} else {
+		copyChromiumFlags(flagsFile)
+	}
+
+	// Apply theme
+	exec.Command("hoopoo", "theme", "set", "browser").Run()
+}
+
+func setupFirefoxBrowser(browserName string) {
+	var distributionDir string
+
+	switch browserName {
+	case "firefox":
+		distributionDir = "/usr/lib/firefox/distribution"
+	case "zen":
+		distributionDir = "/opt/zen-browser/distribution"
+	}
+
+	setupFirefoxPreferences(distributionDir)
+	setupFirefoxWayland()
+}
+
 func main() {
 	if len(os.Args) < 2 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo install browser <chrome|brave|brave-origin|edge|firefox|zen>")
 		os.Exit(1)
 	}
 
-	browser := os.Args[1]
-	homeDir := os.Getenv("HOME")
+	browserName := os.Args[1]
 
-	switch browser {
-	case "chrome":
-		fmt.Println("Installing Chrome...")
-		cmd := exec.Command("hoopoo", "pkg", "add", "google-chrome")
-		cmd.Stdout = os.Stdout
-		cmd.Stderr = os.Stderr
-		if err := cmd.Run(); err != nil {
-			os.Exit(1)
-		}
-
-		setupPolicyDirectory("/etc/opt/chrome/policies/managed")
-		copyChromiumFlags(filepath.Join(homeDir, ".config", "chrome-flags.conf"))
-		exec.Command("hoopoo", "theme", "set", "browser").Run()
-		announceBrowserInstalled("Chrome")
-
-	case "edge":
-		fmt.Println("Installing Edge...")
-		cmd := exec.Command("hoopoo", "pkg", "add", "microsoft-edge-stable-bin")
-		cmd.Stdout = os.Stdout
-		cmd.Stderr = os.Stderr
-		if err := cmd.Run(); err != nil {
-			os.Exit(1)
-		}
-
-		setupPolicyDirectory("/etc/opt/edge/policies/managed")
-		copyChromiumFlags(filepath.Join(homeDir, ".config", "microsoft-edge-stable-flags.conf"))
-		exec.Command("hoopoo", "theme", "set", "browser").Run()
-		announceBrowserInstalled("Edge")
-
-	case "brave":
-		fmt.Println("Installing Brave...")
-		cmd := exec.Command("hoopoo", "pkg", "add", "brave-bin")
-		cmd.Stdout = os.Stdout
-		cmd.Stderr = os.Stderr
-		if err := cmd.Run(); err != nil {
-			os.Exit(1)
-		}
-
-		setupPolicyDirectory("/etc/brave/policies/managed")
-		copyChromiumFlags(filepath.Join(homeDir, ".config", "brave-flags.conf"))
-		exec.Command("hoopoo", "theme", "set", "browser").Run()
-		announceBrowserInstalled("Brave")
-
-	case "brave-origin":
-		fmt.Println("Installing Brave Origin...")
-		cmd := exec.Command("hoopoo", "pkg", "add", "brave-origin-beta-bin")
-		cmd.Stdout = os.Stdout
-		cmd.Stderr = os.Stderr
-		if err := cmd.Run(); err != nil {
-			os.Exit(1)
-		}
-
-		setupPolicyDirectory("/etc/brave/policies/managed")
-		os.MkdirAll(filepath.Join(homeDir, ".config"), 0755)
-
-		// FIXME: Use normal chromium flags when Brave Origin wrapper has been fixed
-		hoopooPath := paths.Hoopoo()
-		flagsContent := fmt.Sprintf("--load-extension=%s/default/chromium/extensions/copy-url\n",
-			hoopooPath)
-		os.WriteFile(filepath.Join(homeDir, ".config", "brave-origin-beta-flags.conf"),
-			[]byte(flagsContent), 0644)
-
-		exec.Command("hoopoo", "theme", "set", "browser").Run()
-		announceBrowserInstalled("Brave Origin")
-
-	case "firefox":
-		fmt.Println("Installing Firefox...")
-		cmd := exec.Command("hoopoo", "pkg", "add", "firefox")
-		cmd.Stdout = os.Stdout
-		cmd.Stderr = os.Stderr
-		if err := cmd.Run(); err != nil {
-			os.Exit(1)
-		}
-
-		setupFirefoxPreferences("/usr/lib/firefox/distribution")
-		setupFirefoxWayland()
-		announceBrowserInstalled("Firefox")
-
-	case "zen":
-		fmt.Println("Installing Zen...")
-		cmd := exec.Command("hoopoo", "pkg", "add", "zen-browser-bin")
-		cmd.Stdout = os.Stdout
-		cmd.Stderr = os.Stderr
-		if err := cmd.Run(); err != nil {
-			os.Exit(1)
-		}
-
-		setupFirefoxPreferences("/opt/zen-browser/distribution")
-		setupFirefoxWayland()
-		announceBrowserInstalled("Zen")
-
-	default:
-		fmt.Fprintf(os.Stderr, "Unknown browser: %s\n", browser)
+	// Validate browser
+	browserInfo, ok := browser.SupportedBrowsers[browserName]
+	if !ok {
+		fmt.Fprintf(os.Stderr, "Unknown browser: %s\n", browserName)
 		os.Exit(1)
 	}
+
+	// Determine package name and installation flow
+	var packageName string
+	var isChromium bool
+
+	switch browserName {
+	case "chrome":
+		packageName = "google-chrome"
+		isChromium = true
+	case "edge":
+		packageName = "microsoft-edge-stable-bin"
+		isChromium = true
+	case "brave":
+		packageName = "brave-bin"
+		isChromium = true
+	case "brave-origin":
+		packageName = "brave-origin-beta-bin"
+		isChromium = true
+	case "firefox":
+		packageName = "firefox"
+		isChromium = false
+	case "zen":
+		packageName = "zen-browser-bin"
+		isChromium = false
+	default:
+		fmt.Fprintf(os.Stderr, "Unknown browser: %s\n", browserName)
+		os.Exit(1)
+	}
+
+	fmt.Printf("Installing %s...\n", browserInfo.Name)
+
+	// Install package
+	cmd := exec.Command("hoopoo", "pkg", "add", packageName)
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	if err := cmd.Run(); err != nil {
+		os.Exit(1)
+	}
+
+	// Browser-specific setup
+	if isChromium {
+		setupChromiumBrowser(browserName)
+	} else {
+		setupFirefoxBrowser(browserName)
+	}
+
+	announceBrowserInstalled(browserInfo.Name)
 }
