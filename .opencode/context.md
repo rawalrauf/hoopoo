@@ -37,10 +37,15 @@ Hoopoo is an Arch Linux-based distribution focused on performance and user exper
   - `pkg/toggle/` - generic toggle state management (Enabled, Disabled, Clear, Write)
   - `pkg/font/` - font detection and management (state file-based)
   - `pkg/walker/` - font-aware walker dimensions and launcher utilities
+  - `pkg/browser/` - browser detection and default management
+  - `pkg/terminal/` - terminal detection and default management
+  - `pkg/editor/` - editor detection and default management
   - `pkg/system/paths/` - path utilities (UserConfig, State, Hoopoo, etc.)
   - `pkg/system/process/` - process management (IsRunning, Kill, KillForce, KillByPattern, Start, SendSignal)
   - `pkg/system/hooks/` - hook execution
   - `pkg/system/systemd/` - systemd service management
+  - `pkg/system/power/` - power and session management (GetCurrentProfile, IsHibernationAvailable)
+  - `pkg/system/channels/` - update channel and git branch management
 
 ### Qt GUI Infrastructure (`qt/`)
 
@@ -476,18 +481,31 @@ bin/hoopoo                      (single binary, 5-10MB)
 - `font-*` (3 commands: current, list, set - state file-based font management)
 - `menu-*` (3 commands: menu, keybindings, tmux-keybindings - interactive search menus with walker)
   - **Status:** hoopoo-menu is IN PROGRESS (partial migration)
-  - **Completed menus:** Main, Learn, Trigger, Reminder, Capture, Screenshot, Screenrecord, Webcam, Share, Toggles, Hardware, Appearance, Windows, TopBar, WaybarPosition, Font, Setup (partial), Monitors (complete), MonitorScale, MonitorResolution, MonitorTransform, PowerProfile, SystemSleep, Security, System
-  - **TODO in Setup menu:**
-    - Config menu (line 330 in menus.go) - shows "TODO: Config menu"
-    - Defaults menu (lines 571-576) - Browser/Terminal/Editor selection - shows "TODO: Browser/Terminal/Editor selection"
-  - **Also TODO:** InstallMenu, RemoveMenu, UpdateMenu (placeholders)
+  - **Completed menus:** Main, Learn, Trigger, Reminder, Capture, Screenshot, Screenrecord, Webcam, Share, Toggles, Hardware, Appearance, Windows, TopBar, WaybarPosition, Font, Setup (complete with Keybindings/Input), Monitors, MonitorScale, MonitorResolution, MonitorTransform, PowerProfile, SystemSleep, Defaults (Browser/Terminal/Editor), Security, Config, System
+  - **TODO:** InstallMenu, RemoveMenu, UpdateMenu (placeholders)
 - `sudo-reset` (1 command: reset faillock)
 - `capture-*` (5 commands: screenshot with satty, screenrecording with webcam, text extraction OCR, color picker, transcode)
 - `share-*` (3 commands: clipboard, file, folder - LocalSend integration with portal file picker)
 - `transcode` (1 command: picture/video transcoding with portal file picker)
 - `file-select` (1 command: native file/folder picker using XDG Desktop Portal)
+- `default-*` (3 commands: browser, terminal, editor - default application management)
+- `hibernation-*` (3 commands: available, setup, remove - hibernation configuration)
 
-**Total:** 112 Go commands migrated (hoopoo-menu not fully complete)
+**Total:** 118 Go commands migrated
+
+**Setup Menu Status (System Sleep submenu complete):**
+- ✅ Monitors (resolution, scale, transform)
+- ✅ Keybindings (edit niri/bindings.kdl - conditional)
+- ✅ Input (edit niri/input.kdl - conditional)
+- ✅ Power Profile (uses powerprofilesctl - system command)
+- ✅ System Sleep (suspend toggle, hibernation setup/remove)
+- ✅ Defaults (Browser/Terminal/Editor selection)
+- ✅ Security (fingerprint, fido2 toggles)
+- ✅ Config (edit configs + restart services)
+- ❌ Audio (hoopoo-launch-audio - needs migration)
+- ❌ Wifi (hoopoo-launch-wifi - needs migration)
+- ❌ Bluetooth (hoopoo-launch-bluetooth - needs migration)
+- ❌ DNS (hoopoo-setup-dns - needs migration)
 
 ## Architecture Principles
 
