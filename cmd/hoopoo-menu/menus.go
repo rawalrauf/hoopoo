@@ -834,6 +834,7 @@ func InstallPHPMenu() []menu.MenuItem {
 // InstallMoreLanguagesMenu - niche/legacy languages
 func InstallMoreLanguagesMenu() []menu.MenuItem {
   return []menu.MenuItem{
+    {Icon: "", Label: "Dart", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env dart"}}},
     {Icon: "", Label: "Ruby", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env ruby"}}},
     {Icon: "", Label: "Elixir", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env elixir"}}},
     {Icon: "", Label: "Zig", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env zig"}}},
@@ -842,9 +843,6 @@ func InstallMoreLanguagesMenu() []menu.MenuItem {
     {Icon: "", Label: "OCaml", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env ocaml"}}},
   }
 }
-
-// InstallRubyMenu - removed (Ruby installs language only now)
-// InstallElixirMenu - removed (Elixir installs language only now)
 
 // InstallEditorMenu - placeholder
 func InstallEditorMenu() []menu.MenuItem {
