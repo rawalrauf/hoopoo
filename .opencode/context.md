@@ -494,19 +494,27 @@ bin/hoopoo                      (single binary, 5-10MB)
 
 **Total:** 121 Go commands migrated
 
-**Setup Menu Status (COMPLETE - all 12 items migrated):**
-- ✅ Monitors (resolution, scale, transform)
-- ✅ Keybindings (edit niri/bindings.kdl - conditional)
-- ✅ Input (edit niri/input.kdl - conditional)
-- ✅ Power Profile (uses powerprofilesctl - system command)
+**Setup Menu Status (COMPLETE - 10 items, optimized for walker):**
+- ✅ Audio (hoopoo-launch-audio)
+- ✅ Wifi (hoopoo-launch-wifi)
+- ✅ Bluetooth (hoopoo-launch-bluetooth)
+- ✅ Monitors (resolution, scale, transform - no longer has "Edit Config")
+- ✅ Power Profile (uses powerprofilesctl)
 - ✅ System Sleep (suspend toggle, hibernation setup/remove)
 - ✅ Defaults (Browser/Terminal/Editor selection)
-- ✅ Security (fingerprint, fido2 toggles - both migrated with floating terminal)
-- ✅ Config (edit configs + restart services)
-- ✅ Audio (hoopoo-launch-audio - already migrated)
-- ✅ Wifi (hoopoo-launch-wifi - already migrated)
-- ✅ Bluetooth (hoopoo-launch-bluetooth - already migrated)
-- ✅ DNS (hoopoo-setup-dns - migrated with floating terminal)
+- ✅ DNS (hoopoo-setup-dns with floating terminal)
+- ✅ Security (fingerprint, fido2 with floating terminal)
+- ✅ Advanced (renamed from Config - edit config files + restart services)
+
+**Advanced Menu (Config editors):**
+- ✅ Niri (submenu with 6 conditional configs: autostart, input, keybindings, looknfeel, monitors, window-rules)
+- ✅ Swayidle, Hyprlock, Swayosd, Walker, Waybar, Compose Shortcuts
+
+**Menu Improvements:**
+- Keybindings and Input moved from Setup top-level to Advanced > Niri
+- Monitors "Edit Config" moved to Advanced > Niri > Monitors
+- Setup menu now has exactly 10 items (no scroll in walker, max 11 supported)
+- All Niri configs centralized in Advanced > Niri submenu
 
 ## Architecture Principles
 
