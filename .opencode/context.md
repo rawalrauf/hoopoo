@@ -492,7 +492,28 @@ bin/hoopoo                      (single binary, 5-10MB)
 - `hibernation-*` (3 commands: available, setup, remove - hibernation configuration)
 - `setup-*` (3 commands: dns, security-fingerprint, security-fido2 - system setup and security)
 
-**Total:** 121 Go commands migrated
+**Total:** 125 Go commands migrated
+
+**Install Menu Status:**
+- ✅ Package - direct pipe (pacman -Slq | fzf)
+- ✅ AUR - direct pipe (yay -Slqa | fzf)
+- ✅ Web App - hoopoo-webapp-install (gum prompts, icon download, desktop file creation)
+- ✅ TUI - hoopoo-tui-install (gum prompts, float/tile selection, desktop file creation)
+- ❌ Service - **REMOVED** (Dropbox, Tailscale, NordVPN, ONCE, Bitwarden, Chromium Google Account - niche/manual install)
+- ❌ Style - **REMOVED** (not migrating)
+- ⏳ Development - 14 items (TODO)
+- ⏳ Editor - 7 items (TODO)
+- ⏳ Terminal - 4 items (TODO)
+- ⏳ Browser - 6 items (TODO)
+- ⏳ AI - 4 items (TODO)
+- ❌ Gaming - **REMOVED** (not for resource-limited productivity system)
+- ❌ Windows - **REMOVED** (not for resource-limited productivity system)
+
+**Chromium Google Account OAuth:**
+- Enabled by default during installation (install/config/chromium-google-account.sh)
+- Runs after config.sh (after chromium-flags.conf is copied)
+- Adds OAuth credentials to enable browser sync
+- Users can still choose "Stay signed out" - non-invasive default
 
 **Setup Menu Status (COMPLETE - 10 items, optimized for walker):**
 - ✅ Audio (hoopoo-launch-audio)
