@@ -1,6 +1,7 @@
 package main
 
 import (
+  "fmt"
   "os"
   "os/exec"
   "path/filepath"
@@ -867,19 +868,30 @@ func InstallTerminalMenu() []menu.MenuItem {
 // InstallBrowserMenu - web browsers
 func InstallBrowserMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "", Label: "Chrome", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser chrome"}}},
-    {Icon: "", Label: "Edge", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser edge"}}},
-    {Icon: "", Label: "Brave", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser brave"}}},
-    {Icon: "", Label: "Brave Origin", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser brave-origin"}}},
-    {Icon: "", Label: "Firefox", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser firefox"}}},
+    {Icon: "󰊯", Label: "Chrome", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser chrome"}}},
+    {Icon: "󰇩", Label: "Edge", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser edge"}}},
+    {Icon: "󰖟", Label: "Brave", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser brave"}}},
+    {Icon: "󰖟", Label: "Brave Origin", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser brave-origin"}}},
+    {Icon: "󰈹", Label: "Firefox", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser firefox"}}},
     {Icon: "󰖟", Label: "Zen", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser zen"}}},
   }
 }
 
-// InstallAIMenu - placeholder
+// InstallAIMenu - AI tools and models
 func InstallAIMenu() []menu.MenuItem {
+  // Determine ollama package based on GPU
+  ollamaPkg := "ollama"
+  if exec.Command("hoopoo", "cmd", "present", "nvidia-smi").Run() == nil {
+    ollamaPkg = "ollama-cuda"
+  } else if exec.Command("hoopoo", "cmd", "present", "rocminfo").Run() == nil {
+    ollamaPkg = "ollama-rocm"
+  }
+
   return []menu.MenuItem{
-    {Icon: "󰏔", Label: "TODO: AI installers", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+    {Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo voxtype install"}}},
+    {Icon: "󱚤", Label: "LM Studio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "echo 'Installing LM Studio...' && hoopoo pkg add lmstudio-bin"}}},
+    {Icon: "󱚤", Label: "Ollama", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", fmt.Sprintf("echo 'Installing Ollama...' && hoopoo pkg add %s", ollamaPkg)}}},
+    {Icon: "󱚤", Label: "Crush", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "echo 'Installing Crush...' && hoopoo pkg add crush-bin"}}},
   }
 }
 
