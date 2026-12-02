@@ -13,7 +13,7 @@ import (
 func main() {
   // Setup pipe: yay -Slqa | fzf
   listCmd := exec.Command("yay", "-Slqa")
-  
+
   fzfCmd := exec.Command("fzf",
     "--multi",
     "--preview", "yay -Siia {1}",
@@ -27,8 +27,8 @@ func main() {
     "--bind", "alt-B:change-preview:yay -Siia {1}",
     "--color", "pointer:green,marker:green",
   )
-  
-  // Pipe yay output directly to fzf (like bash: yay -Slqa | fzf)
+
+  // Pipe yay output directly to fzf
   fzfCmd.Stdin, _ = listCmd.StdoutPipe()
   fzfCmd.Stderr = os.Stderr
 
@@ -40,10 +40,7 @@ func main() {
 
   // Get fzf output
   output, err := fzfCmd.Output()
-  
-  // Wait for yay to finish
-  listCmd.Wait()
-  
+
   if err != nil {
     // User cancelled or no selection
     os.Exit(0)
