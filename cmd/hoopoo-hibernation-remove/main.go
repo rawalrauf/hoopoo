@@ -36,19 +36,28 @@ func main() {
 	// Disable swap if active
 	if swapEnabled(swapFile) {
 		fmt.Printf("Disabling swap on %s\n", swapFile)
-		exec.Command("sudo", "swapoff", swapFile).Run()
+		cmd := exec.Command("sudo", "swapoff", swapFile)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		cmd.Run()
 	}
 
 	// Remove swapfile
 	if fileExists(swapFile) {
 		fmt.Println("Removing swapfile")
-		exec.Command("sudo", "rm", swapFile).Run()
+		cmd := exec.Command("sudo", "rm", swapFile)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		cmd.Run()
 	}
 
 	// Remove swap subvolume
 	if btrfsSubvolumeExists(swapSubvolume) {
 		fmt.Printf("Removing Btrfs subvolume %s\n", swapSubvolume)
-		exec.Command("sudo", "btrfs", "subvolume", "delete", swapSubvolume).Run()
+		cmd := exec.Command("sudo", "btrfs", "subvolume", "delete", swapSubvolume)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		cmd.Run()
 	}
 
 	// Remove fstab entry
@@ -73,7 +82,10 @@ func main() {
 	exec.Command("sudo", "rm", "-f", "/etc/limine-entry-tool.d/rtc-alarm.conf").Run()
 
 	fmt.Println("Regenerating initramfs...")
-	exec.Command("sudo", "limine-mkinitcpio").Run()
+	cmd := exec.Command("sudo", "limine-mkinitcpio")
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	cmd.Run()
 
 	fmt.Println("Hibernation removed")
 }
@@ -114,5 +126,8 @@ func swapEnabled(path string) bool {
 
 func confirm(message string) bool {
 	cmd := exec.Command("gum", "confirm", message)
+	cmd.Stdin = os.Stdin
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
 	return cmd.Run() == nil
 }

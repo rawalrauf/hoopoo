@@ -5,7 +5,6 @@
 package main
 
 import (
-	"bufio"
 	"fmt"
 	"os"
 	"os/exec"
@@ -29,7 +28,7 @@ func main() {
 	}
 
 	// Check if hibernation is supported
-	if _, err := os.Stat("/sys/power/image_size"); err != nil {
+	if !fileExists("/sys/power/image_size") {
 		fmt.Fprintln(os.Stderr, "Hibernation is not supported on your system")
 		os.Exit(0)
 	}
@@ -47,33 +46,29 @@ func main() {
 	resumeDropIn := "/etc/limine-entry-tool.d/resume.conf"
 
 	// Check if hibernation is already configured
-	if fileExists(mkinitcpioConf) {
-		if data, err := os.ReadFile(mkinitcpioConf); err == nil && strings.Contains(string(data), "HOOKS+=(resume)") {
-			// Fix empty resume_offset if btrfs map-swapfile failed during initial setup
-			if fileExists(resumeDropIn) && fileExists(swapFile) {
-				if data, err := os.ReadFile(resumeDropIn); err == nil && strings.Contains(string(data), `resume_offset="$`) {
-					cmd := exec.Command("sudo", "btrfs", "inspect-internal", "map-swapfile", "-r", swapFile)
-					if output, err := cmd.Output(); err == nil {
-						resumeOffset := strings.TrimSpace(string(output))
-						if resumeOffset != "" {
-							fmt.Printf("Fixing empty resume_offset (%s)\n", resumeOffset)
-							exec.Command("sudo", "sed", "-i", `s/resume_offset="$/resume_offset=`+resumeOffset+`"/`, resumeDropIn).Run()
-							exec.Command("sudo", "sed", "-i", `s/resume_offset="$/resume_offset=`+resumeOffset+`"/`, "/etc/default/limine").Run()
-							if !noRebuild {
-								exec.Command("sudo", "limine-mkinitcpio").Run()
-							}
-						}
+	if fileExists(mkinitcpioConf) && fileContains(mkinitcpioConf, "HOOKS+=(resume)") {
+		// Fix empty resume_offset if btrfs map-swapfile failed during initial setup
+		if fileExists(resumeDropIn) && fileContains(resumeDropIn, `resume_offset="$`) && fileExists(swapFile) {
+			cmd := exec.Command("sudo", "btrfs", "inspect-internal", "map-swapfile", "-r", swapFile)
+			if output, err := cmd.Output(); err == nil {
+				resumeOffset := strings.TrimSpace(string(output))
+				if resumeOffset != "" {
+					fmt.Printf("Fixing empty resume_offset (%s)\n", resumeOffset)
+					exec.Command("sudo", "sed", "-i", `s/resume_offset="$/resume_offset=`+resumeOffset+`"/`, resumeDropIn).Run()
+					exec.Command("sudo", "sed", "-i", `s/resume_offset="$/resume_offset=`+resumeOffset+`"/`, "/etc/default/limine").Run()
+					if !noRebuild {
+						exec.Command("sudo", "limine-mkinitcpio").Run()
 					}
 				}
 			}
-			fmt.Println("Hibernation is already set up")
-			os.Exit(0)
 		}
+		fmt.Println("Hibernation is already set up")
+		os.Exit(0)
 	}
 
 	if !force {
-		memTotal := getMemTotal()
-		if !confirm(fmt.Sprintf("Use %s on boot drive to make hibernation available?", memTotal)) {
+		memTotalHuman := getMemTotalHuman()
+		if !gumConfirm(fmt.Sprintf("Use %s on boot drive to make hibernation available?", memTotalHuman)) {
 			os.Exit(0)
 		}
 	}
@@ -83,32 +78,48 @@ func main() {
 	// Create btrfs subvolume for swap
 	if !btrfsSubvolumeExists(swapSubvolume) {
 		fmt.Println("Creating Btrfs subvolume")
-		exec.Command("sudo", "btrfs", "subvolume", "create", swapSubvolume).Run()
-		exec.Command("sudo", "chattr", "+C", swapSubvolume).Run()
+		cmd := exec.Command("sudo", "btrfs", "subvolume", "create", swapSubvolume)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		cmd.Run()
+		cmd = exec.Command("sudo", "chattr", "+C", swapSubvolume)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		cmd.Run()
 	}
 
 	// Create swapfile
-	if !swapfileExists(swapFile) {
+	if !swaplabelExists(swapFile) {
 		fmt.Println("Creating swapfile in Btrfs subvolume")
 		memTotalKB := getMemTotalKB()
-		exec.Command("sudo", "btrfs", "filesystem", "mkswapfile", "-s", memTotalKB, swapFile).Run()
+		cmd := exec.Command("sudo", "btrfs", "filesystem", "mkswapfile", "-s", memTotalKB, swapFile)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		cmd.Run()
 	}
 
 	// Add swapfile to fstab
-	if !fstabContains(swapFile) {
+	if !fileContains("/etc/fstab", swapFile) {
 		fmt.Println("Adding swapfile to /etc/fstab")
-		backupFstab()
-		appendToFstab(fmt.Sprintf("\n# Btrfs swapfile for system hibernation\n%s none swap defaults,pri=0 0 0\n", swapFile))
+		timestamp := time.Now().Format("20060102150405")
+		exec.Command("sudo", "cp", "-a", "/etc/fstab", "/etc/fstab."+timestamp+".back").Run()
+		fstabEntry := fmt.Sprintf("\n# Btrfs swapfile for system hibernation\n%s none swap defaults,pri=0 0 0\n", swapFile)
+		cmd := exec.Command("sudo", "tee", "-a", "/etc/fstab")
+		cmd.Stdin = strings.NewReader(fstabEntry)
+		cmd.Run()
 	}
 
 	// Enable swap
-	if !swapEnabled(swapFile) {
+	if !swapShowContains(swapFile) {
 		fmt.Printf("Enabling swap on %s\n", swapFile)
-		exec.Command("sudo", "swapon", "-p", "0", swapFile).Run()
+		cmd := exec.Command("sudo", "swapon", "-p", "0", swapFile)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		cmd.Run()
 	}
 
 	// Add resume hook to mkinitcpio
-	os.MkdirAll("/etc/mkinitcpio.conf.d", 0755)
+	exec.Command("sudo", "mkdir", "-p", "/etc/mkinitcpio.conf.d").Run()
 	fmt.Printf("Adding resume hook to %s\n", mkinitcpioConf)
 	cmd := exec.Command("sudo", "tee", mkinitcpioConf)
 	cmd.Stdin = strings.NewReader("HOOKS+=(resume)\n")
@@ -120,7 +131,7 @@ func main() {
 		hoopooPath+"/default/systemd/system-sleep/keyboard-backlight",
 		"/usr/lib/systemd/system-sleep/").Run()
 
-	// Add resume kernel parameters
+	// Add resume= kernel parameters
 	if !fileExists(resumeDropIn) {
 		fmt.Println("Adding resume kernel parameters")
 		exec.Command("sudo", "swapon", "-p", "0", swapFile).Run()
@@ -129,7 +140,7 @@ func main() {
 		cmd := exec.Command("findmnt", "-no", "SOURCE", "-T", swapFile)
 		output, _ := cmd.Output()
 		resumeDevice := strings.TrimSpace(string(output))
-		// Remove [subvol] part
+		// Remove [subvol] part - bash: sed 's/\[.*\]//'
 		if idx := strings.Index(resumeDevice, "["); idx != -1 {
 			resumeDevice = resumeDevice[:idx]
 		}
@@ -140,13 +151,13 @@ func main() {
 		if err == nil {
 			resumeOffset := strings.TrimSpace(string(output))
 			if resumeOffset != "" {
-				os.MkdirAll("/etc/limine-entry-tool.d", 0755)
+				exec.Command("sudo", "mkdir", "-p", "/etc/limine-entry-tool.d").Run()
 				content := fmt.Sprintf(`KERNEL_CMDLINE[default]+=" resume=%s resume_offset=%s"`, resumeDevice, resumeOffset)
-				
+
 				cmd = exec.Command("sudo", "tee", resumeDropIn)
 				cmd.Stdin = strings.NewReader(content + "\n")
 				cmd.Run()
-				
+
 				cmd = exec.Command("sudo", "tee", "-a", "/etc/default/limine")
 				cmd.Stdin = strings.NewReader(content + "\n")
 				cmd.Run()
@@ -157,17 +168,17 @@ func main() {
 	}
 
 	// Use ACPI alarm for RTC wakeup on s2idle systems
-	if data, err := os.ReadFile("/sys/power/mem_sleep"); err == nil && strings.Contains(string(data), "[s2idle]") {
+	if fileContains("/sys/power/mem_sleep", "[s2idle]") {
 		limineDropIn := "/etc/limine-entry-tool.d/rtc-alarm.conf"
 		if !fileExists(limineDropIn) {
 			fmt.Println("Enabling ACPI RTC alarm for s2idle suspend")
-			os.MkdirAll("/etc/limine-entry-tool.d", 0755)
+			exec.Command("sudo", "mkdir", "-p", "/etc/limine-entry-tool.d").Run()
 			content := `KERNEL_CMDLINE[default]+=" rtc_cmos.use_acpi_alarm=1"`
-			
+
 			cmd := exec.Command("sudo", "tee", limineDropIn)
 			cmd.Stdin = strings.NewReader(content + "\n")
 			cmd.Run()
-			
+
 			cmd = exec.Command("sudo", "tee", "-a", "/etc/default/limine")
 			cmd.Stdin = strings.NewReader(content + "\n")
 			cmd.Run()
@@ -176,12 +187,15 @@ func main() {
 
 	if !noRebuild {
 		fmt.Println("Regenerating initramfs...")
-		exec.Command("sudo", "limine-mkinitcpio").Run()
+		cmd := exec.Command("sudo", "limine-mkinitcpio")
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		cmd.Run()
 		fmt.Println()
 	}
 
-	if !force && !noRebuild && confirm("Reboot to enable hibernation?") {
-		exec.Command("hoopoo", "system", "reboot").Run()
+	if !force && !noRebuild && gumConfirm("Reboot to enable hibernation?") {
+		exec.Command("hoopoo-system-reboot").Run()
 	}
 }
 
@@ -192,53 +206,42 @@ func fileExists(path string) bool {
 	return err == nil
 }
 
+func fileContains(path, substr string) bool {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return false
+	}
+	return strings.Contains(string(data), substr)
+}
+
 func btrfsSubvolumeExists(path string) bool {
 	cmd := exec.Command("sudo", "btrfs", "subvolume", "show", path)
 	return cmd.Run() == nil
 }
 
-func swapfileExists(path string) bool {
+func swaplabelExists(path string) bool {
 	cmd := exec.Command("sudo", "swaplabel", path)
 	return cmd.Run() == nil
 }
 
-func fstabContains(text string) bool {
-	data, err := os.ReadFile("/etc/fstab")
-	if err != nil {
-		return false
-	}
-	return strings.Contains(string(data), text)
-}
-
-func backupFstab() {
-	timestamp := time.Now().Format("20060102150405")
-	exec.Command("sudo", "cp", "-a", "/etc/fstab", "/etc/fstab."+timestamp+".back").Run()
-}
-
-func appendToFstab(content string) {
-	cmd := exec.Command("sudo", "tee", "-a", "/etc/fstab")
-	cmd.Stdin = strings.NewReader(content)
-	cmd.Run()
-}
-
-func swapEnabled(path string) bool {
+func swapShowContains(text string) bool {
 	cmd := exec.Command("swapon", "--show")
 	output, err := cmd.Output()
 	if err != nil {
 		return false
 	}
-	return strings.Contains(string(output), path)
+	return strings.Contains(string(output), text)
 }
 
-func getMemTotal() string {
+func getMemTotalHuman() string {
 	cmd := exec.Command("free", "--human")
 	output, err := cmd.Output()
 	if err != nil {
 		return "unknown"
 	}
-	scanner := bufio.NewScanner(strings.NewReader(string(output)))
-	for scanner.Scan() {
-		line := scanner.Text()
+	// Parse: Mem:          15Gi       4.9Gi       7.8Gi
+	// Extract second field from line starting with "Mem:"
+	for _, line := range strings.Split(string(output), "\n") {
 		if strings.HasPrefix(line, "Mem:") {
 			fields := strings.Fields(line)
 			if len(fields) >= 2 {
@@ -254,9 +257,8 @@ func getMemTotalKB() string {
 	if err != nil {
 		return "4G"
 	}
-	scanner := bufio.NewScanner(strings.NewReader(string(data)))
-	for scanner.Scan() {
-		line := scanner.Text()
+	// Parse: MemTotal:       16331516 kB
+	for _, line := range strings.Split(string(data), "\n") {
 		if strings.HasPrefix(line, "MemTotal:") {
 			fields := strings.Fields(line)
 			if len(fields) >= 2 {
@@ -267,7 +269,10 @@ func getMemTotalKB() string {
 	return "4G"
 }
 
-func confirm(message string) bool {
+func gumConfirm(message string) bool {
 	cmd := exec.Command("gum", "confirm", message)
+	cmd.Stdin = os.Stdin
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
 	return cmd.Run() == nil
 }
