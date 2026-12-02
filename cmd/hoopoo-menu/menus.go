@@ -784,7 +784,7 @@ func InstallMenu() []menu.MenuItem {
     {Icon: "󰣇", Label: "Package", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg install"}}},
     {Icon: "󰣇", Label: "AUR", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg aur install"}}},
     {Icon: "", Label: "Web App", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo webapp install"}}},
-    {Icon: "", Label: "TUI", Action: &menu.SubmenuAction{MenuFunc: InstallTUIMenu}},
+    {Icon: "", Label: "TUI", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo tui install"}}},
     {Icon: "", Label: "Service", Action: &menu.SubmenuAction{MenuFunc: InstallServiceMenu}},
     {Icon: "", Label: "Style", Action: &menu.SubmenuAction{MenuFunc: InstallStyleMenu}},
     {Icon: "󰵮", Label: "Development", Action: &menu.SubmenuAction{MenuFunc: InstallDevelopmentMenu}},
@@ -799,12 +799,6 @@ func InstallMenu() []menu.MenuItem {
 
 
 
-// InstallTUIMenu - placeholder
-func InstallTUIMenu() []menu.MenuItem {
-  return []menu.MenuItem{
-    {Icon: "󰏔", Label: "TODO: TUI installer", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
-  }
-}
 
 // InstallServiceMenu - placeholder
 func InstallServiceMenu() []menu.MenuItem {
