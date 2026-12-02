@@ -490,10 +490,11 @@ bin/hoopoo                      (single binary, 5-10MB)
 - `file-select` (1 command: native file/folder picker using XDG Desktop Portal)
 - `default-*` (3 commands: browser, terminal, editor - default application management)
 - `hibernation-*` (3 commands: available, setup, remove - hibernation configuration)
+- `setup-*` (1 command: dns - DNS provider configuration)
 
-**Total:** 118 Go commands migrated
+**Total:** 119 Go commands migrated
 
-**Setup Menu Status (System Sleep submenu complete):**
+**Setup Menu Status (COMPLETE - all items migrated):**
 - ✅ Monitors (resolution, scale, transform)
 - ✅ Keybindings (edit niri/bindings.kdl - conditional)
 - ✅ Input (edit niri/input.kdl - conditional)
@@ -502,10 +503,10 @@ bin/hoopoo                      (single binary, 5-10MB)
 - ✅ Defaults (Browser/Terminal/Editor selection)
 - ✅ Security (fingerprint, fido2 toggles)
 - ✅ Config (edit configs + restart services)
-- ❌ Audio (hoopoo-launch-audio - needs migration)
-- ❌ Wifi (hoopoo-launch-wifi - needs migration)
-- ❌ Bluetooth (hoopoo-launch-bluetooth - needs migration)
-- ❌ DNS (hoopoo-setup-dns - needs migration)
+- ✅ Audio (hoopoo-launch-audio - already migrated)
+- ✅ Wifi (hoopoo-launch-wifi - already migrated)
+- ✅ Bluetooth (hoopoo-launch-bluetooth - already migrated)
+- ✅ DNS (hoopoo-setup-dns - migrated)
 
 ## Architecture Principles
 
