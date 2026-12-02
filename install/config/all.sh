@@ -1,4 +1,5 @@
 run_logged $HOOPOO_INSTALL/config/config.sh
+run_logged $HOOPOO_INSTALL/config/chromium-google-account.sh
 run_logged $HOOPOO_INSTALL/config/theme.sh
 run_logged $HOOPOO_INSTALL/config/branding.sh
 run_logged $HOOPOO_INSTALL/config/git.sh
