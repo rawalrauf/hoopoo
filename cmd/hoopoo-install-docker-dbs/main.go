@@ -1,6 +1,7 @@
 package main
 
 // hoopoo:summary=Install one of the supported databases in a Docker container with the suitable development options.
+// hoopoo:args=[database...] [--force]
 // hoopoo:requires-sudo=true
 
 import (
@@ -10,11 +11,30 @@ import (
 	"strings"
 )
 
+func gumConfirm(message string) bool {
+	cmd := exec.Command("gum", "confirm", message)
+	cmd.Stdin = os.Stdin
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	return cmd.Run() == nil
+}
+
 func main() {
 	options := []string{"MySQL", "PostgreSQL", "Redis", "MongoDB", "MariaDB", "MSSQL"}
 	var choices []string
+	force := false
 
-	if len(os.Args) < 2 {
+	// Parse arguments for --force flag
+	args := []string{}
+	for _, arg := range os.Args[1:] {
+		if arg == "--force" {
+			force = true
+		} else {
+			args = append(args, arg)
+		}
+	}
+
+	if len(args) < 1 {
 		// Interactive mode with gum
 		gumCmd := exec.Command("gum", "choose", "--header", "Select database (return to install, esc to cancel)")
 		for _, opt := range options {
@@ -31,9 +51,17 @@ func main() {
 			os.Exit(0)
 		}
 		choices = strings.Split(choicesStr, "\n")
+
+		// Confirm installation in interactive mode (unless --force)
+		if !force {
+			dbList := strings.Join(choices, ", ")
+			if !gumConfirm(fmt.Sprintf("Install %s?", dbList)) {
+				os.Exit(0)
+			}
+		}
 	} else {
 		// Non-interactive mode
-		choices = os.Args[1:]
+		choices = args
 	}
 
 	if len(choices) == 0 {
