@@ -6,6 +6,7 @@ export BAT_THEME=ansi
 export MANROFFOPT="-c"
 export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 
-# Duplicated from .config/uwsm/env so SSH works too
-export HOOPOO_PATH=$HOME/.local/share/hoopoo
-export PATH=$HOOPOO_PATH/bin:$PATH:$HOME/.local/bin
+# HOOPOO_PATH and PATH now managed by:
+# - /etc/profile.d/hoopoo.sh (login shells - all users)
+# - environment.d/90-hoopoo.conf (systemd user environment)
+# No duplication needed here anymore
