@@ -44,9 +44,19 @@ func ShowWithLimit(title string, items []MenuItem, maxVisible int) (*MenuItem, e
     return nil, fmt.Errorf("cancelled")
   }
 
-  // Find selected item
+  // Find selected item by exact label match
+  // Strip any leading icon (format: "icon  label")
+  choiceLabel := choice
+  if strings.Contains(choice, "  ") {
+    parts := strings.SplitN(choice, "  ", 2)
+    if len(parts) == 2 {
+      choiceLabel = parts[1]
+    }
+  }
+  choiceLabel = strings.TrimSpace(choiceLabel)
+
   for i, item := range items {
-    if strings.Contains(choice, item.Label) {
+    if strings.TrimSpace(item.Label) == choiceLabel {
       return &items[i], nil
     }
   }
