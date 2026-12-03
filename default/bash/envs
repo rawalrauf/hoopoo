@@ -6,7 +6,3 @@ export BAT_THEME=ansi
 export MANROFFOPT="-c"
 export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 
-# HOOPOO_PATH and PATH now managed by:
-# - /etc/profile.d/hoopoo.sh (login shells - all users)
-# - environment.d/90-hoopoo.conf (systemd user environment)
-# No duplication needed here anymore

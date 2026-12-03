@@ -46,6 +46,7 @@ Hoopoo is an Arch Linux-based distribution focused on performance and user exper
   - `pkg/system/systemd/` - systemd service management
   - `pkg/system/power/` - power and session management (GetCurrentProfile, IsHibernationAvailable)
   - `pkg/system/channels/` - update channel and git branch management
+  - `pkg/system/env/` - environment variable management (hybrid Get/Set with systemctl integration)
 
 ### Qt GUI Infrastructure (`qt/`)
 
@@ -492,20 +493,20 @@ bin/hoopoo                      (single binary, 5-10MB)
 - `hibernation-*` (3 commands: available, setup, remove - hibernation configuration)
 - `setup-*` (3 commands: dns, security-fingerprint, security-fido2 - system setup and security)
 
-**Total:** 125 Go commands migrated
+**Total:** 133 Go commands migrated
 
-**Install Menu Status:**
+**Install Menu Status (COMPLETE):**
 - ✅ Package - direct pipe (pacman -Slq | fzf)
 - ✅ AUR - direct pipe (yay -Slqa | fzf)
 - ✅ Web App - hoopoo-webapp-install (gum prompts, icon download, desktop file creation)
 - ✅ TUI - hoopoo-tui-install (gum prompts, float/tile selection, desktop file creation)
+- ✅ Development - hoopoo-install-dev-env (19 languages), hoopoo-install-docker-dbs (6 databases)
+- ✅ Editor - 7 editors (VSCode, Cursor, Zed, Sublime, Helix, Vim, Emacs) with 3 custom installers
+- ✅ Terminal - hoopoo-install-terminal (4 terminals: Alacritty, Foot, Ghostty, Kitty)
+- ✅ Browser - hoopoo-install-browser (6 browsers: Chrome, Edge, Brave, Brave Origin, Firefox, Zen)
+- ✅ AI - 4 items (Dictation with hoopoo-voxtype-install, LM Studio, Ollama with GPU detection, Crush)
 - ❌ Service - **REMOVED** (Dropbox, Tailscale, NordVPN, ONCE, Bitwarden, Chromium Google Account - niche/manual install)
 - ❌ Style - **REMOVED** (not migrating)
-- ⏳ Development - 14 items (TODO)
-- ⏳ Editor - 7 items (TODO)
-- ⏳ Terminal - 4 items (TODO)
-- ⏳ Browser - 6 items (TODO)
-- ⏳ AI - 4 items (TODO)
 - ❌ Gaming - **REMOVED** (not for resource-limited productivity system)
 - ❌ Windows - **REMOVED** (not for resource-limited productivity system)
 
@@ -706,6 +707,102 @@ A command port is complete when:
 - ✅ Final code review completed with no issues found
 - ✅ Goroutines used where beneficial for performance
 - ✅ Command works through dispatcher in test environment
+
+## Environment Management
+
+Hoopoo uses a **multi-layer environment system** following Arch Linux standards, completely independent of uwsm.
+
+### **Architecture (Development Mode):**
+
+1. **`/etc/profile.d/hoopoo.sh`** (System-wide, login shells)
+   - Adds `~/.local/share/hoopoo/bin` to PATH
+   - Sets `HOOPOO_PATH` for shell sessions
+   - Follows Arch convention (like perlbin.sh, flatpak.sh)
+   - **Temporary:** Removed after single binary migration
+
+2. **`~/.config/environment.d/90-hoopoo.conf`** (systemd user environment)
+   - `HOOPOO_PATH=$HOME/.local/share/hoopoo` (dev mode)
+   - `EDITOR=nvim`
+   - `TERMINAL=xdg-terminal-exec`
+   - Loaded by systemd-environment-d-generator at login
+   - **Permanent:** HOOPOO_PATH needed even after single binary
+
+3. **`default/bash/envs`** (Bash-specific environment)
+   - `SUDO_EDITOR="$EDITOR"` (inherits from environment.d)
+   - `BAT_THEME`, `MANPAGER` (shell-specific configs)
+   - No PATH or HOOPOO_PATH duplication (handled by layers 1-2)
+
+4. **`default/bash/init`** (Shell initialization)
+   - `eval "$(mise activate bash)"` (dev tools version manager)
+   - `starship`, `zoxide`, `fzf` integrations
+   - User-specific tool activation
+
+### **Why This Works:**
+
+**Login shells (SSH, terminals):**
+```
+/etc/profile sources /etc/profile.d/hoopoo.sh
+  → Sets PATH and HOOPOO_PATH
+  → ~/.bashrc sources default/bash/envs
+  → default/bash/init activates mise
+```
+
+**GUI apps, systemd services:**
+```
+systemd user session loads environment.d/90-hoopoo.conf
+  → Sets HOOPOO_PATH, EDITOR, TERMINAL
+  → Apps inherit from systemd environment
+```
+
+**Interactive shells:**
+```
+~/.bashrc sources default/bash/rc
+  → default/bash/rc sources default/bash/envs
+  → default/bash/envs inherits HOOPOO_PATH from environment
+  → default/bash/init activates mise
+```
+
+### **After Single Binary Migration:**
+
+**Changes needed:**
+1. Delete `/etc/profile.d/hoopoo.sh` (binary in /usr/bin, PATH not needed)
+2. Update `environment.d/90-hoopoo.conf`:
+   ```bash
+   HOOPOO_PATH=/usr/share/hoopoo  # Static system path
+   EDITOR=nvim
+   TERMINAL=xdg-terminal-exec
+   ```
+3. Keep `default/bash/envs` as-is (already clean)
+4. Keep `default/bash/init` as-is (mise still needed)
+
+### **Environment Variable Management (pkg/system/env):**
+
+**Hybrid optimization for performance:**
+- `env.Get(key)`: Check process env → check file → systemctl if different (8.6μs fast path)
+- `env.Set(key, value)`: Update `~/.config/environment.d/90-hoopoo.conf` + systemctl
+- `env.SetMultiple(vars)`: Batch updates
+- 546x faster than always calling systemctl (8.6μs vs 4.7ms)
+
+**Used by:**
+- `pkg/editor/`: Manages EDITOR variable
+- `pkg/terminal/`: Manages TERMINAL variable (but actual default is xdg-terminals.list)
+- Future packages needing persistent environment vars
+
+**Note:** TERMINAL variable is set to `xdg-terminal-exec` (static), actual terminal selection managed via `~/.local/share/applications/xdg-terminals.list`
+
+### **uwsm Status:**
+
+**Completely removed** - Hoopoo no longer depends on uwsm for environment management:
+- ✅ PATH: Handled by /etc/profile.d/hoopoo.sh (login shells)
+- ✅ HOOPOO_PATH: Handled by environment.d (systemd) + /etc/profile.d/ (shells)
+- ✅ EDITOR/TERMINAL: Handled by environment.d + pkg/system/env
+- ✅ mise: Handled by default/bash/init (user-specific)
+
+**Old uwsm files:**
+- `~/.config/uwsm/env` → Disabled (.env.disabled)
+- `~/.config/uwsm/default` → Obsolete (only had commented screenshot paths)
+
+
 
 ### Waybar Taskbar CFFI Module (`lib/waybar/taskbar/`)
 
