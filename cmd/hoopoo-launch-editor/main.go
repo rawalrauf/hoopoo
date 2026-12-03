@@ -1,4 +1,4 @@
-// hoopoo:summary=Launch the default editor as determined by $EDITOR (or nvim if missing).
+// hoopoo:summary=Launch the default editor as determined by Hoopoo defaults.
 // hoopoo:args=<path>
 
 package main
@@ -6,21 +6,28 @@ package main
 import (
   "os"
   "os/exec"
+
+  "hoopoo/pkg/editor"
 )
 
 func main() {
-  editor := os.Getenv("EDITOR")
+  // Get editor from Hoopoo defaults (uses pkg/system/env hybrid approach)
+  editorName := editor.GetDefaultName()
   
-  // Default to nvim if EDITOR not set
-  if editor == "" || exec.Command("command", "-v", editor).Run() != nil {
-    editor = "nvim"
+  // Look up editor info
+  editorInfo, ok := editor.SupportedEditors[editorName]
+  if !ok {
+    // Unknown editor, default to nvim
+    editorInfo = editor.SupportedEditors["nvim"]
   }
+  
+  editorCmd := editorInfo.Command
 
   // Check if editor is terminal-based
   terminalEditors := []string{"nvim", "vim", "nano", "micro", "hx", "helix", "fresh"}
   isTerminal := false
   for _, te := range terminalEditors {
-    if editor == te {
+    if editorCmd == te {
       isTerminal = true
       break
     }
@@ -28,22 +35,20 @@ func main() {
 
   if isTerminal {
     // Launch in terminal and WAIT for it to close
-    args := []string{"hoopoo", "launch", "tui", editor}
+    args := []string{"hoopoo", "launch", "tui", editorCmd}
     args = append(args, os.Args[1:]...)
     
     cmd := exec.Command(args[0], args[1:]...)
     cmd.Stdin = os.Stdin
     cmd.Stdout = os.Stdout
     cmd.Stderr = os.Stderr
-    // Don't use Setsid for terminal editors - we want to wait for them
     cmd.Run()
   } else {
-    // Launch GUI editor and WAIT for it to close (like bash exec)
-    args := []string{editor}
+    // Launch GUI editor and WAIT for it to close
+    args := []string{editorCmd}
     args = append(args, os.Args[1:]...)
     
     cmd := exec.Command(args[0], args[1:]...)
-    // Use Run() instead of Start() to wait for editor to close
     cmd.Run()
   }
 }
