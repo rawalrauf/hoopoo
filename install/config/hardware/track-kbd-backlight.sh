@@ -1,7 +1,7 @@
 # Firmware on some laptops (ThinkPads, Dell Latitudes) owns the keyboard
 # backlight and zeroes it when the lid closes, before any userspace process
 # runs. This tracker monitors backlight changes (firmware Fn keys, keybinds,
-# sleep) into a persistent state file so hoopoo-brightness-keyboard restore
+# sleep) into a persistent state file so "hoopoo brightness keyboard restore"
 # can recover after wake. On other hardware the Hoopoo keybinds already
 # save state, so the tracker is not needed and is not installed.
 
