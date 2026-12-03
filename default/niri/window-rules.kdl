@@ -2,6 +2,7 @@ prefer-no-csd
 
 window-rule {
     open-maximized false
+    tiled-state true
     open-maximized-to-edges false
     open-fullscreen false
     draw-border-with-background false

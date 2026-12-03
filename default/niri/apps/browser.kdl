@@ -1,9 +1,3 @@
-// Chromium-based browsers
-window-rule {
-    match app-id=r#"((google-)?[cC]hrom(e|ium)|[bB]rave-browser|[mM]icrosoft-edge|Vivaldi-stable|helium)"#
-    tiled-state true // tells Chromium it's tiled so it drops its own rounded corners
-}
-
 // Firefox-based browsers
 window-rule {
     match app-id=r#"([fF]irefox|zen|librewolf)"#
