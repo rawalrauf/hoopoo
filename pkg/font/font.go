@@ -121,6 +121,10 @@ func Set(fontName string) error {
   updateWaybar(fontName)
   updateSwayosd(fontName)
   updateFontconfig(fontName)
+  
+  // Update GUI editors
+  updateVSCode(fontName)
+  updateZed(fontName)
 
   return nil
 }
@@ -247,4 +251,71 @@ func updateFontconfig(fontName string) {
     "-u", "//match[@target=\"pattern\"][test/string=\"monospace\"]/edit[@name=\"family\"]/string",
     "-v", fontName,
     filepath.Join(paths.UserConfig(), "fontconfig", "fonts.conf")).Run()
+}
+
+// updateVSCode updates VSCode settings.json
+func updateVSCode(fontName string) {
+  updateJSONFont(filepath.Join(paths.UserConfig(), "Code", "User", "settings.json"), "editor.fontFamily", fontName)
+  updateJSONFont(filepath.Join(paths.UserConfig(), "Code - OSS", "User", "settings.json"), "editor.fontFamily", fontName)
+  updateJSONFont(filepath.Join(paths.UserConfig(), "Code - Insiders", "User", "settings.json"), "editor.fontFamily", fontName)
+  updateJSONFont(filepath.Join(paths.UserConfig(), "VSCodium", "User", "settings.json"), "editor.fontFamily", fontName)
+  updateJSONFont(filepath.Join(paths.UserConfig(), "Cursor", "User", "settings.json"), "editor.fontFamily", fontName)
+}
+
+// updateZed updates Zed settings.json
+func updateZed(fontName string) {
+  configPath := filepath.Join(paths.UserConfig(), "zed", "settings.json")
+  updateJSONFont(configPath, "buffer_font_family", fontName)
+  updateJSONFont(configPath, "ui_font_family", fontName)
+}
+
+// updateJSONFont updates a JSON config file with a font setting
+func updateJSONFont(configPath, key, fontName string) {
+  content, err := os.ReadFile(configPath)
+  if err != nil {
+    // Config doesn't exist yet, skip
+    return
+  }
+
+  lines := strings.Split(string(content), "\n")
+  found := false
+
+  // Try to update existing key
+  for i, line := range lines {
+    trimmed := strings.TrimSpace(line)
+    if strings.HasPrefix(trimmed, `"`+key+`":`) {
+      // Update existing line
+      lines[i] = strings.Replace(line, trimmed, `"`+key+`": "`+fontName+`",`, 1)
+      found = true
+      break
+    }
+  }
+
+  // If key not found, add it before the closing brace
+  if !found {
+    for i := len(lines) - 1; i >= 0; i-- {
+      trimmed := strings.TrimSpace(lines[i])
+      if trimmed == "}" {
+        // Check if previous line needs a comma
+        prevIdx := i - 1
+        for prevIdx >= 0 && strings.TrimSpace(lines[prevIdx]) == "" {
+          prevIdx--
+        }
+        if prevIdx >= 0 {
+          prevLine := strings.TrimSpace(lines[prevIdx])
+          if prevLine != "" && prevLine != "{" && !strings.HasSuffix(prevLine, ",") {
+            lines[prevIdx] = lines[prevIdx] + ","
+          }
+        }
+        
+        // Add new key with proper indentation
+        indent := "  "
+        newLine := indent + `"` + key + `": "` + fontName + `"`
+        lines = append(lines[:i], append([]string{newLine}, lines[i:]...)...)
+        break
+      }
+    }
+  }
+
+  os.WriteFile(configPath, []byte(strings.Join(lines, "\n")), 0644)
 }
