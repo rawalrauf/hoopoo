@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"hoopoo/pkg/notification"
+	"hoopoo/pkg/system/env"
 )
 
 type TerminalInfo struct {
@@ -58,9 +59,12 @@ func SetDefault(terminalName string) error {
 		return nil // Invalid terminal
 	}
 
+	// Set TERMINAL environment variable
+	env.Set("TERMINAL", terminal.DesktopID)
+
 	configPath := filepath.Join(os.Getenv("HOME"), ".config", "xdg-terminals.list")
 
-	// Write xdg-terminals.list
+	// Write xdg-terminals.list (for xdg-terminal-exec compatibility)
 	content := fmt.Sprintf(`# Terminal emulator preference order for xdg-terminal-exec
 # The first found and valid terminal will be used
 %s

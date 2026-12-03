@@ -784,12 +784,12 @@ func InstallMenu() []menu.MenuItem {
   return []menu.MenuItem{
     {Icon: "󰣇", Label: "Package", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg install"}}},
     {Icon: "󰣇", Label: "AUR", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg aur install"}}},
-    {Icon: "", Label: "Web App", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo webapp install"}}},
-    {Icon: "", Label: "TUI", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo tui install"}}},
+    {Icon: "", Label: "Web App", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo webapp install"}}},
+    {Icon: "", Label: "TUI", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo tui install"}}},
     {Icon: "󰵮", Label: "Development", Action: &menu.SubmenuAction{MenuFunc: InstallDevelopmentMenu}},
-    {Icon: "", Label: "Editor", Action: &menu.SubmenuAction{MenuFunc: InstallEditorMenu}},
-    {Icon: "", Label: "Terminal", Action: &menu.SubmenuAction{MenuFunc: InstallTerminalMenu}},
-    {Icon: "", Label: "Browser", Action: &menu.SubmenuAction{MenuFunc: InstallBrowserMenu}},
+    {Icon: "", Label: "Editor", Action: &menu.SubmenuAction{MenuFunc: InstallEditorMenu}},
+    {Icon: "", Label: "Terminal", Action: &menu.SubmenuAction{MenuFunc: InstallTerminalMenu}},
+    {Icon: "", Label: "Browser", Action: &menu.SubmenuAction{MenuFunc: InstallBrowserMenu}},
     {Icon: "󱚤", Label: "AI", Action: &menu.SubmenuAction{MenuFunc: InstallAIMenu}},
   }
 }
@@ -888,7 +888,7 @@ func InstallAIMenu() []menu.MenuItem {
   }
 
   return []menu.MenuItem{
-    {Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo voxtype install"}}},
+    {Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo voxtype install"}}},
     {Icon: "󱚤", Label: "LM Studio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "echo 'Installing LM Studio...' && hoopoo pkg add lmstudio-bin"}}},
     {Icon: "󱚤", Label: "Ollama", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", fmt.Sprintf("echo 'Installing Ollama...' && hoopoo pkg add %s", ollamaPkg)}}},
     {Icon: "󱚤", Label: "Crush", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "echo 'Installing Crush...' && hoopoo pkg add crush-bin"}}},
