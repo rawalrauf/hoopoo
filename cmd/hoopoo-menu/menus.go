@@ -655,7 +655,7 @@ func DefaultEditorMenu() []menu.MenuItem {
     {"Neovim", "nvim", ""},
     {"VSCode", "code", ""},
     {"Cursor", "cursor", ""},
-    {"Zed", "zeditor", ""},
+    {"Zed", "zed", ""},
     {"Sublime Text", "sublime_text", ""},
     {"Helix", "helix", ""},
     {"Vim", "vim", ""},
@@ -665,7 +665,11 @@ func DefaultEditorMenu() []menu.MenuItem {
   var items []menu.MenuItem
   for _, editor := range editors {
     // Check if editor command exists
-    if _, err := exec.LookPath(editor.Command); err != nil {
+    checkCmd := editor.Command
+    if editor.Command == "zed" {
+      checkCmd = "zeditor"
+    }
+    if _, err := exec.LookPath(checkCmd); err != nil {
       continue
     }
 
