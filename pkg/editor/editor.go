@@ -55,7 +55,6 @@ func SetDefault(editorName string) error {
 	notification.Send(notification.Options{
 		Glyph:       editor.Glyph,
 		Headline:    editor.Name + " is now the default editor",
-		Description: "Active immediately",
 		Urgency:     "low",
 	})
 
