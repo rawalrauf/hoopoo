@@ -899,10 +899,17 @@ func InstallAIMenu() []menu.MenuItem {
   }
 }
 
-// RemoveMenu - placeholder
+// RemoveMenu - software removal
 func RemoveMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "󰏔", Label: "TODO: Remove menu", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
+    {Icon: "󰣇", Label: "Package", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Package removal"}}},
+    {Icon: "", Label: "Web App", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Web App removal"}}},
+    {Icon: "", Label: "TUI", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: TUI removal"}}},
+    {Icon: "󰵮", Label: "Development", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Development removal"}}},
+    {Icon: "", Label: "Browser", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Browser removal"}}},
+    {Icon: "󰏓", Label: "Preinstalls", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Preinstalls removal"}}},
+    {Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Dictation removal (conditional)"}}},
+    {Icon: "", Label: "Security", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Security removal (conditional)"}}},
   }
 }
 

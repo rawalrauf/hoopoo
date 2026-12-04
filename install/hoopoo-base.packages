@@ -148,11 +148,12 @@ wireless-regdb
 wiremix
 wireplumber
 wl-clipboard
+wl-mirror
 woff2-font-awesome
 xdg-desktop-portal-gtk
 xdg-terminal-exec
-wl-mirror
 xmlstarlet
+xwayland-satellite
 yaru-icon-theme
 yay
 zoxide
