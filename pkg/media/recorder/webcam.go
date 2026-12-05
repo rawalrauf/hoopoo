@@ -1,21 +1,20 @@
-// Webcam overlay management using ffplay
+// Webcam overlay management using mpv
 
 package recorder
 
 import (
   "fmt"
-  "time"
-  
+
   "hoopoo/pkg/hardware"
   "hoopoo/pkg/niri"
   "hoopoo/pkg/system/process"
 )
 
-// StartWebcamOverlay starts ffplay webcam overlay window
+// StartWebcamOverlay starts mpv webcam overlay window
 func StartWebcamOverlay(devicePath string) error {
   // Stop any existing overlay
   StopWebcamOverlay()
-  
+
   // Auto-detect device if not specified
   if devicePath == "" {
     var err error
@@ -24,72 +23,50 @@ func StartWebcamOverlay(devicePath string) error {
       return fmt.Errorf("no webcam devices found")
     }
   }
-  
-  // Get screen dimensions
+
+  // Get screen dimensions for scale-aware sizing
   output, err := niri.GetFocusedOutputInfo()
   if err != nil {
     return err
   }
-  
-  screenHeight := output.Logical.Height
-  
-  // Detect best video size
-  videoSize := "640x480"
-  preferredResolutions := []string{"640x480", "640x360", "1280x720", "1920x1080"}
-  supportedResolutions, _ := hardware.GetWebcamResolutions(devicePath)
-  
-  for _, pref := range preferredResolutions {
-    for _, supported := range supportedResolutions {
-      if pref == supported {
-        videoSize = pref
-        break
-      }
-    }
+
+  // Detect camera's native resolution to get aspect ratio
+  resolutions, err := hardware.GetWebcamResolutions(devicePath)
+  var cameraWidth, cameraHeight int
+
+  if err == nil && len(resolutions) > 0 {
+    // Use first available resolution (usually the native one)
+    fmt.Sscanf(resolutions[0], "%dx%d", &cameraWidth, &cameraHeight)
   }
-  
-  // Calculate window size based on camera's actual aspect ratio
-  // Parse detected resolution to get aspect ratio
-  var resWidth, resHeight int
-  fmt.Sscanf(videoSize, "%dx%d", &resWidth, &resHeight)
-  
-  // Window height: 30% of screen height
-  camHeight := screenHeight * 3 / 10
-  // Window width: maintain camera's aspect ratio (no letterboxing)
-  camWidth := camHeight * resWidth / resHeight
-  
-  // Check for MJPEG support
+
+  // Fallback to common aspect ratios if detection fails
+  if cameraWidth == 0 || cameraHeight == 0 {
+    cameraWidth = 16
+    cameraHeight = 9  // Default to 16:9
+  }
+
+  // Calculate overlay size maintaining camera's native aspect ratio
+  physicalHeight := output.Modes[output.CurrentMode].Height
+  scale := output.Logical.Scale
+  baseHeight := physicalHeight * 24 / 100
+  overlayHeight := int(float64(baseHeight) * scale)
+  overlayWidth := overlayHeight * cameraWidth / cameraHeight  // Use camera's aspect ratio
+
   args := []string{
-    "-f", "v4l2",
-    "-video_size", videoSize,
+    "av://v4l2:" + devicePath,
+    "--profile=low-latency",
+    "--vf=hflip",
+    "--title=WebcamOverlay",
+    "--wayland-app-id=hoopoo-webcam-overlay",  // Custom app ID for window rules
+    fmt.Sprintf("--geometry=%dx%d", overlayWidth, overlayHeight),
+    "--no-osc",                      // No on-screen controller
+    "--no-osd-bar",                  // No on-screen display bar
+    "--no-input-default-bindings",   // Disable all default keybindings
+    "--input-conf=/dev/null",        // No input config file
+    "--msg-level=all=no",
   }
-  
-  if hardware.WebcamSupportsFormat(devicePath, "MJPG") {
-    args = append(args, "-input_format", "mjpeg")
-  }
-  
-  args = append(args,
-    "-framerate", "30",
-    devicePath,
-    "-vf", "hflip",
-    "-x", fmt.Sprintf("%d", camWidth),
-    "-y", fmt.Sprintf("%d", camHeight),
-    "-window_title", "WebcamOverlay",
-    "-noborder",
-    "-fflags", "nobuffer",
-    "-flags", "low_delay",
-    "-probesize", "32",
-    "-analyzeduration", "0",
-    "-loglevel", "quiet",
-  )
-  
-  if err := process.Start("ffplay", args...); err != nil {
-    return err
-  }
-  
-  // Give it time to start
-  time.Sleep(1 * time.Second)
-  
-  return nil
+
+  return process.Start("mpv", args...)
 }
 
 // StopWebcamOverlay kills the webcam overlay process
