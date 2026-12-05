@@ -25,6 +25,7 @@
     "network",
     "backlight",
     "pulseaudio",
+    "pulseaudio#microphone",
     "battery",
     "custom/hoopoo",
   ],
@@ -54,7 +55,7 @@
     "middle-click-close": true,
     "signal": 12,
     "ignore-list": [
-      "ffplay",
+      "hoopoo-webcam-overlay",
       "at.yrlf.wl_mirror",
       "polkit-gnome-authentication-agent-1"
     ]
@@ -116,6 +117,14 @@
         " "
       ],
     },
+  },
+  "pulseaudio#microphone": {
+    "format": "{format_source}",
+    "format-source": " {volume}%",
+    "format-source-muted": "  Muted",
+    "on-click": "hoopoo-audio-input-mute",
+    "on-scroll-up": "pamixer --default-source -d 5",
+    "on-scroll-down": "pamixer --default-source -i 5",
   },
   "network": {
     "on-click":"hoopoo-launch-wifi",
