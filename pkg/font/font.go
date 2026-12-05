@@ -132,15 +132,35 @@ func Set(fontName string) error {
 // updateAlacritty updates alacritty config
 func updateAlacritty(fontName string) {
   configPath := filepath.Join(paths.UserConfig(), "alacritty", "alacritty.toml")
-  if content, err := os.ReadFile(configPath); err == nil {
-    lines := strings.Split(string(content), "\n")
-    for i, line := range lines {
-      if strings.Contains(line, `family = "`) {
-        lines[i] = `family = "` + fontName + `"`
+  content, err := os.ReadFile(configPath)
+  if err != nil {
+    return
+  }
+
+  // Use regex to replace font family in inline table syntax
+  // Matches: { family = "anything", style = "anything" }
+  // Replaces only the family value, keeps the style
+  updated := string(content)
+  
+  // Replace all occurrences: family = "old font" → family = "new font"
+  // This works for inline tables: { family = "...", style = "..." }
+  lines := strings.Split(updated, "\n")
+  for i, line := range lines {
+    if strings.Contains(line, `family = "`) {
+      // Extract the part before family, the style part, and reconstruct
+      beforeFamily := line[:strings.Index(line, `family = "`)]
+      afterFamily := line[strings.Index(line, `family = "`)+len(`family = "`):]
+      
+      // Find the closing quote of the family value
+      endQuote := strings.Index(afterFamily, `"`)
+      if endQuote != -1 {
+        // Keep everything after the closing quote (style and rest)
+        lines[i] = beforeFamily + `family = "` + fontName + `"` + afterFamily[endQuote+1:]
       }
     }
-    os.WriteFile(configPath, []byte(strings.Join(lines, "\n")), 0644)
   }
+  
+  os.WriteFile(configPath, []byte(strings.Join(lines, "\n")), 0644)
 }
 
 // updateKitty updates kitty config and reloads
