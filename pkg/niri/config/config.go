@@ -190,7 +190,7 @@ func normalizeNodeStringQuotes(node *kdl.Node) {
 func writeConfigFile(configPath string, doc *kdl.Document, file string) error {
 	output, err := kdl.FormatToString(doc,
 		kdl.WithFormatIndentStr("\t"),
-		kdl.WithFormatMaxLineLen(100), // Allow reasonable line length for property values
+		kdl.WithFormatMaxLineLen(200), // Reasonable line length to avoid wrapping
 	)
 	if err != nil {
 		return fmt.Errorf("failed to format %s: %w", file, err)
@@ -198,6 +198,9 @@ func writeConfigFile(configPath string, doc *kdl.Document, file string) error {
 
 	// Fix slashdashed blocks: Format removes quotes from identifiers in slashdashed nodes
 	output = fixSlashdashQuotes(output)
+	
+	// Fix inline blocks: Convert { property value } to multiline format
+	output = fixInlineBlocks(output)
 
 	if err := os.WriteFile(configPath, []byte(output), 0644); err != nil {
 		return fmt.Errorf("failed to write %s: %w", file, err)
@@ -333,4 +336,45 @@ func fixSlashdashQuotes(content string) string {
 		}
 	}
 	return strings.Join(lines, "\n")
+}
+
+// fixInlineBlocks ensures blocks are always multiline: output "eDP-1" {\n\tscale 1.25\n}
+// Converts: output "eDP-1" { scale 1.25 } → output "eDP-1" {\n\tscale 1.25\n}
+func fixInlineBlocks(content string) string {
+	lines := strings.Split(content, "\n")
+	var result []string
+	
+	for _, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		
+		// Check if this is an inline block: contains { and }
+		if strings.Contains(trimmed, "{") && strings.Contains(trimmed, "}") {
+			// Extract indent
+			indent := line[:len(line)-len(strings.TrimLeft(line, " \t"))]
+			
+			// Split into parts: "output "eDP-1" { scale 1.25 }"
+			openBrace := strings.Index(line, "{")
+			closeBrace := strings.LastIndex(line, "}")
+			
+			if openBrace != -1 && closeBrace != -1 && openBrace < closeBrace {
+				// Part before {
+				beforeBlock := strings.TrimSpace(line[:openBrace])
+				// Content between { and }
+				blockContent := strings.TrimSpace(line[openBrace+1 : closeBrace])
+				
+				// Reconstruct as multiline
+				result = append(result, indent+beforeBlock+" {")
+				if blockContent != "" {
+					result = append(result, indent+"\t"+blockContent)
+				}
+				result = append(result, indent+"}")
+				continue
+			}
+		}
+		
+		// Not an inline block, keep as-is
+		result = append(result, line)
+	}
+	
+	return strings.Join(result, "\n")
 }
