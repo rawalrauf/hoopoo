@@ -20,14 +20,14 @@ func main() {
   if err == nil && strings.Contains(string(output), "do-not-disturb") {
     // Do-not-disturb is ON (notifications silenced)
     exec.Command("hoopoo", "notification", "send",
-      "--glyph=󰂛",
+      "-g", "󰂛",
       "Silenced notifications",
       "-u", "low",
     ).Run()
   } else {
     // Do-not-disturb is OFF (notifications enabled)
     exec.Command("hoopoo", "notification", "send",
-      "--glyph=󰂚",
+      "-g", "󰂚",
       "Enabled notifications",
       "-u", "low",
     ).Run()

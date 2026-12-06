@@ -49,7 +49,7 @@ func main() {
 
 func sendNotification(level int) {
   cmd := exec.Command("hoopoo", "notification", "send",
-    "--glyph=󱐋",
+    "-g", "󱐋",
     "Time to recharge!",
     fmt.Sprintf("Battery is down to %d%%", level),
     "-u", "critical",

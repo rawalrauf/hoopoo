@@ -68,7 +68,7 @@ func main() {
 
 	// Notify user
 	cmd = exec.Command("hoopoo", "notification", "send",
-		"--glyph=",
+		"-g", "",
 		"Voxtype Dictation Ready",
 		"Hold F9 to dictate (or toggle with Super + Ctrl + X).",
 		"--timeout=10000")

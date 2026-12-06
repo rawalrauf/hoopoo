@@ -43,7 +43,7 @@ func main() {
   
   // Show notification
   exec.Command("hoopoo", "notification", "send",
-    "--glyph=󰃉",
+    "-g", "󰃉",
     "Color copied to clipboard",
     hex,
     "-u", "low",

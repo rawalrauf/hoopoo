@@ -91,7 +91,7 @@ func setReminder(minutes int, customMessage string) {
   
   // Send confirmation notification
   exec.Command("hoopoo", "notification", "send",
-    "--glyph=󰔛",
+    "-g", "󰔛",
     confirmationTitle,
     confirmation,
     "-u", "low",
@@ -103,7 +103,7 @@ func showReminders() {
   output, err := cmd.Output()
   if err != nil || strings.TrimSpace(string(output)) == "" {
     exec.Command("hoopoo", "notification", "send",
-      "--glyph=󰔛",
+      "-g", "󰔛",
       "Upcoming reminders",
       "No outstanding reminders",
       "-u", "low",
@@ -117,7 +117,7 @@ func showReminders() {
   body := fmt.Sprintf("Found %d active reminders", len(lines))
   
   exec.Command("hoopoo", "notification", "send",
-    "--glyph=󰔛",
+    "-g", "󰔛",
     "Upcoming reminders",
     body,
     "-u", "low",
@@ -149,7 +149,7 @@ func clearReminders() {
   }
   
   exec.Command("hoopoo", "notification", "send",
-    "--glyph=󰔛",
+    "-g", "󰔛",
     "All reminders have been cleared",
     "-u", "low",
   ).Run()

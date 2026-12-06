@@ -17,7 +17,7 @@ import (
 
 // editConfigFile shows a notification and launches editor for a config file
 func editConfigFile(configPath string) error {
-  exec.Command("hoopoo", "notification", "send", "-u", "low", "--glyph=󰈙", "Editing config file", configPath).Run()
+  exec.Command("hoopoo", "notification", "send", "-u", "low", "-g", "󰈙", "Editing config file", configPath).Run()
   return exec.Command("hoopoo", "launch", "editor", configPath).Run()
 }
 
@@ -89,7 +89,7 @@ func setReminder() error {
   // Validate minutes is a number
   if _, err := strconv.Atoi(minutes); err != nil {
     exec.Command("hoopoo", "notification", "send",
-      "--glyph=󰔛",
+      "-g", "󰔛",
       "Invalid reminder",
       "Enter the number of minutes",
       "-u", "critical",

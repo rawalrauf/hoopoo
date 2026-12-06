@@ -66,7 +66,7 @@ func main() {
   
   // Show notification
   exec.Command("hoopoo", "notification", "send",
-    "--glyph=󰴑",
+    "-g", "󰴑",
     "Copied text from selection to clipboard",
   ).Run()
 }

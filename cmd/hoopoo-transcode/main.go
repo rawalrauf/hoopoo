@@ -131,14 +131,14 @@ func main() {
   if mediaType == transcode.Video {
     // Show progress notification for videos
     exec.Command("hoopoo", "notification", "send",
-      "--glyph=󰧸",
+      "-g", "󰧸",
       "Transcoding video…",
       fmt.Sprintf("%s to %s (%s)", filepath.Base(input), format, resolution),
     ).Run()
     
     if err := transcode.TranscodeVideo(input, format, resolution, output); err != nil {
       exec.Command("hoopoo", "notification", "send",
-        "--glyph=󰀦",
+        "-g", "󰀦",
         "Transcode failed",
         err.Error(),
         "-u", "critical",
@@ -148,7 +148,7 @@ func main() {
   } else {
     if err := transcode.TranscodePicture(input, format, resolution, output); err != nil {
       exec.Command("hoopoo", "notification", "send",
-        "--glyph=󰀦",
+        "-g", "󰀦",
         "Transcode failed",
         err.Error(),
         "-u", "critical",
@@ -165,7 +165,7 @@ func main() {
   
   // Show completion notification
   exec.Command("hoopoo", "notification", "send",
-    "--glyph=󰧸",
+    "-g", "󰧸",
     fmt.Sprintf("Transcoded to %s %s", resolution, format),
     "Saved and copied to clipboard.",
   ).Run()

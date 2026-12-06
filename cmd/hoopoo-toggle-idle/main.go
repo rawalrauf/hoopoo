@@ -15,7 +15,7 @@ func main() {
     // Stop idle locking
     process.KillByName("swayidle")
     exec.Command("hoopoo", "notification", "send",
-      "--glyph=󱫖",
+      "-g", "󱫖",
       "Stop locking computer when idle",
       "-u", "low",
     ).Run()
@@ -26,7 +26,7 @@ func main() {
     cmd.Start()
     
     exec.Command("hoopoo", "notification", "send",
-      "--glyph=󱫖",
+      "-g", "󱫖",
       "Now locking computer when idle",
       "-u", "low",
     ).Run()

@@ -13,7 +13,7 @@ func main() {
     // Currently disabled, enable it
     toggle.Clear("suspend-off")
     exec.Command("hoopoo", "notification", "send",
-      "--glyph=󰒲",
+      "-g", "󰒲",
       "Suspend now available in system menu",
       "-u", "low",
     ).Run()
@@ -21,7 +21,7 @@ func main() {
     // Currently enabled, disable it
     toggle.Write("suspend-off", "")
     exec.Command("hoopoo", "notification", "send",
-      "--glyph=󰒲",
+      "-g", "󰒲",
       "Suspend removed from system menu",
       "-u", "low",
     ).Run()

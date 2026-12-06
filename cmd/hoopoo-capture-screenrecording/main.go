@@ -30,7 +30,7 @@ func main() {
   // Check directory exists
   if _, err := os.Stat(outputDir); os.IsNotExist(err) {
     exec.Command("hoopoo", "notification", "send",
-      "--glyph=󰀦",
+      "-g", "󰀦",
       "Screen recording directory does not exist: " + outputDir,
       "-u", "critical",
       "-t", "3000",
@@ -78,7 +78,7 @@ func main() {
   if opts.Webcam {
     if err := recorder.StartWebcamOverlay(opts.WebcamDevice); err != nil {
       exec.Command("hoopoo", "notification", "send",
-        "--glyph=󰀦",
+        "-g", "󰀦",
         "Failed to start webcam overlay",
         err.Error(),
         "-u", "critical",
@@ -96,7 +96,7 @@ func main() {
   if err != nil {
     recorder.StopWebcamOverlay()
     exec.Command("hoopoo", "notification", "send",
-      "--glyph=󰀦",
+      "-g", "󰀦",
       "Failed to start recording",
       err.Error(),
       "-u", "critical",
@@ -123,7 +123,7 @@ func stopAndNotify() {
   
   if err != nil {
     exec.Command("hoopoo", "notification", "send",
-      "--glyph=󰀦",
+      "-g", "󰀦",
       "Screen recording error",
       "Recording was force-killed. Video may be corrupted.",
       "-u", "critical",
