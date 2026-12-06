@@ -94,11 +94,7 @@ func main() {
 	dispatcher.Register(&MonitorRecoveryHandler{})
 	// WaybarTitleHandler removed - taskbar CFFI module handles active window title
 	dispatcher.Register(&WaybarTaskbarHandler{})
-	
-	// Enable debug logging temporarily
-	floatingHandler := NewFloatingWindowHandler()
-	floatingHandler.debug = true
-	dispatcher.Register(floatingHandler)
+	dispatcher.Register(NewFloatingWindowHandler())
 
 	if err := dispatcher.Start(); err != nil {
 		fmt.Fprintf(os.Stderr, "Dispatcher error: %v\n", err)
