@@ -30,6 +30,13 @@ ApplicationWindow {
             origin.x: videoOutput.width / 2
             xScale: -1
         }
+        
+        // Show window only when first frame arrives
+        onSourceRectChanged: {
+            if (!webcamWindow.visible && sourceRect.width > 0 && sourceRect.height > 0) {
+                webcamWindow.visible = true
+            }
+        }
     }
 
     // Border overlay on top (no radius)

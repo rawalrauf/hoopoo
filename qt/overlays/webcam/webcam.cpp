@@ -6,8 +6,8 @@
 #include <QProcess>
 #include <QRegularExpression>
 #include <iostream>
-#include <LayerShellQt/Window>
 #include "shared/common/theme.h"
+#include "shared/components/overlay/overlay.h"
 
 void printWebcamUsage() {
     std::cerr << "Usage: hoopoo-qt webcam [start|stop] [options]\n"
@@ -145,35 +145,23 @@ int runWebcam(int argc, char *argv[]) {
         return 1;
     }
 
-    // Configure layer-shell
+    // Configure overlay using shared system (handles window extraction + layer-shell)
     QObject *rootObject = engine.rootObjects().first();
-    QQuickWindow *window = qobject_cast<QQuickWindow *>(rootObject);
     
-    if (!window) {
-        window = rootObject->property("contentItem").value<QQuickWindow *>();
+    Overlay::Config config;
+    config.position = Overlay::Position::BottomRight;
+    config.marginX = x;
+    config.marginY = y;
+    config.scope = "hoopoo-webcam-overlay";
+    config.layer = Overlay::Layer::Overlay;
+    config.keyboardInteractivity = false;
+    
+    if (!Overlay::configure(rootObject, config)) {
+        std::cerr << "Error: Failed to configure overlay\n";
+        return 1;
     }
     
-    if (!window) {
-        window = rootObject->findChild<QQuickWindow *>();
-    }
-    
-    if (window) {
-        auto layerWindow = LayerShellQt::Window::get(window);
-        if (layerWindow) {
-            layerWindow->setLayer(LayerShellQt::Window::LayerOverlay);
-            layerWindow->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
-            // Bottom-right positioning (match mpv window rule)
-            layerWindow->setAnchors(LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorBottom | LayerShellQt::Window::AnchorRight));
-            // Margins: QMargins(left, top, right, bottom)
-            layerWindow->setMargins({0, 0, x, y});
-            layerWindow->setScope("hoopoo-webcam-overlay");
-        } else {
-            std::cerr << "Warning: Failed to get LayerShellQt::Window\n";
-        }
-        window->show();
-    } else {
-        std::cerr << "Warning: Failed to get QQuickWindow from ApplicationWindow\n";
-    }
+    // Don't show window here - QML will show it when camera is ready
 
     return app.exec();
 }

@@ -10,11 +10,13 @@ INCLUDEPATH += /usr/include
 SOURCES += main.cpp \
            commands.cpp \
            shared/common/theme.cpp \
+           shared/components/overlay/overlay.cpp \
            dialogs/confirm/confirm.cpp \
            overlays/webcam/webcam.cpp
 
 HEADERS += commands.h \
            shared/common/theme.h \
+           shared/components/overlay/overlay.h \
            dialogs/confirm/confirm.h \
            overlays/webcam/webcam.h
 
