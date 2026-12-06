@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/">
         <file>dialogs/confirm/Confirm.qml</file>
+        <file>overlays/webcam/Webcam.qml</file>
     </qresource>
 </RCC>

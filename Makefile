@@ -22,7 +22,7 @@ go:
 qt:
 	@echo "Building Qt GUI utilities..."
 	@mkdir -p $(BUILD_DIR)/qt
-	@cd $(BUILD_DIR)/qt && qmake $(CURDIR)/qt/hoopoo-qt.pro && $(MAKE)
+	@cd $(BUILD_DIR)/qt && qmake6 $(CURDIR)/qt/hoopoo-qt.pro && $(MAKE)
 	@echo "  Copying hoopoo-qt to $(BUILD_DIR)/bin/"
 	@mkdir -p $(BUILD_DIR)/bin
 	@cp $(BUILD_DIR)/qt/hoopoo-qt $(BUILD_DIR)/bin/

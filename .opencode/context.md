@@ -4,6 +4,39 @@
 
 Hoopoo is an Arch Linux-based distribution focused on performance and user experience. This repository contains the core system commands and utilities.
 
+## Critical Bash Command Rules
+
+**pkill usage:** NEVER use pkill in a way that blocks command execution. Always use non-blocking patterns:
+```bash
+# ✅ CORRECT - returns immediately
+pkill -f "pattern" 2>/dev/null || true
+
+# ✅ CORRECT - with verification
+if pgrep -f "pattern" >/dev/null 2>&1; then
+  pkill -f "pattern" 2>/dev/null
+fi
+sleep 1  # Optional wait after kill
+
+# ❌ WRONG - can hang indefinitely
+pkill -f "pattern" && sleep 1
+```
+
+**Always use `|| true` or conditional checks with pkill to prevent blocking on non-existent processes.**
+
+**Build output:** NEVER suppress build output with `tail`, `head`, `grep`, or ANY redirection. Always run build commands directly:
+```bash
+# ✅ CORRECT - see all output, stderr shows naturally
+make qt
+make install-qt
+
+# ❌ WRONG - hides errors and warnings
+make qt 2>&1 | tail -10
+make install-qt 2>&1 | tail -3
+make qt 2>&1
+```
+
+**C++ compilation is poor at catching errors at the right place - always review full build logs. No `2>&1`, no piping, no filtering.**
+
 ## Repository Structure
 
 ### Development Repositories (`~/.local/share/hoopoo-repos/`)
