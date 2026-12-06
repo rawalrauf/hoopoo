@@ -47,3 +47,8 @@ func CloseWindow(id int) error {
 func FocusWindow(id int) error {
   return exec.Command("niri", "msg", "action", "focus-window", "--id", strconv.Itoa(id)).Run()
 }
+
+// FloatWindow floats a window by ID
+func FloatWindow(id int) error {
+  return exec.Command("niri", "msg", "action", "toggle-window-floating", "--id", strconv.Itoa(id)).Run()
+}

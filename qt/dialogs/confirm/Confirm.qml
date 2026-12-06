@@ -6,7 +6,7 @@ import QtQuick.Window 2.15
 ApplicationWindow {
     id: window
     visible: true
-    width: 400
+    width: dialogWidth
     height: contentColumn.implicitHeight + 56
     minimumHeight: 240
     maximumHeight: 400

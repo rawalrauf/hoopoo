@@ -23,17 +23,19 @@ int runConfirmDialog(int argc, char *argv[]) {
     parser.addOption({{"t", "title"}, "Dialog title", "title", "Confirmation"});
     parser.addOption({{"m", "message"}, "Dialog message", "message"});
     parser.addOption({{"i", "icon"}, "Icon character or emoji", "icon", "?"});
+    parser.addOption({{"w", "width"}, "Dialog width in pixels", "width", "400"});
     parser.addOption({"close-after", "Auto-close dialog after N seconds", "seconds"});
     parser.addOption({"progress-time", "Show progress bar counting down from N seconds", "seconds"});
     parser.addOption({"progress-percent", "Show progress bar with percentage (for external control)"});
     parser.addOption({"ok-label", "OK button label", "label", "Apply"});
-    parser.addOption({"cancel-label", "Cancel button label", "label", "Revert"});
+    parser.addOption({"cancel-label", "Cancel button label", "label", "Cancel"});
     parser.process(app);
     
     QString title = parser.value("title");
     QString message = parser.value("message");
     bool hasMessage = parser.isSet("message");
     QString icon = parser.value("icon");
+    int dialogWidth = parser.value("width").toInt();
     int closeAfter = parser.isSet("close-after") ? parser.value("close-after").toInt() : 0;
     int progressTime = parser.isSet("progress-time") ? parser.value("progress-time").toInt() : 0;
     bool hasProgressPercent = parser.isSet("progress-percent");
@@ -54,6 +56,7 @@ int runConfirmDialog(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("dialogMessage", message);
     engine.rootContext()->setContextProperty("hasMessage", hasMessage);
     engine.rootContext()->setContextProperty("dialogIcon", icon);
+    engine.rootContext()->setContextProperty("dialogWidth", dialogWidth);
     engine.rootContext()->setContextProperty("closeAfter", closeAfter);
     engine.rootContext()->setContextProperty("progressTime", progressTime);
     engine.rootContext()->setContextProperty("hasProgressPercent", hasProgressPercent);

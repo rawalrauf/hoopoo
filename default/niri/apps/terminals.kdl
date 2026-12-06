@@ -4,3 +4,10 @@
   match app-id="kitty"
 
 }
+// Foot terminal: increase size when floating to exceed threshold (480×420)
+window-rule {
+  match app-id="foot"
+  match is-floating=true
+  default-column-width { fixed 875; }
+  default-window-height { fixed 610; }
+}
