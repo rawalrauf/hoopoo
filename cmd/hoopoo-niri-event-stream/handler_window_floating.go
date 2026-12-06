@@ -36,25 +36,25 @@ func matchesPattern(appID, pattern string) bool {
 	if !strings.Contains(pattern, "*") {
 		return appID == pattern
 	}
-	
+
 	// Wildcard patterns
 	if strings.HasSuffix(pattern, "*") {
 		prefix := strings.TrimSuffix(pattern, "*")
 		return strings.HasPrefix(appID, prefix)
 	}
-	
+
 	if strings.HasPrefix(pattern, "*") {
 		suffix := strings.TrimPrefix(pattern, "*")
 		return strings.HasSuffix(appID, suffix)
 	}
-	
+
 	// Middle wildcard: "prefix*suffix"
 	if idx := strings.Index(pattern, "*"); idx > 0 {
 		prefix := pattern[:idx]
 		suffix := pattern[idx+1:]
 		return strings.HasPrefix(appID, prefix) && strings.HasSuffix(appID, suffix)
 	}
-	
+
 	return false
 }
 
@@ -63,7 +63,7 @@ const (
 	// Dimension threshold - windows smaller than this stay centered
 	minWindowWidth  = 500
 	minWindowHeight = 500
-	
+
 	// Margin per side (prevents overflow)
 	safeMargin = 35 // 35px per side = 70px total per axis
 )
@@ -73,8 +73,7 @@ var ignoreList = []string{
 	// Hoopoo apps
 	"org.hoopoo.*",
 	"hoopoo-qt.*",
-	"hoopoo-webcam-overlay",
-	
+
 	// System dialogs
 	"polkit-gnome-authentication-agent-1",
 }

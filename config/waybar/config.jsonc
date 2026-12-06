@@ -55,7 +55,6 @@
     "middle-click-close": true,
     "signal": 12,
     "ignore-list": [
-      "hoopoo-webcam-overlay",
       "at.yrlf.wl_mirror",
       "polkit-gnome-authentication-agent-1"
     ]
