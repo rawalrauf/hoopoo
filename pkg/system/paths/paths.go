@@ -39,6 +39,15 @@ func Runtime() string {
   return "/tmp"
 }
 
+func Cache() string {
+  cacheHome := os.Getenv("XDG_CACHE_HOME")
+  if cacheHome == "" {
+    home, _ := os.UserHomeDir()
+    cacheHome = filepath.Join(home, ".cache")
+  }
+  return filepath.Join(cacheHome, "hoopoo")
+}
+
 func UserConfig() string {
   configHome := os.Getenv("XDG_CONFIG_HOME")
   if configHome == "" {

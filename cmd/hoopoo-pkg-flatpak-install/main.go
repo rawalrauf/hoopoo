@@ -5,76 +5,94 @@
 package main
 
 import (
-	"fmt"
-	"os"
-	"os/exec"
-	"strings"
+  "fmt"
+  "os"
+  "os/exec"
+  "sort"
+  "strings"
+
+  "hoopoo/pkg/flatpak"
 )
 
 func main() {
-	// Get list of Flatpak apps
-	listCmd := exec.Command("flatpak", "remote-ls", "flathub", "--app", "--columns=name,application")
+  if len(os.Args) >= 3 && os.Args[1] == "--preview" {
+    fmt.Print(flatpak.Preview(os.Args[2]))
+    return
+  }
 
-	fzfCmd := exec.Command("fzf",
-		"--multi",
-		"--delimiter=\t",
-		"--with-nth=1",
-		"--preview", "hoopoo-pkg-flatpak-preview {}",
-		"--preview-label", "alt-p: toggle, alt-j/k: scroll, tab: select",
-		"--preview-label-pos", "bottom",
-		"--preview-window", "down:65%:wrap",
-		"--bind", "alt-p:toggle-preview",
-		"--bind", "alt-d:preview-half-page-down,alt-u:preview-half-page-up",
-		"--bind", "alt-k:preview-up,alt-j:preview-down",
-		"--color", "pointer:green,marker:green",
-	)
+  apps, err := flatpak.Apps()
+  if err != nil {
+    fmt.Fprintf(os.Stderr, "error: failed to list flatpak apps: %v\n", err)
+    os.Exit(1)
+  }
 
-	// Pipe flatpak output directly to fzf
-	fzfCmd.Stdin, _ = listCmd.StdoutPipe()
-	fzfCmd.Stderr = os.Stderr
+  sort.Slice(apps, func(i, j int) bool {
+    return strings.ToLower(displayName(apps[i])) < strings.ToLower(displayName(apps[j]))
+  })
 
-	// Start flatpak list first
-	if err := listCmd.Start(); err != nil {
-		fmt.Fprintf(os.Stderr, "error: failed to list flatpak apps: %v\n", err)
-		os.Exit(1)
-	}
+  var input strings.Builder
+  for _, app := range apps {
+    input.WriteString(displayName(app))
+    input.WriteString("\t")
+    input.WriteString(app.ID)
+    input.WriteString("\n")
+  }
 
-	// Get fzf output
-	selections, err := fzfCmd.Output()
-	if err != nil {
-		os.Exit(0) // User cancelled
-	}
+  fzfCmd := exec.Command("fzf",
+    "--multi",
+    "--delimiter=\t",
+    "--with-nth=1",
+    "--preview", "hoopoo-pkg-flatpak-install --preview {2}",
+    "--preview-label", "alt-p: toggle, alt-j/k: scroll, tab: select",
+    "--preview-label-pos", "bottom",
+    "--preview-window", "down:65%:wrap",
+    "--bind", "alt-p:toggle-preview",
+    "--bind", "alt-d:preview-half-page-down,alt-u:preview-half-page-up",
+    "--bind", "alt-k:preview-up,alt-j:preview-down",
+    "--color", "pointer:green,marker:green",
+  )
+  fzfCmd.Stdin = strings.NewReader(input.String())
+  fzfCmd.Stderr = os.Stderr
 
-	selectionStr := strings.TrimSpace(string(selections))
-	if selectionStr == "" {
-		os.Exit(0)
-	}
+  selections, err := fzfCmd.Output()
+  if err != nil {
+    os.Exit(0) // User cancelled
+  }
 
-	// Install selected apps
-	lines := strings.Split(selectionStr, "\n")
-	for _, line := range lines {
-		if line == "" {
-			continue
-		}
+  selectionStr := strings.TrimSpace(string(selections))
+  if selectionStr == "" {
+    os.Exit(0)
+  }
 
-		parts := strings.Split(line, "\t")
-		if len(parts) < 2 {
-			continue
-		}
+  for _, line := range strings.Split(selectionStr, "\n") {
+    if line == "" {
+      continue
+    }
 
-		appName := parts[0]
-		appID := parts[1]
+    parts := strings.Split(line, "\t")
+    if len(parts) < 2 {
+      continue
+    }
 
-		fmt.Printf("\nInstalling: %s\n\n", appName)
+    appName := parts[0]
+    appID := parts[1]
 
-		// Install with flatpak (let flatpak handle all output naturally)
-		install := exec.Command("flatpak", "install", "flathub", appID, "-y")
-		install.Stdout = os.Stdout
-		install.Stderr = os.Stderr
-		install.Stdin = os.Stdin
+    fmt.Printf("\nInstalling: %s\n\n", appName)
 
-		if err := install.Run(); err != nil {
-			fmt.Fprintf(os.Stderr, "error: failed to install %s: %v\n", appName, err)
-		}
-	}
+    install := exec.Command("flatpak", "install", "flathub", appID, "-y")
+    install.Stdout = os.Stdout
+    install.Stderr = os.Stderr
+    install.Stdin = os.Stdin
+
+    if err := install.Run(); err != nil {
+      fmt.Fprintf(os.Stderr, "error: failed to install %s: %v\n", appName, err)
+    }
+  }
+}
+
+func displayName(app flatpak.App) string {
+  if app.Name != "" {
+    return app.Name
+  }
+  return app.ID
 }
