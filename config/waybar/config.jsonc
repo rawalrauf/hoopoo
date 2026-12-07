@@ -20,7 +20,7 @@
     "custom/notification-silencing-indicator"
   ],
   "modules-right": [
-    "custom/download-indicator",
+    "custom/progress-indicator",
     "bluetooth",
     "network",
     "backlight",
@@ -151,9 +151,9 @@
     "signal": 10,
     "return-type": "json"
   },
-  "custom/download-indicator": {
-    "exec": "$HOOPOO_PATH/default/waybar/indicators/download.sh",
-    "on-click": "hoopoo-chromium-ytdlp-host --restore-notifications",
+  "custom/progress-indicator": {
+    "exec": "$HOOPOO_PATH/default/waybar/indicators/progress.sh",
+    "on-click": "hoopoo notification send --restore-progress",
     "signal": 11,
     "return-type": "json",
     "interval": 1
