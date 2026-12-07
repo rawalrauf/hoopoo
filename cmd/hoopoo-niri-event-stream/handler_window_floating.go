@@ -70,11 +70,13 @@ const (
 
 // Ignore list - apps that stay centered (supports wildcards: * matches any characters)
 var ignoreList = []string{
-	// Hoopoo apps
 	"org.hoopoo.*",
 	"hoopoo-qt.*",
-
-	// System dialogs
+  "xdg-desktop-portal-gtk",
+  "mpv",
+  "udiskie",
+  "org.localsend.localsend_app",
+  "at.yrlf.wl_mirror",
 	"polkit-gnome-authentication-agent-1",
 }
 

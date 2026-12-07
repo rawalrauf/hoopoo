@@ -2,6 +2,7 @@
   match app-id="Alacritty"
   match app-id="com.mitchellh.ghostty"
   match app-id="kitty"
+  match app-id="foot"
 
 }
 // Foot terminal: increase size when floating to exceed threshold (480×420)
