@@ -48,8 +48,8 @@ make qt 2>&1
 - Source code only - all binaries built to external directory (`~/.local/share/hoopoo-build/`)
 - Commands live in `cmd/hoopoo-*/main.go` (Go source)
 - Shared Go libraries in `pkg/` with professional sub-package architecture:
-  - `pkg/notification/` - desktop notifications (mako integration)
-    - `pkg/notification/progress/` - progress bar formatting
+  - `pkg/notification/` - desktop notifications (mako integration; `Send`, `SendWithID`, `SendAndWaitForAction`)
+    - `pkg/notification/progress/` - long-running operation progress: in-place updates, dismiss detection, waybar state + restore
   - `pkg/battery/` - battery-related operations
   - `pkg/hardware/` - hardware detection (restructured with sub-packages)
     - `pkg/hardware/cpu/` - CPU detection
@@ -182,11 +182,12 @@ exec.Command("hoopoo-qt", "confirm",
 
 **Planned Features:**
 - `hoopoo-qt input` - Text input dialog
-- `hoopoo-qt progress` - Progress-only dialog
 - `hoopoo-qt notify` - Info notification with single OK button
 - Audio/Network/Bluetooth panels (inspired by Omarchy but adapted for Niri)
 - Settings GUI
 - All use shared theme system and components
+
+**Note:** Long-running operation progress (downloads, transcodes, copy, install) is handled by the notification + waybar system documented under "Notification API" below, not a Qt overlay. An earlier Qt progress-overlay attempt was removed.
 
 **hoopoo-bash/**
 - Reference copy of bash scripts (on `dev` branch)
@@ -507,7 +508,7 @@ bin/hoopoo                      (single binary, 5-10MB)
 - `hw-*` (21 commands: hardware detection, GPU checks, input devices, monitor recovery, cleanup)
 - `niri-*` (15 commands: monitor control, window management, toggle utilities, event stream)
 - `toggle-*` (5 commands: touchpad, touchscreen, generic toggle utilities)
-- `notification-*` (2 commands: send, dismiss - desktop notifications with progress bars)
+- `notification-*` (2 commands: send, dismiss - desktop notifications; `send -p` drives the generic progress system)
 - `version-*` (3 commands: version, branch, pkgs)
 - `restart-*` (17 commands: mako, niri, waybar, swayosd, etc.)
 - `refresh-*` (14 commands: config file refresh utilities)
@@ -648,9 +649,10 @@ niri.WriteState("gaps-enabled.kdl", "content")  → toggle.Write("niri/gaps-enab
 - Commands use toggle directly for non-niri toggles
 
 **Notification API:**
+
 ```go
-// Command-line usage (NEW format with --glyph flag):
-exec.Command("hoopoo", "notification", "send", "--glyph=󰔛", "Headline", "Description", "-u", "critical").Run()
+// Command-line usage (flags: -g -u -i -t -s -p -r -A -w --print-id --restore-progress)
+exec.Command("hoopoo", "notification", "send", "-g", "󰔛", "Headline", "Description", "-u", "critical").Run()
 
 // Package usage:
 notification.Send(notification.Options{
@@ -661,12 +663,40 @@ notification.Send(notification.Options{
   Icon:        "battery-caution",
   Timeout:     5000,
   SoundFile:   "/usr/share/sounds/freedesktop/stereo/suspend-error.oga",
+  ReplaceID:   "",   // replace an existing notification by ID
+  Actions:     nil,  // action buttons (e.g. "default=Open"); auto-waits
 })
+
+// SendWithID returns the (monotonic) notification ID for later replace/restore.
+// Send wraps SendWithID and discards the ID; SendAndWaitForAction waits for a click.
+id, _ := notification.SendWithID(opts)
 ```
 
-Progress bars use `pkg/notification/progress/Format()` with `■□` blocks.
-
 All fields are optional.
+
+**Glyph vs icon rules:**
+- Normal notifications: `-g` and `-i` are independent and both display (glyph text + image icon).
+- Progress notifications: if `-i` is given, the glyph is **waybar-only** (hidden from the notification text) so the icon isn't duplicated; if only `-g`, the glyph shows in both; if neither, waybar falls back to `󰦖`.
+
+**Generic progress notifications (`pkg/notification/progress/`):**
+
+When `notification send` receives `-p <percent>` it routes entirely to the progress package. Any long-running operation (download, transcode, copy, install) uses the same API:
+
+```go
+id, _ := progress.StartProgress(glyph, icon, title)                  // initial (no -r)
+id, _ = progress.SendProgressUpdate(id, glyph, icon, title, percent) // each tick; capture returned id
+progress.CompleteProgress(id, glyph, icon, title)                    // 100%; clears waybar state
+```
+
+Behavior:
+- **Visible** notification: updated in place via `--replace-id` (same ID, no pop-back).
+- **Dismissed** notification: update is NOT resurrected; instead one `.state` file is written to `/tmp/hoopoo-progress/` and waybar is signalled (`SIGRTMIN+11`). The operation then lives only in waybar.
+- Waybar indicator (`default/waybar/indicators/progress.sh`, module `custom/progress-indicator`, `signal: 11`, `interval: 1`) shows the most recently started operation (highest `notif_id` wins, stable — never based on mtime) as `<glyph> N%` (single) or `<glyph> count` (multiple).
+- **Restore**: waybar `on-click` runs `hoopoo notification send --restore-progress` → `progress.RestoreAll()` recreates each dismissed notification in ascending-ID order and writes `<old-id>.signal` = `{"notifID":"<new-id>"}`. The running process consumes that signal on its next tick and follows the new ID.
+- At 100% the state/signal files are always cleared (visible or dismissed).
+- Progress bar (`Format`) is 200 `▎` blocks (theme-color filled, `#888888` empty) plus the percent; `FormatNoPercent` omits the percent.
+
+The consumer example is `cmd/hoopoo-chromium-ytdlp-host` (yt-dlp): it captures the returned ID each tick with glyph `󰇚` and uses `-i` for the image icon.
 
 **Portal file selection (replaces walker/fzf for file picking):**
 
