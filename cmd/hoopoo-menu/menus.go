@@ -263,6 +263,7 @@ func WindowsMenu() []menu.MenuItem {
     {Icon: "󰘇", Label: menu.Checkmark("Round Corners", menu.IsRoundCornersEnabled()), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "window", "roundcorners", "toggle"}}},
     {Icon: "", Label: menu.Checkmark("Gaps", menu.IsGapsEnabled()), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "window", "gaps", "toggle"}}},
     {Icon: "󰂵", Label: menu.Checkmark("Transparency", menu.IsTransparencyEnabled()), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "window", "transparency", "toggle"}}},
+    {Icon: "󱂬", Label: menu.Checkmark("Floating", menu.IsFloatingEnabled()), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "window", "floating", "toggle"}}},
   }
 }
 

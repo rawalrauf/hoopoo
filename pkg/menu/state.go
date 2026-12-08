@@ -78,6 +78,11 @@ func IsRoundCornersEnabled() bool {
   return niri.StateEnabled("roundcorners-enabled.kdl")
 }
 
+// IsFloatingEnabled checks niri window floating toggle
+func IsFloatingEnabled() bool {
+  return niri.StateEnabled("window-floating-enabled.kdl")
+}
+
 // IsDirectBootEnabled checks direct boot toggle
 func IsDirectBootEnabled() bool {
   return toggle.Enabled("direct-boot-enabled")
