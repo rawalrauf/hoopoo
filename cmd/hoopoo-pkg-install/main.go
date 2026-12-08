@@ -30,13 +30,13 @@ func main() {
   fzfCmd.Stdin, _ = listCmd.StdoutPipe()
   fzfCmd.Stderr = os.Stderr
 
-  // Start both simultaneously for fastest fzf startup
+  // Start pacman first
   if err := listCmd.Start(); err != nil {
     fmt.Fprintf(os.Stderr, "error starting pacman: %v\n", err)
     os.Exit(1)
   }
 
-  // Start fzf immediately (Output() starts it internally)
+  // Get fzf output
   output, err := fzfCmd.Output()
 
   if err != nil {

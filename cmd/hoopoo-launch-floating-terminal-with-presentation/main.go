@@ -20,9 +20,9 @@ func main() {
   // Join all args into a single command string
   cmdStr := strings.Join(os.Args[1:], " ")
 
-  // Build the bash wrapper command
-  // Command runs first (fzf completes), then logo shows (no flash!), then show done
-  bashCmd := fmt.Sprintf("%s; code=$?; hoopoo show logo; if (( code != 130 )); then hoopoo show done $code; fi", cmdStr)
+  // Build the bash wrapper command with parallel logo display
+  // Logo and command start simultaneously - no delay, pure race for fzf to win
+  bashCmd := fmt.Sprintf("hoopoo show logo & %s; code=$?; wait; if (( code != 130 )); then hoopoo show done $code; fi", cmdStr)
 
   // Launch terminal with presentation wrapper
   termArgs := []string{
