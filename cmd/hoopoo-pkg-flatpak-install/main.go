@@ -5,6 +5,7 @@
 package main
 
 import (
+  "bytes"
   "fmt"
   "os"
   "os/exec"
@@ -53,13 +54,23 @@ func main() {
   )
   fzfCmd.Stdin = strings.NewReader(input.String())
   fzfCmd.Stderr = os.Stderr
+  
+  // Capture fzf output
+  var out bytes.Buffer
+  fzfCmd.Stdout = &out
 
-  selections, err := fzfCmd.Output()
-  if err != nil {
+  // Start fzf immediately for fastest startup
+  if err := fzfCmd.Start(); err != nil {
+    fmt.Fprintf(os.Stderr, "error starting fzf: %v\n", err)
+    os.Exit(1)
+  }
+
+  // Wait for fzf to complete
+  if err := fzfCmd.Wait(); err != nil {
     os.Exit(0) // User cancelled
   }
 
-  selectionStr := strings.TrimSpace(string(selections))
+  selectionStr := strings.TrimSpace(out.String())
   if selectionStr == "" {
     os.Exit(0)
   }
