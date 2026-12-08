@@ -16,28 +16,31 @@ import (
 )
 
 func main() {
+  // --list mode: output apps for piping to fzf
+  if len(os.Args) >= 2 && os.Args[1] == "--list" {
+    apps, err := flatpak.Apps()
+    if err != nil {
+      os.Exit(1)
+    }
+
+    sort.Slice(apps, func(i, j int) bool {
+      return strings.ToLower(displayName(apps[i])) < strings.ToLower(displayName(apps[j]))
+    })
+
+    for _, app := range apps {
+      fmt.Printf("%s\t%s\n", displayName(app), app.ID)
+    }
+    return
+  }
+
+  // --preview mode: show app details
   if len(os.Args) >= 3 && os.Args[1] == "--preview" {
     fmt.Print(flatpak.Preview(os.Args[2]))
     return
   }
 
-  apps, err := flatpak.Apps()
-  if err != nil {
-    fmt.Fprintf(os.Stderr, "error: failed to list flatpak apps: %v\n", err)
-    os.Exit(1)
-  }
-
-  sort.Slice(apps, func(i, j int) bool {
-    return strings.ToLower(displayName(apps[i])) < strings.ToLower(displayName(apps[j]))
-  })
-
-  var input strings.Builder
-  for _, app := range apps {
-    input.WriteString(displayName(app))
-    input.WriteString("\t")
-    input.WriteString(app.ID)
-    input.WriteString("\n")
-  }
+  // Setup pipe: hoopoo-pkg-flatpak-install --list | fzf
+  listCmd := exec.Command("hoopoo-pkg-flatpak-install", "--list")
 
   fzfCmd := exec.Command("fzf",
     "--multi",
@@ -52,14 +55,20 @@ func main() {
     "--bind", "alt-k:preview-up,alt-j:preview-down",
     "--color", "pointer:green,marker:green",
   )
-  fzfCmd.Stdin = strings.NewReader(input.String())
+
+  // Pipe list output directly to fzf
+  fzfCmd.Stdin, _ = listCmd.StdoutPipe()
   fzfCmd.Stderr = os.Stderr
   
-  // Capture fzf output
   var out bytes.Buffer
   fzfCmd.Stdout = &out
 
-  // Start fzf immediately for fastest startup
+  // Start both immediately for fastest fzf startup
+  if err := listCmd.Start(); err != nil {
+    fmt.Fprintf(os.Stderr, "error starting list command: %v\n", err)
+    os.Exit(1)
+  }
+
   if err := fzfCmd.Start(); err != nil {
     fmt.Fprintf(os.Stderr, "error starting fzf: %v\n", err)
     os.Exit(1)
