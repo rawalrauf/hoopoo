@@ -52,3 +52,17 @@ func FocusWindow(id int) error {
 func FloatWindow(id int) error {
   return exec.Command("niri", "msg", "action", "toggle-window-floating", "--id", strconv.Itoa(id)).Run()
 }
+
+// SetWindowSize sets window width and height by ID
+func SetWindowSize(id, width, height int) error {
+  widthStr := strconv.Itoa(width)
+  heightStr := strconv.Itoa(height)
+  
+  // Set width
+  if err := exec.Command("niri", "msg", "action", "set-window-width", "--id", strconv.Itoa(id), widthStr).Run(); err != nil {
+    return err
+  }
+  
+  // Set height
+  return exec.Command("niri", "msg", "action", "set-window-height", "--id", strconv.Itoa(id), heightStr).Run()
+}

@@ -32,8 +32,15 @@ type Output struct {
 
 // Window represents a niri window
 type Window struct {
-  ID    int    `json:"id"`
-  PID   int    `json:"pid"`
-  AppID string `json:"app_id"`
-  Title string `json:"title"`
+  ID         int          `json:"id"`
+  PID        int          `json:"pid"`
+  AppID      string       `json:"app_id"`
+  Title      string       `json:"title"`
+  IsFloating bool         `json:"is_floating"`
+  Layout     WindowLayout `json:"layout"`
+}
+
+// WindowLayout contains window size and position info
+type WindowLayout struct {
+  WindowSize [2]int `json:"window_size"` // [width, height]
 }

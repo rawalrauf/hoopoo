@@ -1,8 +1,11 @@
 package main
 
 import (
+	"fmt"
+	"math"
 	"os/exec"
 	"syscall"
+	"time"
 
 	"hoopoo/pkg/niri"
 	"hoopoo/pkg/toggle"
@@ -18,24 +21,70 @@ window-rule {
 `
 
 func main() {
-
-	// Get already running window list
-	windows, err := niri.GetWindows()
-	if err != nil {
-		return
-	}
-	// Float each window
-	for _, w := range windows {
-		niri.FloatWindow(w.ID)
-	}
+	// Trigger smooth screen transition at the start
+	exec.Command("niri", "msg", "action", "do-screen-transition", "--delay-ms", "250").Run()
 
 	// Check if currently enabled
 	isEnabled := exec.Command("hoopoo", "niri", "toggle", "enabled", toggleFile).Run() == nil
 
 	if isEnabled {
+		// Toggling OFF (floating → scrolling)
+		windows, err := niri.GetWindows()
+		if err != nil {
+			return
+		}
+
+		for _, w := range windows {
+			if w.IsFloating {
+				if w.Layout.WindowSize[0] <= 0 || w.Layout.WindowSize[1] <= 0 {
+					continue
+				}
+				niri.FloatWindow(w.ID)
+			}
+		}
+
+		time.Sleep(25 * time.Millisecond)
+
+		updatedWindows, err := niri.GetWindows()
+		if err != nil {
+			exec.Command("hoopoo", "niri", "toggle", "clear", toggleFile).Run()
+			exec.Command("hoopoo", "notification", "send", "-g", "", "Scrolling layout enabled").Run()
+			return
+		}
+
+		for _, w := range windows {
+			if !w.IsFloating {
+				continue
+			}
+
+			for _, uw := range updatedWindows {
+				if uw.ID == w.ID && !uw.IsFloating {
+					tiledHeight := uw.Layout.WindowSize[1]
+					if tiledHeight <= 0 {
+						continue
+					}
+
+					// Use high-precision float64 throughout
+					floatWidth := float64(w.Layout.WindowSize[0])
+					floatHeight := float64(w.Layout.WindowSize[1])
+					aspectRatio := floatWidth / floatHeight
+
+					// Calculate with full precision, truncate only at the end
+					newWidthFloat := aspectRatio * float64(tiledHeight)
+					newWidth := int(newWidthFloat)
+
+					if newWidth > 0 && newWidth <= tiledHeight*3 {
+						exec.Command("niri", "msg", "action", "set-window-width", "--id", fmt.Sprintf("%d", uw.ID), fmt.Sprintf("%d", newWidth)).Run()
+					}
+					break
+				}
+			}
+		}
+
 		exec.Command("hoopoo", "niri", "toggle", "clear", toggleFile).Run()
-		exec.Command("hoopoo", "notification", "send", "Window floating disabled").Run()
+		exec.Command("hoopoo", "notification", "send", "-g", "", "Scrolling layout enabled").Run()
 	} else {
+		// Toggling ON (scrolling → floating)
 		// Before enabling floating, ensure transparency is disabled, for performence issues
 		transparencyDisabled := toggle.Enabled("niri/" + transparencyToggleFile)
 		if !transparencyDisabled {
@@ -43,9 +92,60 @@ func main() {
 			exec.Command("hoopoo", "niri", "window", "transparency", "toggle").Run()
 		}
 
+		// Get screen size for ratio calculation
+		output, err := niri.GetFocusedOutputInfo()
+		if err != nil {
+			return
+		}
+		screenWidth := output.Logical.Width
+		screenHeight := output.Logical.Height
+
+		// Define size ratio threshold (e.g., 70% of screen)
+		const sizeRatio = 0.7
+		maxWidth := int(float64(screenWidth) * sizeRatio)
+		maxHeight := int(float64(screenHeight) * sizeRatio)
+
+		// Get already running window list
+		windows, err := niri.GetWindows()
+		if err != nil {
+			return
+		}
+
+		// Float each window and resize if too large (only if coming from scrolling mode)
+		for _, w := range windows {
+			// Validate dimensions
+			windowWidth := w.Layout.WindowSize[0]
+			windowHeight := w.Layout.WindowSize[1]
+
+			if windowWidth <= 0 || windowHeight <= 0 {
+				continue
+			}
+
+			// Float the window first (this is a toggle, so it will float if tiled, do nothing if already floating)
+			niri.FloatWindow(w.ID)
+
+			// Only resize if window was NOT already floating (i.e., it's coming from scrolling mode)
+			// If window was already floating, skip resize to avoid shrinking on each toggle
+			if !w.IsFloating && (windowWidth > maxWidth || windowHeight > maxHeight) {
+				// Calculate scale factor to fit within 70% bounds while preserving aspect ratio
+				scaleW := float64(maxWidth) / float64(windowWidth)
+				scaleH := float64(maxHeight) / float64(windowHeight)
+				scale := math.Min(scaleW, scaleH) // Use smaller scale to fit both dimensions
+
+				// Use math.Round for proper rounding instead of truncation
+				newWidth := int(math.Round(float64(windowWidth) * scale))
+				newHeight := int(math.Round(float64(windowHeight) * scale))
+
+				// Safety check: dimensions should be reasonable
+				if newWidth > 0 && newHeight > 0 && newWidth <= screenWidth && newHeight <= screenHeight {
+					niri.SetWindowSize(w.ID, newWidth, newHeight)
+				}
+			}
+		}
+
 		// Now create floating toggle file
 		niri.WriteState(toggleFile, kdlContent)
-		exec.Command("hoopoo", "notification", "send", "Window floating enabled").Run()
+		exec.Command("hoopoo", "notification", "send", "-g", "󱂬", "Floating layout enabled").Run()
 	}
 
 	// Restart niri
