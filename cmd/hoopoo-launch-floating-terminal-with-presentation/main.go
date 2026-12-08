@@ -22,7 +22,7 @@ func main() {
 
   // Build the bash wrapper command with parallel logo display
   // Logo and command start simultaneously - no delay, pure race for fzf to win
-  bashCmd := fmt.Sprintf("hoopoo show logo & %s; code=$?; wait; if (( code != 130 )); then hoopoo show done $code; fi", cmdStr)
+  bashCmd := fmt.Sprintf("%s & hoopoo show logo; code=$?; wait; if (( code != 130 )); then hoopoo show done $code; fi", cmdStr)
 
   // Launch terminal with presentation wrapper
   termArgs := []string{

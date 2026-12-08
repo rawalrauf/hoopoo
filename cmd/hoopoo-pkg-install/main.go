@@ -4,6 +4,7 @@ package main
 // hoopoo:requires-sudo=true
 
 import (
+  "bytes"
   "fmt"
   "os"
   "os/exec"
@@ -29,22 +30,29 @@ func main() {
   // Pipe pacman output directly to fzf
   fzfCmd.Stdin, _ = listCmd.StdoutPipe()
   fzfCmd.Stderr = os.Stderr
+  
+  // Capture fzf output
+  var out bytes.Buffer
+  fzfCmd.Stdout = &out
 
-  // Start pacman first
+  // Start both immediately for fastest fzf startup
   if err := listCmd.Start(); err != nil {
     fmt.Fprintf(os.Stderr, "error starting pacman: %v\n", err)
     os.Exit(1)
   }
 
-  // Get fzf output
-  output, err := fzfCmd.Output()
+  if err := fzfCmd.Start(); err != nil {
+    fmt.Fprintf(os.Stderr, "error starting fzf: %v\n", err)
+    os.Exit(1)
+  }
 
-  if err != nil {
+  // Wait for fzf to complete
+  if err := fzfCmd.Wait(); err != nil {
     // User cancelled or no selection
     os.Exit(0)
   }
 
-  pkgNames := strings.TrimSpace(string(output))
+  pkgNames := strings.TrimSpace(out.String())
   if pkgNames == "" {
     os.Exit(0)
   }
