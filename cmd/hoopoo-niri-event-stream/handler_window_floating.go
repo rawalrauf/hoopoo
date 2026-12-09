@@ -7,6 +7,7 @@ import (
 	"math"
 	"math/rand"
 	"os"
+	"time"
 
 	"hoopoo/pkg/niri"
 	"hoopoo/pkg/system/pattern"
@@ -126,9 +127,12 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 	}
 
 	// Apply small visual margin on all sides
-	// Niri work area already handles waybar exclusion zones
+	// Note: Niri adds decorations (waybar 37px + window title bar ~37px)
+	// When we position at Y=15, niri places at Y=52 (adds title bar offset)
+	// Available height = screen - waybar - title bar - margins
+	niriTitleBar := 37
 	availableWidth := h.screenWidth - (safeMargin * 2)
-	availableHeight := h.screenHeight - (safeMargin * 2)
+	availableHeight := h.screenHeight - 37 - niriTitleBar - (safeMargin * 2)
 	h.log("  Available: %dx%d (screen=%dx%d, margin=%d)", availableWidth, availableHeight, h.screenWidth, h.screenHeight, safeMargin)
 	if availableWidth <= 0 || availableHeight <= 0 {
 		return
@@ -142,6 +146,8 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 			h.log("  Resize failed: %v", err)
 			return
 		}
+		// Wait for niri's resize and centering animations to complete
+		time.Sleep(200 * time.Millisecond)
 	} else {
 		h.log("  No resize needed")
 	}
@@ -149,11 +155,7 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 	h.seenWindows[w.ID] = true
 	h.workspaceCounts[w.WorkspaceID]++
 
-	// Keep first window centered, randomize others
-	if h.workspaceCounts[w.WorkspaceID] <= 1 {
-		return
-	}
-
+	// Position all windows (including first) to ensure no overflow
 	// Position randomly within safe bounds
 	maxX := availableWidth - finalWidth
 	maxY := availableHeight - finalHeight
@@ -166,12 +168,16 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 
 	x := safeMargin
 	y := safeMargin
-	if maxX > 0 {
-		x += rand.Intn(maxX + 1)
+	// Randomize position for 2nd+ windows
+	if h.workspaceCounts[w.WorkspaceID] > 1 {
+		if maxX > 0 {
+			x += rand.Intn(maxX + 1)
+		}
+		if maxY > 0 {
+			y += rand.Intn(maxY + 1)
+		}
 	}
-	if maxY > 0 {
-		y += rand.Intn(maxY + 1)
-	}
+	h.log("  Positioning at (%d,%d)", x, y)
 	niri.MoveFloatingWindow(w.ID, x, y)
 }
 
