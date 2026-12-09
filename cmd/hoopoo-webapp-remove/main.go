@@ -146,9 +146,6 @@ func main() {
 	// Update desktop database
 	exec.Command("update-desktop-database", desktopDir).Run()
 	exec.Command("gtk-update-icon-cache", "-f", "-t", filepath.Join(os.Getenv("HOME"), ".local/share/icons/hicolor")).Run()
-
-	// Show done message
-	exec.Command("hoopoo", "show", "done").Run()
 }
 
 func urlToAppIDBase(url string) string {

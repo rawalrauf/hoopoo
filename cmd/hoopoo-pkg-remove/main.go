@@ -70,10 +70,6 @@ func main() {
 
   if err := removeCmd.Run(); err != nil {
     fmt.Fprintf(os.Stderr, "error removing packages: %v\n", err)
-    exec.Command("hoopoo", "show", "done", "1").Run()
     os.Exit(1)
   }
-
-  // Show done message
-  exec.Command("hoopoo", "show", "done").Run()
 }

@@ -108,9 +108,6 @@ func main() {
       fmt.Fprintf(os.Stderr, "error: failed to remove %s: %v\n", appName, err)
     }
   }
-
-  // Show done message
-  exec.Command("hoopoo", "show", "done").Run()
 }
 
 func displayName(app flatpak.App) string {
