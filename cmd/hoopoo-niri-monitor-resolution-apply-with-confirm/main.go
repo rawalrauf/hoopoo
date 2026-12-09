@@ -63,7 +63,7 @@ func main() {
   displayRes := formatResolutionDisplay(newRes)
   
   // Show Qt confirmation dialog with 10-second timeout
-  confirmCmd := exec.Command("hoopoo", "qt", "confirm",
+  confirmCmd := exec.Command("hoopoo-qt", "confirm",
     "--title", "Keep New Resolution?",
     "--message", displayRes,
     "--icon", "󰹑",

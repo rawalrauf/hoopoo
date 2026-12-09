@@ -25,19 +25,19 @@ func StartWebcamOverlay(devicePath string) error {
 
   // Start Qt webcam overlay (handles sizing, positioning, aspect ratio automatically)
   args := []string{
-    "qt", "webcam", "start",
+    "webcam", "start",
     "--device", devicePath,
   }
 
-  return process.Start("hoopoo", args...)
+  return process.Start("hoopoo-qt", args...)
 }
 
 // StopWebcamOverlay kills the webcam overlay process
 func StopWebcamOverlay() {
-  process.KillForceByPattern("hoopoo qt webcam")
+  process.KillForceByPattern("hoopoo-qt webcam")
 }
 
 // IsWebcamOverlayRunning checks if webcam overlay is active
 func IsWebcamOverlayRunning() bool {
-  return process.IsRunningByPattern("hoopoo qt webcam")
+  return process.IsRunningByPattern("hoopoo-qt webcam")
 }

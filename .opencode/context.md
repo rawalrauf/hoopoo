@@ -238,14 +238,12 @@ exec.Command("hoopoo", "notification", "send", ...)
 exec.Command("hoopoo", "launch", "or", "focus", ...)
 exec.Command("hoopoo", "niri", "toggle", "disabled", ...)
 exec.Command("hoopoo", "swayosd", "kbd", "brightness", ...)
-exec.Command("hoopoo", "qt", "confirm", ...)
 exec.Command("hoopoo", "system", "reboot")
 exec.Command("hoopoo", "hook", "post-sleep")
 
 // ❌ Wrong - NEVER use dashed binary names
 exec.Command("hoopoo-notification-send", ...)
 exec.Command("hoopoo-launch-or-focus", ...)
-exec.Command("hoopoo-qt", "confirm", ...)
 exec.Command("hoopoo-system-reboot")
 exec.Command("hoopoo-hook", "post-sleep")
 ```
@@ -261,6 +259,7 @@ exec.Command("hoopoo-hook", "post-sleep")
 single-binary migration, where subcommands are naturally space-separated.
 
 **Exceptions:**
+- **`hoopoo-qt`** - separate C++ binary with its own dispatcher (not migrated to Go)
 - Self-referencing commands (e.g., `hoopoo-pkg-flatpak-install --list` calling itself)
 - Systemd unit names (e.g., `hoopoo-reminder-*.timer`)
 - File/directory names (e.g., `/tmp/hoopoo-progress/`)
