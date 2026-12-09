@@ -1014,19 +1014,19 @@ func RemoveMoreLanguagesMenu() []menu.MenuItem {
 }
 
 func RemoveBrowserMenu() []menu.MenuItem {
-  browsers := []struct{ icon, label, cmd, pkg string }{
-    {"󰊯", "Chrome", "chrome", "google-chrome"},
-    {"󰇩", "Edge", "edge", "microsoft-edge-stable-bin"},
-    {"󰖟", "Brave", "brave", "brave-bin"},
-    {"󰖟", "Brave Origin", "brave-origin", "brave-origin-beta-bin"},
-    {"󰈹", "Firefox", "firefox", "firefox"},
-    {"󰖟", "Zen", "zen", "zen-browser-bin"},
+  browsers := []struct{ icon, label, cmd, desktop string }{
+    {"󰊯", "Chrome", "chrome", "google-chrome.desktop"},
+    {"󰇩", "Edge", "edge", "microsoft-edge.desktop"},
+    {"󰖟", "Brave", "brave", "brave-browser.desktop"},
+    {"󰖟", "Brave Origin", "brave-origin", "brave-origin-beta.desktop"},
+    {"󰈹", "Firefox", "firefox", "firefox.desktop"},
+    {"󰖟", "Zen", "zen", "zen.desktop"},
   }
 
   var items []menu.MenuItem
   for _, b := range browsers {
-    // Only show if installed
-    if exec.Command("hoopoo", "pkg", "present", b.pkg).Run() == nil {
+    // Only show if installed (check desktop file exists)
+    if desktopFileExists(b.desktop) {
       items = append(items, menu.MenuItem{
         Icon:   b.icon,
         Label:  b.label,
