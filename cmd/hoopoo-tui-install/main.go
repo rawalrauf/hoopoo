@@ -145,7 +145,7 @@ func main() {
 Version=1.0
 Name=%s
 Comment=%s
-Exec=hoopoo-launch-tui --app-id=%s --title="%s" %s
+Exec=hoopoo launch tui --app-id=%s --title="%s" %s
 Terminal=false
 Type=Application
 Icon=%s
