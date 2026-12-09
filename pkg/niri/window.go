@@ -66,3 +66,11 @@ func SetWindowSize(id, width, height int) error {
   // Set height
   return exec.Command("niri", "msg", "action", "set-window-height", "--id", strconv.Itoa(id), heightStr).Run()
 }
+
+// MoveFloatingWindow moves a floating window to an absolute position
+func MoveFloatingWindow(id, x, y int) error {
+  return exec.Command("niri", "msg", "action", "move-floating-window",
+    "--id", strconv.Itoa(id),
+    "--x", strconv.Itoa(x),
+    "--y", strconv.Itoa(y)).Run()
+}

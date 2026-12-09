@@ -1,13 +1,14 @@
-// Stateful handler: positions new floating windows with dimension-based filtering
+// Stateful handler: resizes and randomly positions new floating windows within
+// scale-aware safe bounds.
 
 package main
 
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"math/rand"
 	"os"
-	"os/exec"
 	"sync"
 
 	"hoopoo/pkg/niri"
@@ -15,34 +16,38 @@ import (
 	"hoopoo/pkg/toggle"
 )
 
-// FloatingWindowHandler automatically positions new floating windows
+// FloatingWindowHandler automatically resizes and positions new floating windows.
 type FloatingWindowHandler struct {
-	seenWindows      map[int]bool
-	mu               sync.Mutex
-	debug            bool
-	screenWidth      int
-	screenHeight     int
-	screenCached     bool
-	screenCacheMutex sync.RWMutex
+	seenWindows map[int]bool
+	mu          sync.Mutex
+	debug       bool
 }
 
 func NewFloatingWindowHandler() *FloatingWindowHandler {
-	return &FloatingWindowHandler{}
+	return &FloatingWindowHandler{debug: os.Getenv("HOOPOO_EVENT_DEBUG") != ""}
 }
 
-// Configuration constants
+// Configuration constants.
 const (
-	// Dimension threshold - windows smaller than this stay centered
+	// Windows smaller than this are likely dialogs/overlays: leave them centered.
 	minWindowWidth  = 500
 	minWindowHeight = 500
 
-	// Margin per side (prevents overflow)
-	safeMargin = 35 // 35px per side = 70px total per axis
+	// Distance kept from each screen edge. Applied to logical dimensions, which
+	// already account for display scale, so this is a fixed visual gap at any DPI.
+	safeMargin = 35
+
+	// Height reserved at the top for the bar (waybar exclusive zone). Floating
+	// move-coordinates are measured from the work-area top (below the bar), so the
+	// usable height is the output height minus this reserve. Waybar's height is in
+	// logical pixels, so this stays constant across display scales (it does NOT
+	// grow with DPI). Includes the bar's ~2px border/rounding on top of its 35px.
+	topBarReserve = 38
 )
 
-// Ignore list - apps that stay centered
+// Windows that should never be moved (keep centered / system-managed).
 var ignoreRules = []pattern.Rule{
-	{AppID: `r^org\.hoopoo\.[^.]+$`},  // org.hoopoo.X (single segment, excludes .tile apps)
+	{AppID: `r^org\.hoopoo\.[^.]+$`}, // org.hoopoo.X (single segment, excludes .tile apps)
 	{AppID: "hoopoo-qt.*"},
 	{AppID: "xdg-desktop-portal-gtk"},
 	{AppID: "mpv"},
@@ -54,42 +59,17 @@ var ignoreRules = []pattern.Rule{
 	{Title: `r(?i)^picture.?in.?picture$`},
 }
 
-func (h *FloatingWindowHandler) getScreenDimensions() (int, int) {
-	// Check cache first (read lock)
-	h.screenCacheMutex.RLock()
-	if h.screenCached {
-		w, he := h.screenWidth, h.screenHeight
-		h.screenCacheMutex.RUnlock()
-		return w, he
-	}
-	h.screenCacheMutex.RUnlock()
-
-	// Cache miss - query Niri (write lock)
-	h.screenCacheMutex.Lock()
-	defer h.screenCacheMutex.Unlock()
-
-	// Double-check after acquiring write lock
-	if h.screenCached {
-		return h.screenWidth, h.screenHeight
-	}
-
-	// Get focused output info from Niri
-	output, err := niri.GetFocusedOutputInfo()
-	if err != nil {
-		h.log("Failed to get screen dimensions, using fallback 1920×1080")
-		h.screenWidth = 1920
-		h.screenHeight = 1080
-		h.screenCached = true
-		return h.screenWidth, h.screenHeight
-	}
-
-	// Use logical dimensions (accounts for scaling)
-	h.screenWidth = output.Logical.Width
-	h.screenHeight = output.Logical.Height
-	h.screenCached = true
-	h.log("Cached screen dimensions: %dx%d (logical, scale: %.2f)", h.screenWidth, h.screenHeight, output.Logical.Scale)
-
-	return h.screenWidth, h.screenHeight
+// eventWindow is the subset of a niri window we need. Sizes are float64 so the
+// struct tolerates both integer and floating-point JSON values.
+type eventWindow struct {
+	ID          int    `json:"id"`
+	AppID       string `json:"app_id"`
+	Title       string `json:"title"`
+	WorkspaceID int    `json:"workspace_id"`
+	IsFloating  bool   `json:"is_floating"`
+	Layout      struct {
+		WindowSize [2]float64 `json:"window_size"`
+	} `json:"layout"`
 }
 
 func (h *FloatingWindowHandler) log(format string, args ...interface{}) {
@@ -98,185 +78,166 @@ func (h *FloatingWindowHandler) log(format string, args ...interface{}) {
 	}
 }
 
+func (h *FloatingWindowHandler) isSeen(id int) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.seenWindows != nil && h.seenWindows[id]
+}
+
+func (h *FloatingWindowHandler) markSeen(id int) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.seenWindows == nil {
+		h.seenWindows = make(map[int]bool)
+	}
+	h.seenWindows[id] = true
+}
+
+func parseWindow(raw map[string]interface{}) (eventWindow, bool) {
+	b, err := json.Marshal(raw)
+	if err != nil {
+		return eventWindow{}, false
+	}
+	var w eventWindow
+	if err := json.Unmarshal(b, &w); err != nil {
+		return eventWindow{}, false
+	}
+	return w, true
+}
+
 func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-chan map[string]interface{}) {
-	// Only process "WindowOpenedOrChanged" events
+	// 1. Only react to window opened/changed events.
 	eventData, ok := event["WindowOpenedOrChanged"]
 	if !ok {
 		return
 	}
 
-	h.log("WindowOpenedOrChanged event received")
-
-	// Check if floating mode is enabled
+	// 2. Do nothing unless floating mode is active.
 	if !toggle.Enabled("niri/window-floating-enabled.kdl") {
-		h.log("Floating mode disabled, skipping")
 		return
 	}
 
-	h.log("Floating mode enabled")
-
-	// Extract nested window object
+	// 3. Extract and parse the window object.
 	eventMap, ok := eventData.(map[string]interface{})
 	if !ok {
-		h.log("Failed to cast eventData to map")
 		return
 	}
-
-	windowData, ok := eventMap["window"]
+	rawWindow, ok := eventMap["window"].(map[string]interface{})
 	if !ok {
-		h.log("No window key in event")
 		return
 	}
-
-	window, ok := windowData.(map[string]interface{})
+	w, ok := parseWindow(rawWindow)
 	if !ok {
-		h.log("Failed to cast window to map")
 		return
 	}
 
-	// Extract window properties with nil checks
-	idVal, ok := window["id"]
-	if !ok || idVal == nil {
-		h.log("Window ID is nil or missing")
-		return
-	}
-	windowID := int(idVal.(float64))
+	width := int(w.Layout.WindowSize[0])
+	height := int(w.Layout.WindowSize[1])
 
-	appID, _ := window["app_id"].(string)
-	title, _ := window["title"].(string)
-	isFloating, _ := window["is_floating"].(bool)
-
-	// Extract window dimensions from layout (use tile_size, not window_size)
-	layoutData, ok := window["layout"].(map[string]interface{})
-	if !ok {
-		h.log("No layout data")
+	// 4. Skip windows already handled. A window that is not floating yet is NOT
+	// marked, so we can catch it on a later event once niri floats it.
+	if h.isSeen(w.ID) {
 		return
 	}
 
-	tileSizeData, ok := layoutData["tile_size"].([]interface{})
-	if !ok || len(tileSizeData) < 2 {
-		h.log("No tile_size data")
+	h.log("Window %d (%s) %dx%d floating=%v", w.ID, w.AppID, width, height, w.IsFloating)
+
+	// 5. Wait until niri's window-rule has floated the window.
+	if !w.IsFloating {
 		return
 	}
 
-	width := int(tileSizeData[0].(float64))
-	height := int(tileSizeData[1].(float64))
-
-	h.log("Window %d (%s), size: %dx%d, floating=%v", windowID, appID, width, height, isFloating)
-
-	// Initialize seen windows map
-	h.mu.Lock()
-	if h.seenWindows == nil {
-		h.seenWindows = make(map[int]bool)
-	}
-
-	// Skip if already processed
-	if h.seenWindows[windowID] {
-		h.mu.Unlock()
-		h.log("Window %d already seen, skipping", windowID)
+	// 6. Permanent skips: mark seen so they are never reconsidered.
+	if pattern.MatchAny(w.AppID, w.Title, ignoreRules) {
+		h.markSeen(w.ID)
 		return
 	}
-
-	// Mark as seen
-	h.seenWindows[windowID] = true
-	h.mu.Unlock()
-
-	h.log("New window detected")
-
-	// Skip if not floating yet (Niri rule will float it)
-	if !isFloating {
-		h.log("Window not floating yet, skipping")
-		return
-	}
-
-	// Skip if in ignore rules (supports app-id and title matching)
-	if pattern.MatchAny(appID, title, ignoreRules) {
-		h.log("Window matches ignore rule (app-id: %s, title: %s), skipping", appID, title)
-		return
-	}
-
-	// Skip if dimensions are small (likely dialog/overlay/popup)
 	if width < minWindowWidth || height < minWindowHeight {
-		h.log("Small window (%dx%d < %dx%d), skipping", width, height, minWindowWidth, minWindowHeight)
+		h.markSeen(w.ID)
 		return
 	}
 
-	// Count windows on current workspace - skip if this is the only window
-	workspaceIDVal, _ := window["workspace_id"].(float64)
-	currentWorkspaceID := int(workspaceIDVal)
-	windowsOnWorkspace := 0
-
-	// Query all windows and count those on same workspace
-	out, err := exec.Command("niri", "msg", "--json", "windows").Output()
-	if err == nil {
-		var allWindows []map[string]interface{}
-		if err := json.Unmarshal(out, &allWindows); err == nil {
-			for _, w := range allWindows {
-				if wsID, ok := w["workspace_id"].(float64); ok && int(wsID) == currentWorkspaceID {
-					windowsOnWorkspace++
-				}
-			}
-		}
-	}
-
-	// Skip if this is the only window on workspace (keep centered)
-	if windowsOnWorkspace <= 1 {
-		h.log("First/only window on workspace, skipping")
+	// 7. Screen dimensions in logical pixels (already include display scale).
+	screenWidth, screenHeight, ok := h.screenSize()
+	if !ok {
 		return
 	}
 
-	h.log("Positioning window %d...", windowID)
-
-	// Get cached screen dimensions
-	screenWidth, screenHeight := h.getScreenDimensions()
-
-	// Calculate safe positioning bounds (prevent overflow)
-	margin := safeMargin
-
-	// Calculate available space (screen minus margins on both sides)
-	availableWidth := screenWidth - (margin * 2)
-	availableHeight := screenHeight - (margin * 2)
-
-	// Check which axes can move
-	canMoveX := width <= availableWidth
-	canMoveY := height <= availableHeight
-
-	// Skip completely if window is too large in BOTH dimensions
-	if !canMoveX && !canMoveY {
-		h.log("Window too large (%dx%d) for available space (%dx%d), skipping positioning",
-			width, height, availableWidth, availableHeight)
+	// Usable area. X has no side reserve (bar is on top), so it is the full width
+	// minus the margins. Y is the work area (output height minus the top bar)
+	// minus the margins, because floating move-coordinates start below the bar.
+	availableWidth := screenWidth - (safeMargin * 2)
+	availableHeight := (screenHeight - topBarReserve) - (safeMargin * 2)
+	if availableWidth <= 0 || availableHeight <= 0 {
 		return
 	}
 
-	h.log("Can move: X=%v, Y=%v (window: %dx%d, available: %dx%d)",
-		canMoveX, canMoveY, width, height, availableWidth, availableHeight)
-
-	// Only position on axes that have room
-	if canMoveX {
-		maxMoveX := availableWidth - width
-		safeX := margin
-		if maxMoveX > 0 {
-			safeX = margin + rand.Intn(maxMoveX+1)
+	// 8. Resize first (so sizing animates from center before any move), then move.
+	finalWidth, finalHeight, resized := fitWithin(width, height, availableWidth, availableHeight)
+	if resized {
+		h.log("Window %d resized: %dx%d -> %dx%d", w.ID, width, height, finalWidth, finalHeight)
+		if err := niri.SetWindowSize(w.ID, finalWidth, finalHeight); err != nil {
+			h.log("Failed to resize window %d: %v", w.ID, err)
 		}
-
-		h.log("Moving X to %dpx (maxMove: %d)", safeX, maxMoveX)
-		exec.Command("niri", "msg", "action", "move-floating-window",
-			"--id", fmt.Sprint(windowID),
-			"--x", fmt.Sprint(safeX)).Run()
 	}
 
-	if canMoveY {
-		maxMoveY := availableHeight - height
-		safeY := margin
-		if maxMoveY > 0 {
-			safeY = margin + rand.Intn(maxMoveY+1)
-		}
+	// Mark processed now that size is settled.
+	h.markSeen(w.ID)
 
-		h.log("Moving Y to %dpx (maxMove: %d)", safeY, maxMoveY)
-		exec.Command("niri", "msg", "action", "move-floating-window",
-			"--id", fmt.Sprint(windowID),
-			"--y", fmt.Sprint(safeY)).Run()
+	// 9. Keep the first/only window on a workspace centered.
+	if h.workspaceWindowCount(w.WorkspaceID) <= 1 {
+		return
 	}
 
-	h.log("✅ Window %d positioned (X: %v, Y: %v)", windowID, canMoveX, canMoveY)
+	// 10. Position randomly within the safe bounds using the final size.
+	x := randomCoord(safeMargin, availableWidth-finalWidth)
+	y := randomCoord(safeMargin, availableHeight-finalHeight)
+	h.log("Window %d positioned at %d,%d", w.ID, x, y)
+	if err := niri.MoveFloatingWindow(w.ID, x, y); err != nil {
+		h.log("Failed to move window %d: %v", w.ID, err)
+	}
+}
+
+// screenSize returns the focused output's logical dimensions.
+func (h *FloatingWindowHandler) screenSize() (int, int, bool) {
+	output, err := niri.GetFocusedOutputInfo()
+	if err != nil {
+		h.log("Failed to get output info: %v", err)
+		return 0, 0, false
+	}
+	return output.Logical.Width, output.Logical.Height, true
+}
+
+// workspaceWindowCount counts windows on the given workspace.
+func (h *FloatingWindowHandler) workspaceWindowCount(workspaceID int) int {
+	windows, err := niri.GetWindows()
+	if err != nil {
+		return 0
+	}
+	count := 0
+	for _, w := range windows {
+		if w.WorkspaceID == workspaceID {
+			count++
+		}
+	}
+	return count
+}
+
+// fitWithin scales a size down (preserving aspect ratio) so it fits inside the
+// given bounds. Returns the fitted size and whether any change was made.
+func fitWithin(width, height, maxWidth, maxHeight int) (int, int, bool) {
+	if width <= maxWidth && height <= maxHeight {
+		return width, height, false
+	}
+	scale := math.Min(float64(maxWidth)/float64(width), float64(maxHeight)/float64(height))
+	return int(math.Round(float64(width) * scale)), int(math.Round(float64(height) * scale)), true
+}
+
+// randomCoord returns a value in [margin, margin+span], so the far edge stays
+// exactly one margin away from the screen edge.
+func randomCoord(margin, span int) int {
+	if span <= 0 {
+		return margin
+	}
+	return margin + rand.Intn(span+1)
 }
