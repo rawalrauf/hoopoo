@@ -29,7 +29,7 @@ func NewFloatingWindowHandler() *FloatingWindowHandler {
 const (
 	minWindowWidth  = 300
 	minWindowHeight = 300
-	safeMargin      = 35
+	safeMargin      = 5
 	topBarReserve   = 38
 )
 
