@@ -89,6 +89,11 @@ func formatPreview(id string, app App, found bool, meta Meta) string {
     fmt.Fprintf(&b, "%-16s: %s\n", "Runtime", app.Runtime)
   }
 
+  // Add description at the bottom if available
+  if meta.Description != "" {
+    fmt.Fprintf(&b, "\n%s\n", meta.Description)
+  }
+
   return b.String()
 }
 
@@ -212,6 +217,11 @@ func InstalledPreview(id string) string {
 
   if origin != "" {
     fmt.Fprintf(&b, "%-16s: %s\n", "Origin", origin)
+  }
+
+  // Add description at the bottom if available
+  if meta.Description != "" {
+    fmt.Fprintf(&b, "\n%s\n", meta.Description)
   }
 
   return b.String()

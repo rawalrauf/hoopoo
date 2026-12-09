@@ -20,12 +20,13 @@ const (
 
 // Meta is the extra AppStream metadata not provided by flatpak remote-ls.
 type Meta struct {
-  ID        string `json:"id"`
-  Summary   string `json:"summary"`
-  Developer string `json:"developer"`
-  License   string `json:"license"`
-  Homepage  string `json:"homepage"`
-  Verified  bool   `json:"verified"`
+  ID          string `json:"id"`
+  Summary     string `json:"summary"`
+  Description string `json:"description"`
+  Developer   string `json:"developer"`
+  License     string `json:"license"`
+  Homepage    string `json:"homepage"`
+  Verified    bool   `json:"verified"`
 }
 
 type localized struct {
@@ -36,6 +37,15 @@ type localized struct {
 type catalogComponent struct {
   ID             string      `xml:"id"`
   Summaries      []localized `xml:"summary"`
+  Description    struct {
+    Paragraphs []string `xml:"p"`
+    Lists      []struct {
+      Items []string `xml:"li"`
+    } `xml:"ul"`
+    OrderedLists []struct {
+      Items []string `xml:"li"`
+    } `xml:"ol"`
+  } `xml:"description"`
   DeveloperName  string      `xml:"developer_name"`
   ProjectLicense string      `xml:"project_license"`
   Urls           []struct {
@@ -142,10 +152,11 @@ func parseCatalog(path string, meta map[string]Meta) {
 
 func componentMeta(component catalogComponent) Meta {
   meta := Meta{
-    ID:        strings.TrimSpace(component.ID),
-    Summary:   pickDefault(component.Summaries),
-    Developer: strings.TrimSpace(component.DeveloperName),
-    License:   strings.TrimSpace(component.ProjectLicense),
+    ID:          strings.TrimSpace(component.ID),
+    Summary:     pickDefault(component.Summaries),
+    Description: formatDescription(component.Description),
+    Developer:   strings.TrimSpace(component.DeveloperName),
+    License:     strings.TrimSpace(component.ProjectLicense),
   }
 
   for _, url := range component.Urls {
@@ -219,4 +230,80 @@ func fetchMetadata(id string) Meta {
     writeCache(cachePath, data)
   }
   return meta
+}
+
+func formatDescription(desc struct {
+  Paragraphs []string `xml:"p"`
+  Lists      []struct {
+    Items []string `xml:"li"`
+  } `xml:"ul"`
+  OrderedLists []struct {
+    Items []string `xml:"li"`
+  } `xml:"ol"`
+}) string {
+  var parts []string
+
+  // Add paragraphs
+  for _, p := range desc.Paragraphs {
+    // Remove all newlines and extra whitespace, collapse to single spaces
+    p = strings.Join(strings.Fields(p), " ")
+    if p != "" {
+      parts = append(parts, p)
+    }
+  }
+
+  // Handle both unordered and ordered lists
+  allLists := append(desc.Lists, desc.OrderedLists...)
+  for _, list := range allLists {
+    for _, item := range list.Items {
+      item = strings.Join(strings.Fields(item), " ")
+      if item != "" {
+        parts = append(parts, item)
+      }
+    }
+  }
+
+  // Join parts with blank line between sections
+  text := strings.Join(parts, "\n\n")
+  
+  // Word-wrap at 90 characters for clean display in fzf
+  return wordWrap(text, 90)
+}
+
+// wordWrap wraps text at the given width, breaking only at word boundaries
+func wordWrap(text string, width int) string {
+  var result strings.Builder
+  
+  for _, paragraph := range strings.Split(text, "\n\n") {
+    words := strings.Fields(paragraph)
+    if len(words) == 0 {
+      continue
+    }
+
+    lineLen := 0
+    for _, word := range words {
+      wordLen := len(word)
+      
+      // First word on the line
+      if lineLen == 0 {
+        result.WriteString(word)
+        lineLen = wordLen
+      } else if lineLen + 1 + wordLen <= width {
+        // Word fits on current line
+        result.WriteString(" " + word)
+        lineLen += 1 + wordLen
+      } else {
+        // Start new line
+        result.WriteString("\n" + word)
+        lineLen = wordLen
+      }
+    }
+    
+    // Preserve paragraph breaks
+    if result.Len() > 0 {
+      result.WriteString("\n\n")
+    }
+  }
+
+  return strings.TrimSpace(result.String())
 }

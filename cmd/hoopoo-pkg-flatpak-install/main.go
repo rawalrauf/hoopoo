@@ -49,7 +49,7 @@ func main() {
     "--preview", "hoopoo-pkg-flatpak-install --preview {2}",
     "--preview-label", "alt-p: toggle, alt-j/k: scroll, tab: select",
     "--preview-label-pos", "bottom",
-    "--preview-window", "down:65%:wrap",
+    "--preview-window", "down:65%",
     "--bind", "alt-p:toggle-preview",
     "--bind", "alt-d:preview-half-page-down,alt-u:preview-half-page-up",
     "--bind", "alt-k:preview-up,alt-j:preview-down",
