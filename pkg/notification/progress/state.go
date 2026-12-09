@@ -10,10 +10,13 @@ import (
   "strconv"
   "strings"
 
+  "hoopoo/pkg/system/paths"
   "hoopoo/pkg/system/process"
 )
 
-const progressDir = "/tmp/hoopoo-progress"
+func progressDir() string {
+  return filepath.Join(paths.Runtime(), "progress")
+}
 
 type State struct {
   NotifID string `json:"notif_id"`
@@ -25,7 +28,8 @@ type State struct {
 
 // SaveState records an operation whose notification was dismissed so waybar can show it
 func SaveState(id string, percent int, title, glyph, icon string) error {
-  os.MkdirAll(progressDir, 0755)
+  dir := progressDir()
+  os.MkdirAll(dir, 0755)
 
   state := State{
     NotifID: id,
@@ -40,29 +44,29 @@ func SaveState(id string, percent int, title, glyph, icon string) error {
     return err
   }
 
-  return os.WriteFile(filepath.Join(progressDir, id+".state"), data, 0644)
+  return os.WriteFile(filepath.Join(progressDir(), id+".state"), data, 0644)
 }
 
 // ClearState removes the state file for an id (no waybar signal)
 func ClearState(id string) {
-  os.Remove(filepath.Join(progressDir, id+".state"))
+  os.Remove(filepath.Join(progressDir(), id+".state"))
 }
 
 // WriteSignalFile maps a restored notification back to the running process
 func WriteSignalFile(oldID, newID string) error {
-  os.MkdirAll(progressDir, 0755)
+  os.MkdirAll(progressDir(), 0755)
 
   data, err := json.Marshal(map[string]string{"notifID": newID})
   if err != nil {
     return err
   }
 
-  return os.WriteFile(filepath.Join(progressDir, oldID+".signal"), data, 0644)
+  return os.WriteFile(filepath.Join(progressDir(), oldID+".signal"), data, 0644)
 }
 
 // CheckSignalFile returns the restored notification id and consumes the signal
 func CheckSignalFile(id string) string {
-  data, err := os.ReadFile(filepath.Join(progressDir, id+".signal"))
+  data, err := os.ReadFile(filepath.Join(progressDir(), id+".signal"))
   if err != nil {
     return ""
   }
@@ -72,13 +76,13 @@ func CheckSignalFile(id string) string {
     return ""
   }
 
-  os.Remove(filepath.Join(progressDir, id+".signal"))
+  os.Remove(filepath.Join(progressDir(), id+".signal"))
   return strings.TrimSpace(signal["notifID"])
 }
 
 // ClearSignalFile removes a pending signal without consuming it
 func ClearSignalFile(id string) {
-  os.Remove(filepath.Join(progressDir, id+".signal"))
+  os.Remove(filepath.Join(progressDir(), id+".signal"))
 }
 
 // SignalWaybar tells waybar to refresh the progress indicator
@@ -89,7 +93,7 @@ func SignalWaybar() {
 // RestoreAll recreates dismissed progress notifications and hands the new ids
 // back to their running processes via signal files
 func RestoreAll() error {
-  files, err := filepath.Glob(filepath.Join(progressDir, "*.state"))
+  files, err := filepath.Glob(filepath.Join(progressDir(), "*.state"))
   if err != nil {
     return err
   }

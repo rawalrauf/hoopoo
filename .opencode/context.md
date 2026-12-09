@@ -261,7 +261,6 @@ single-binary migration, where subcommands are naturally space-separated.
 **Exceptions:**
 - **`hoopoo-qt`** - separate C++ binary with its own dispatcher (not migrated to Go)
 - Systemd unit names (e.g., `hoopoo-reminder-*.timer`)
-- File/directory names (e.g., `/tmp/hoopoo-progress/`)
 - Searching strings in OLD desktop files created by bash (e.g., `"hoopoo-launch-webapp"`)
   - Note: NEW desktop files use space-separated format (`hoopoo launch webapp`)
 
@@ -360,7 +359,7 @@ progress.CompleteProgress(id, glyph, icon, title)                    // 100%; cl
 Behavior:
 - **Visible** notification: updated in place via `--replace-id` (same ID, no pop-back).
 - **Dismissed** notification: update is NOT resurrected; instead one `.state` file
-  is written to `/tmp/hoopoo-progress/` and waybar is signalled (`SIGRTMIN+11`).
+  is written to `$XDG_RUNTIME_DIR/hoopoo/progress/` and waybar is signalled (`SIGRTMIN+11`).
   The operation then lives only in waybar.
 - Waybar indicator (`default/waybar/indicators/progress.sh`, module
   `custom/progress-indicator`, `signal: 11`, `interval: 1`) shows the most

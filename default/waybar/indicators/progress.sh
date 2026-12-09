@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Generic progress notifications - show the most recent operation's glyph
-PROGRESS_DIR="/tmp/hoopoo-progress"
+PROGRESS_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hoopoo/progress"
 
 if [[ ! -d $PROGRESS_DIR ]]; then
   echo '{"text": ""}'
