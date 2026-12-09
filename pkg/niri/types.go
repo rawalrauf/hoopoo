@@ -37,6 +37,7 @@ type Window struct {
   AppID       string       `json:"app_id"`
   Title       string       `json:"title"`
   WorkspaceID int          `json:"workspace_id"`
+  IsFocused   bool         `json:"is_focused"`
   IsFloating  bool         `json:"is_floating"`
   Layout      WindowLayout `json:"layout"`
 }

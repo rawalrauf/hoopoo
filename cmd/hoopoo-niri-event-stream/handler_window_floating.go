@@ -13,7 +13,6 @@ import (
 
 type FloatingWindowHandler struct {
 	seenWindows      map[int]bool
-	workspaceCounts  map[int]int
 	screenWidth      int
 	screenHeight     int
 	screenCacheValid bool
@@ -21,8 +20,7 @@ type FloatingWindowHandler struct {
 
 func NewFloatingWindowHandler() *FloatingWindowHandler {
 	return &FloatingWindowHandler{
-		seenWindows:     make(map[int]bool),
-		workspaceCounts: make(map[int]int),
+		seenWindows: make(map[int]bool),
 	}
 }
 
@@ -128,11 +126,15 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 	}
 
 	h.seenWindows[w.ID] = true
-	h.workspaceCounts[w.WorkspaceID]++
 
-	// Keep first window centered, randomize others
-	if h.workspaceCounts[w.WorkspaceID] <= 1 {
-		return
+	// If this is the only floating window on the focused workspace, keep it centered (don't move)
+	// But we still resize it above, so single windows fit properly
+	focusedWorkspaceID := h.getFocusedWorkspaceID()
+	if focusedWorkspaceID > 0 && w.WorkspaceID == focusedWorkspaceID {
+		floatingCount := h.countFloatingWindowsOnWorkspace(w.WorkspaceID)
+		if floatingCount <= 1 {
+			return
+		}
 	}
 
 	// Position randomly within safe bounds
@@ -156,6 +158,33 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 	niri.MoveFloatingWindow(w.ID, x, y)
 }
 
+func (h *FloatingWindowHandler) getFocusedWorkspaceID() int {
+	windows, err := niri.GetWindows()
+	if err != nil {
+		return 0
+	}
+	for _, w := range windows {
+		if w.IsFocused {
+			return w.WorkspaceID
+		}
+	}
+	return 0
+}
+
+func (h *FloatingWindowHandler) countFloatingWindowsOnWorkspace(workspaceID int) int {
+	windows, err := niri.GetWindows()
+	if err != nil {
+		return 0
+	}
+	count := 0
+	for _, w := range windows {
+		if w.WorkspaceID == workspaceID && w.IsFloating {
+			count++
+		}
+	}
+	return count
+}
+
 func (h *FloatingWindowHandler) handleWindowClosed(eventData interface{}) {
 	w, ok := h.parseWindow(eventData)
 	if !ok {
@@ -163,9 +192,6 @@ func (h *FloatingWindowHandler) handleWindowClosed(eventData interface{}) {
 	}
 
 	delete(h.seenWindows, w.ID)
-	if w.WorkspaceID > 0 && h.workspaceCounts[w.WorkspaceID] > 0 {
-		h.workspaceCounts[w.WorkspaceID]--
-	}
 }
 
 type eventWindow struct {
