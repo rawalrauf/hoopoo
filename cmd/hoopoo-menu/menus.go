@@ -913,7 +913,7 @@ func InstallAIMenu() []menu.MenuItem {
 // RemoveMenu - software removal
 func RemoveMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "󰣇", Label: "Package", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Package removal"}}},
+    {Icon: "󰣇", Label: "Package", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg remove"}}},
     {Icon: "", Label: "Web App", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Web App removal"}}},
     {Icon: "", Label: "TUI", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: TUI removal"}}},
     {Icon: "󰵮", Label: "Development", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Development removal"}}},

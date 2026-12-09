@@ -88,9 +88,19 @@ experience. This repository contains the core system commands and utilities.
 
 ### Installed version (`~/.local/share/hoopoo/`)
 
-- Production installation (currently v1.0.0), running bash commands.
-- Local test target: after building Go binaries in the dev repo, copy them here.
-- **Testing workflow:** `make all` in the dev repo → copy to `bin/` → test.
+- Production installation (currently v1.0.0 on `master` branch), **running bash commands**.
+- **This is a full git repo** tracking both `bin/` (bash scripts) and `cmd/` (source for metadata).
+- **Testing workflow for Go commands:**
+  1. Build in dev repo: `make all` (or `make go`)
+  2. Copy binary: `cp ~/.local/share/hoopoo-build/bin/hoopoo-<cmd> ~/.local/share/hoopoo/bin/`
+  3. Copy cmd source: `cp -r cmd/hoopoo-<cmd> ~/.local/share/hoopoo/cmd/`
+  4. Test: `hoopoo <group> <command>` (dispatcher reads metadata from `$HOOPOO_PATH/cmd/*/main.go`)
+- **Why copy cmd source?** The bash dispatcher in `~/.local/share/hoopoo/bin/hoopoo` reads
+  metadata (summary, args, examples) from `$HOOPOO_PATH/cmd/hoopoo-*/main.go` to build help
+  and validate commands.
+- **PATH:** `~/.local/share/hoopoo/bin` is in PATH via `/etc/profile.d/hoopoo.sh`, so Go
+  binaries are immediately available after copying.
+- **HOOPOO_PATH:** points to `~/.local/share/hoopoo` (the installed bash repo).
 
 ### Upstream reference (`~/.local/share/omarchy-repos/`)
 
@@ -666,7 +676,7 @@ For each command being ported:
 
 ### 9.3 Verification
 1. Build: `make all`.
-2. Copy to test env: `cp bin/hoopoo-* ~/.local/share/hoopoo/bin/` and
+2. Copy to test env: `cp ~/.local/share/hoopoo-build/bin/hoopoo-* ~/.local/share/hoopoo/bin/` and
    `cp -r cmd/hoopoo-* ~/.local/share/hoopoo/cmd/`.
 3. Run bash and Go side-by-side with identical inputs; outputs must match
    exactly (unless fixing a known bug).
