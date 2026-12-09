@@ -2,6 +2,7 @@ package flatpak
 
 import (
   "fmt"
+  "os/exec"
   "strings"
 )
 
@@ -86,6 +87,86 @@ func formatPreview(id string, app App, found bool, meta Meta) string {
   }
   if app.Runtime != "" {
     fmt.Fprintf(&b, "%-16s: %s\n", "Runtime", app.Runtime)
+  }
+
+  return b.String()
+}
+
+// InstalledPreview returns formatted preview for an installed flatpak app.
+// Uses flatpak info for accurate local metadata.
+func InstalledPreview(id string) string {
+  out, err := exec.Command("flatpak", "info", id).Output()
+  if err != nil {
+    return fmt.Sprintf("Error: %v\n", err)
+  }
+
+  var b strings.Builder
+  lines := strings.Split(string(out), "\n")
+
+  // Parse flatpak info output
+  var version, summary, license, homepage, installedSize, runtime string
+  
+  for i, line := range lines {
+    if i == 0 && strings.Contains(line, " - ") {
+      // First line is "Name - Summary"
+      parts := strings.SplitN(line, " - ", 2)
+      if len(parts) == 2 {
+        summary = strings.TrimSpace(parts[1])
+      }
+      continue
+    }
+
+    line = strings.TrimSpace(line)
+    if line == "" {
+      continue
+    }
+
+    // Parse "Key: Value" format
+    if idx := strings.Index(line, ":"); idx > 0 {
+      key := strings.TrimSpace(line[:idx])
+      value := strings.TrimSpace(line[idx+1:])
+
+      switch key {
+      case "Version":
+        version = value
+      case "License":
+        license = value
+      case "Installed Size":
+        installedSize = value
+      case "Runtime":
+        runtime = value
+      }
+    }
+  }
+
+  // Try to get homepage from AppStream metadata
+  meta := Metadata(id)
+  if meta.Homepage != "" {
+    homepage = meta.Homepage
+  }
+  if meta.Summary != "" && summary == "" {
+    summary = meta.Summary
+  }
+
+  // Format output
+  fmt.Fprintf(&b, "%-16s: %s\n", "ID", id)
+  if version != "" {
+    fmt.Fprintf(&b, "%-16s: %s\n", "Version", version)
+  }
+  if summary != "" {
+    fmt.Fprintf(&b, "%-16s: %s\n", "Summary", summary)
+  }
+  if homepage != "" {
+    fmt.Fprintf(&b, "%-16s: %s\n", "Homepage", homepage)
+  }
+  if license != "" {
+    fmt.Fprintf(&b, "%-16s: %s\n", "License", license)
+  }
+  if installedSize != "" {
+    fmt.Fprintf(&b, "%-16s: %s\n", "Installed Size", installedSize)
+  }
+  if runtime != "" {
+    fmt.Fprintf(&b, "%-16s: %s\n", "Runtime", runtime)
   }
 
   return b.String()

@@ -35,7 +35,7 @@ func main() {
 
   // --preview mode: show app details
   if len(os.Args) >= 3 && os.Args[1] == "--preview" {
-    fmt.Print(flatpak.Preview(os.Args[2]))
+    fmt.Print(flatpak.InstalledPreview(os.Args[2]))
     return
   }
 
