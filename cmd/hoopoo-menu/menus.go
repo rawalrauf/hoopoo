@@ -1095,9 +1095,13 @@ func SystemMenu() []menu.MenuItem {
 func isDevEnvInstalled(lang string) bool {
   switch lang {
   case "node", "bun", "deno", "python", "java", "kotlin", "dart", "ruby", "elixir", "zig", "scala", "clojure", "dotnet", "go":
-    // Check mise
+    // Check mise - must have non-empty output
     cmd := exec.Command("mise", "list", lang)
-    return cmd.Run() == nil
+    output, err := cmd.Output()
+    if err != nil {
+      return false
+    }
+    return len(strings.TrimSpace(string(output))) > 0
 
   case "rust":
     _, err := exec.LookPath("rustc")
