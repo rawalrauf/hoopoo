@@ -3,8 +3,10 @@
 package main
 
 import (
+	"fmt"
 	"math"
 	"math/rand"
+	"os"
 
 	"hoopoo/pkg/niri"
 	"hoopoo/pkg/system/pattern"
@@ -17,20 +19,27 @@ type FloatingWindowHandler struct {
 	screenWidth      int
 	screenHeight     int
 	screenCacheValid bool
+	debug            bool
 }
 
 func NewFloatingWindowHandler() *FloatingWindowHandler {
 	return &FloatingWindowHandler{
 		seenWindows:     make(map[int]bool),
 		workspaceCounts: make(map[int]int),
+		debug:           os.Getenv("HOOPOO_FLOAT_DEBUG") != "",
+	}
+}
+
+func (h *FloatingWindowHandler) log(format string, args ...interface{}) {
+	if h.debug {
+		fmt.Fprintf(os.Stderr, "[FloatHandler] "+format+"\n", args...)
 	}
 }
 
 const (
 	minWindowWidth  = 300
 	minWindowHeight = 300
-	safeMargin      = 35
-	topBarReserve   = 38
+	safeMargin      = 15  // Visual margin from screen edges
 )
 
 var ignoreRules = []pattern.Rule{
@@ -83,20 +92,27 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 	width := int(w.Layout.WindowSize[0])
 	height := int(w.Layout.WindowSize[1])
 
+	h.log("Window %d (%s) %dx%d floating=%v", w.ID, w.AppID, width, height, w.IsFloating)
+
 	// Wait for window to be floated by niri window rules
 	if !w.IsFloating {
+		h.log("  Not floating yet, waiting")
 		return
 	}
 
 	// Skip ignored apps and tiny windows
 	if pattern.MatchAny(w.AppID, w.Title, ignoreRules) {
+		h.log("  Ignored (matches rule)")
 		h.seenWindows[w.ID] = true
 		return
 	}
 	if width < minWindowWidth || height < minWindowHeight {
+		h.log("  Ignored (too small)")
 		h.seenWindows[w.ID] = true
 		return
 	}
+
+	h.log("  Processing...")
 
 	// Get screen dimensions (cached)
 	if !h.screenCacheValid {
@@ -109,8 +125,11 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 		h.screenCacheValid = true
 	}
 
+	// Apply small visual margin on all sides
+	// Niri work area already handles waybar exclusion zones
 	availableWidth := h.screenWidth - (safeMargin * 2)
-	availableHeight := (h.screenHeight - topBarReserve) - (safeMargin * 2)
+	availableHeight := h.screenHeight - (safeMargin * 2)
+	h.log("  Available: %dx%d (screen=%dx%d, margin=%d)", availableWidth, availableHeight, h.screenWidth, h.screenHeight, safeMargin)
 	if availableWidth <= 0 || availableHeight <= 0 {
 		return
 	}
@@ -118,9 +137,13 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 	// Resize if needed
 	finalWidth, finalHeight := fitWithin(width, height, availableWidth, availableHeight)
 	if finalWidth != width || finalHeight != height {
+		h.log("  Resizing: %dx%d -> %dx%d", width, height, finalWidth, finalHeight)
 		if err := niri.SetWindowSize(w.ID, finalWidth, finalHeight); err != nil {
+			h.log("  Resize failed: %v", err)
 			return
 		}
+	} else {
+		h.log("  No resize needed")
 	}
 
 	h.seenWindows[w.ID] = true
