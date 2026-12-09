@@ -57,7 +57,7 @@ func main() {
 
 	if len(webapps) == 0 {
 		fmt.Println("No web apps to remove.")
-		os.Exit(1)
+		os.Exit(0)
 	}
 
 	// Sort names for display
