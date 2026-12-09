@@ -39,14 +39,14 @@ func main() {
     return
   }
 
-  // Setup pipe: hoopoo-pkg-flatpak-install --list | fzf
-  listCmd := exec.Command("hoopoo-pkg-flatpak-install", "--list")
+  // Setup pipe: hoopoo pkg flatpak install --list | fzf
+  listCmd := exec.Command("hoopoo", "pkg", "flatpak", "install", "--list")
 
   fzfCmd := exec.Command("fzf",
     "--multi",
     "--delimiter=\t",
     "--with-nth=1",
-    "--preview", "hoopoo-pkg-flatpak-install --preview {2}",
+    "--preview", "hoopoo pkg flatpak install --preview {2}",
     "--preview-label", "alt-p: toggle, alt-j/k: scroll, tab: select",
     "--preview-label-pos", "bottom",
     "--preview-window", "down:65%",

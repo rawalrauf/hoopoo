@@ -180,7 +180,7 @@ func main() {
   desktopFile := filepath.Join(appsDir, appName+".desktop")
   execLine := customExec
   if execLine == "" {
-    execLine = "hoopoo-launch-webapp " + appURL
+    execLine = "hoopoo launch webapp " + appURL
   }
 
   content := fmt.Sprintf(`[Desktop Entry]

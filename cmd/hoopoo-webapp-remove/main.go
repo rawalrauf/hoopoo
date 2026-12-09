@@ -34,8 +34,8 @@ func main() {
 			continue
 		}
 
-		// Only include webapps (Exec contains hoopoo-launch-webapp or hoopoo-webapp-handler)
-		if !strings.Contains(contentStr, "hoopoo-launch-webapp") && !strings.Contains(contentStr, "hoopoo-webapp-handler") {
+		// Only include webapps (Exec contains hoopoo launch webapp or hoopoo webapp handler)
+		if !strings.Contains(contentStr, "hoopoo launch webapp") && !strings.Contains(contentStr, "hoopoo webapp handler") {
 			continue
 		}
 
