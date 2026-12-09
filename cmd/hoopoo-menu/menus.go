@@ -929,7 +929,7 @@ func RemoveMenu() []menu.MenuItem {
   items = append(items,
     menu.MenuItem{Icon: "", Label: "Web App", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo webapp remove"}}},
     menu.MenuItem{Icon: "", Label: "TUI", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo tui remove"}}},
-    menu.MenuItem{Icon: "󰵮", Label: "Development", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Development removal"}}},
+    menu.MenuItem{Icon: "󰵮", Label: "Development", Action: &menu.SubmenuAction{MenuFunc: RemoveDevelopmentMenu}},
     menu.MenuItem{Icon: "", Label: "Browser", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Browser removal"}}},
     menu.MenuItem{Icon: "󰏓", Label: "Preinstalls", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Preinstalls removal"}}},
     menu.MenuItem{Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Dictation removal (conditional)"}}},
@@ -937,6 +937,50 @@ func RemoveMenu() []menu.MenuItem {
   )
 
   return items
+}
+
+// RemoveDevelopmentMenu - removal submenu matching install structure
+func RemoveDevelopmentMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "", Label: "JavaScript", Action: &menu.SubmenuAction{MenuFunc: RemoveJavaScriptMenu}},
+    {Icon: "󰛦", Label: "TypeScript", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env typescript"}}},
+    {Icon: "", Label: "Python", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env python"}}},
+    {Icon: "󰬷", Label: "Java", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env java"}}},
+    {Icon: "", Label: "Go", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env go"}}},
+    {Icon: "", Label: "Rust", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env rust"}}},
+    {Icon: "", Label: "PHP", Action: &menu.SubmenuAction{MenuFunc: RemovePHPMenu}},
+    {Icon: "󱈙", Label: "Kotlin", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env kotlin"}}},
+    {Icon: "", Label: ".NET/C#", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env dotnet"}}},
+    {Icon: "󰗀", Label: "More Languages", Action: &menu.SubmenuAction{MenuFunc: RemoveMoreLanguagesMenu}},
+  }
+}
+
+func RemoveJavaScriptMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "", Label: "Node.js", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env node"}}},
+    {Icon: "", Label: "Bun", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env bun"}}},
+    {Icon: "", Label: "Deno", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env deno"}}},
+  }
+}
+
+func RemovePHPMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "", Label: "PHP", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env php"}}},
+    {Icon: "", Label: "Laravel", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env laravel"}}},
+    {Icon: "", Label: "Symfony", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env symfony"}}},
+  }
+}
+
+func RemoveMoreLanguagesMenu() []menu.MenuItem {
+  return []menu.MenuItem{
+    {Icon: "", Label: "Dart", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env dart"}}},
+    {Icon: "", Label: "Ruby", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env ruby"}}},
+    {Icon: "", Label: "Elixir", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env elixir"}}},
+    {Icon: "", Label: "Zig", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env zig"}}},
+    {Icon: "", Label: "Scala", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env scala"}}},
+    {Icon: "", Label: "Clojure", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env clojure"}}},
+    {Icon: "", Label: "OCaml", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env ocaml"}}},
+  }
 }
 
 // UpdateMenu - placeholder
