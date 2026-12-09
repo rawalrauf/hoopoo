@@ -927,7 +927,7 @@ func RemoveMenu() []menu.MenuItem {
   }
 
   items = append(items,
-    menu.MenuItem{Icon: "", Label: "Web App", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Web App removal"}}},
+    menu.MenuItem{Icon: "", Label: "Web App", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo webapp remove"}}},
     menu.MenuItem{Icon: "", Label: "TUI", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: TUI removal"}}},
     menu.MenuItem{Icon: "󰵮", Label: "Development", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Development removal"}}},
     menu.MenuItem{Icon: "", Label: "Browser", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Browser removal"}}},
