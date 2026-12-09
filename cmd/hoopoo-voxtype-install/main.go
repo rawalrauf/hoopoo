@@ -15,6 +15,9 @@ import (
 func main() {
 	// Confirm installation
 	cmd := exec.Command("gum", "confirm", "Install Voxtype + AI model (~150MB) to enable dictation?")
+	cmd.Stdin = os.Stdin
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {
 		os.Exit(0) // User cancelled
 	}
