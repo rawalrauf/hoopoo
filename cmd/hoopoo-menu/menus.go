@@ -941,46 +941,119 @@ func RemoveMenu() []menu.MenuItem {
 
 // RemoveDevelopmentMenu - removal submenu matching install structure
 func RemoveDevelopmentMenu() []menu.MenuItem {
-  return []menu.MenuItem{
-    {Icon: "", Label: "JavaScript", Action: &menu.SubmenuAction{MenuFunc: RemoveJavaScriptMenu}},
-    {Icon: "󰛦", Label: "TypeScript", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env typescript"}}},
-    {Icon: "", Label: "Python", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env python"}}},
-    {Icon: "󰬷", Label: "Java", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env java"}}},
-    {Icon: "", Label: "Go", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env go"}}},
-    {Icon: "", Label: "Rust", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env rust"}}},
-    {Icon: "", Label: "PHP", Action: &menu.SubmenuAction{MenuFunc: RemovePHPMenu}},
-    {Icon: "󱈙", Label: "Kotlin", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env kotlin"}}},
-    {Icon: "", Label: ".NET/C#", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env dotnet"}}},
-    {Icon: "󰗀", Label: "More Languages", Action: &menu.SubmenuAction{MenuFunc: RemoveMoreLanguagesMenu}},
+  var items []menu.MenuItem
+
+  // JavaScript submenu (if any JS runtime installed)
+  if hasJavaScriptRuntimes() {
+    items = append(items, menu.MenuItem{Icon: "", Label: "JavaScript", Action: &menu.SubmenuAction{MenuFunc: RemoveJavaScriptMenu}})
   }
+
+  // TypeScript (if installed)
+  if isDevEnvInstalled("typescript") {
+    items = append(items, menu.MenuItem{Icon: "󰛦", Label: "TypeScript", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env typescript"}}})
+  }
+
+  // Python
+  if isDevEnvInstalled("python") {
+    items = append(items, menu.MenuItem{Icon: "", Label: "Python", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env python"}}})
+  }
+
+  // Java
+  if isDevEnvInstalled("java") {
+    items = append(items, menu.MenuItem{Icon: "󰬷", Label: "Java", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env java"}}})
+  }
+
+  // Go
+  if isDevEnvInstalled("go") {
+    items = append(items, menu.MenuItem{Icon: "", Label: "Go", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env go"}}})
+  }
+
+  // Rust
+  if isDevEnvInstalled("rust") {
+    items = append(items, menu.MenuItem{Icon: "", Label: "Rust", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env rust"}}})
+  }
+
+  // PHP submenu (if any PHP component installed)
+  if hasPHPComponents() {
+    items = append(items, menu.MenuItem{Icon: "", Label: "PHP", Action: &menu.SubmenuAction{MenuFunc: RemovePHPMenu}})
+  }
+
+  // Kotlin
+  if isDevEnvInstalled("kotlin") {
+    items = append(items, menu.MenuItem{Icon: "󱈙", Label: "Kotlin", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env kotlin"}}})
+  }
+
+  // .NET/C#
+  if isDevEnvInstalled("dotnet") {
+    items = append(items, menu.MenuItem{Icon: "", Label: ".NET/C#", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env dotnet"}}})
+  }
+
+  // More Languages submenu (if any more languages installed)
+  if hasMoreLanguages() {
+    items = append(items, menu.MenuItem{Icon: "󰗀", Label: "More Languages", Action: &menu.SubmenuAction{MenuFunc: RemoveMoreLanguagesMenu}})
+  }
+
+  return items
 }
 
 func RemoveJavaScriptMenu() []menu.MenuItem {
-  return []menu.MenuItem{
-    {Icon: "", Label: "Node.js", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env node"}}},
-    {Icon: "", Label: "Bun", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env bun"}}},
-    {Icon: "", Label: "Deno", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env deno"}}},
+  var items []menu.MenuItem
+
+  if isDevEnvInstalled("node") {
+    items = append(items, menu.MenuItem{Icon: "", Label: "Node.js", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env node"}}})
   }
+  if isDevEnvInstalled("bun") {
+    items = append(items, menu.MenuItem{Icon: "", Label: "Bun", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env bun"}}})
+  }
+  if isDevEnvInstalled("deno") {
+    items = append(items, menu.MenuItem{Icon: "", Label: "Deno", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env deno"}}})
+  }
+
+  return items
 }
 
 func RemovePHPMenu() []menu.MenuItem {
-  return []menu.MenuItem{
-    {Icon: "", Label: "PHP", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env php"}}},
-    {Icon: "", Label: "Laravel", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env laravel"}}},
-    {Icon: "", Label: "Symfony", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env symfony"}}},
+  var items []menu.MenuItem
+
+  if isDevEnvInstalled("php") {
+    items = append(items, menu.MenuItem{Icon: "", Label: "PHP", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env php"}}})
   }
+  if isDevEnvInstalled("laravel") {
+    items = append(items, menu.MenuItem{Icon: "", Label: "Laravel", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env laravel"}}})
+  }
+  if isDevEnvInstalled("symfony") {
+    items = append(items, menu.MenuItem{Icon: "", Label: "Symfony", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env symfony"}}})
+  }
+
+  return items
 }
 
 func RemoveMoreLanguagesMenu() []menu.MenuItem {
-  return []menu.MenuItem{
-    {Icon: "", Label: "Dart", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env dart"}}},
-    {Icon: "", Label: "Ruby", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env ruby"}}},
-    {Icon: "", Label: "Elixir", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env elixir"}}},
-    {Icon: "", Label: "Zig", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env zig"}}},
-    {Icon: "", Label: "Scala", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env scala"}}},
-    {Icon: "", Label: "Clojure", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env clojure"}}},
-    {Icon: "", Label: "OCaml", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env ocaml"}}},
+  var items []menu.MenuItem
+
+  if isDevEnvInstalled("dart") {
+    items = append(items, menu.MenuItem{Icon: "", Label: "Dart", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env dart"}}})
   }
+  if isDevEnvInstalled("ruby") {
+    items = append(items, menu.MenuItem{Icon: "", Label: "Ruby", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env ruby"}}})
+  }
+  if isDevEnvInstalled("elixir") {
+    items = append(items, menu.MenuItem{Icon: "", Label: "Elixir", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env elixir"}}})
+  }
+  if isDevEnvInstalled("zig") {
+    items = append(items, menu.MenuItem{Icon: "", Label: "Zig", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env zig"}}})
+  }
+  if isDevEnvInstalled("scala") {
+    items = append(items, menu.MenuItem{Icon: "", Label: "Scala", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env scala"}}})
+  }
+  if isDevEnvInstalled("clojure") {
+    items = append(items, menu.MenuItem{Icon: "", Label: "Clojure", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env clojure"}}})
+  }
+  if isDevEnvInstalled("ocaml") {
+    items = append(items, menu.MenuItem{Icon: "", Label: "OCaml", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env ocaml"}}})
+  }
+
+  return items
 }
 
 // UpdateMenu - placeholder
@@ -1017,3 +1090,55 @@ func SystemMenu() []menu.MenuItem {
   return items
 }
 
+
+// Development environment detection helpers
+func isDevEnvInstalled(lang string) bool {
+  switch lang {
+  case "node", "bun", "deno", "python", "java", "kotlin", "dart", "ruby", "elixir", "zig", "scala", "clojure", "dotnet", "go":
+    // Check mise
+    cmd := exec.Command("mise", "list", lang)
+    return cmd.Run() == nil
+
+  case "rust":
+    _, err := exec.LookPath("rustc")
+    return err == nil
+
+  case "php":
+    _, err := exec.LookPath("php")
+    return err == nil
+
+  case "laravel":
+    cmd := exec.Command("composer", "global", "show", "laravel/installer")
+    return cmd.Run() == nil
+
+  case "symfony":
+    _, err := exec.LookPath("symfony")
+    return err == nil
+
+  case "ocaml":
+    home := os.Getenv("HOME")
+    _, err := os.Stat(filepath.Join(home, ".opam"))
+    return err == nil
+
+  case "typescript":
+    _, err := exec.LookPath("tsc")
+    return err == nil
+
+  default:
+    return false
+  }
+}
+
+func hasJavaScriptRuntimes() bool {
+  return isDevEnvInstalled("node") || isDevEnvInstalled("bun") || isDevEnvInstalled("deno")
+}
+
+func hasPHPComponents() bool {
+  return isDevEnvInstalled("php") || isDevEnvInstalled("laravel") || isDevEnvInstalled("symfony")
+}
+
+func hasMoreLanguages() bool {
+  return isDevEnvInstalled("dart") || isDevEnvInstalled("ruby") || isDevEnvInstalled("elixir") ||
+    isDevEnvInstalled("zig") || isDevEnvInstalled("scala") || isDevEnvInstalled("clojure") ||
+    isDevEnvInstalled("ocaml")
+}
