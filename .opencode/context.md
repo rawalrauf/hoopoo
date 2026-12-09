@@ -1,360 +1,254 @@
 # Hoopoo Project Context
 
-## Project Overview
+> **Purpose:** Single source of truth for the Hoopoo codebase — architecture,
+> conventions, development workflow, and live migration status. This file will
+> become the foundation of Hoopoo's OS documentation, so keep it accurate,
+> well-structured, and up to date.
+>
+> **Maintenance rules:**
+> - Keep the section structure stable — add content under existing headings
+>   rather than inventing new top-level sections.
+> - Put *things that change* (command counts, menu progress, TODOs) only in
+>   **Part IV — Status**. Never bury status inside architecture sections.
+> - Put *stable knowledge* (how subsystems work, conventions, APIs) in
+>   **Parts I–III** and **Part V**.
+> - One fact lives in exactly one place. Cross-reference instead of duplicating.
 
-Hoopoo is an Arch Linux-based distribution focused on performance and user experience. This repository contains the core system commands and utilities.
+---
 
-## Critical Bash Command Rules
+## Contents
 
-**pkill usage:** NEVER use pkill in a way that blocks command execution. Always use non-blocking patterns:
-```bash
-# ✅ CORRECT - returns immediately
-pkill -f "pattern" 2>/dev/null || true
+- **Part I — Overview**
+  - [1. What is Hoopoo](#1-what-is-hoopoo)
+  - [2. Repository Ecosystem](#2-repository-ecosystem)
+  - [3. Why Go (Migration Goal)](#3-why-go-migration-goal)
+- **Part II — Architecture**
+  - [4. Design Principles](#4-design-principles)
+  - [5. Directory & Package Layout](#5-directory--package-layout)
+  - [6. Command System](#6-command-system)
+  - [7. Subsystems](#7-subsystems)
+    - [7.1 Toggle System](#71-toggle-system)
+    - [7.2 Notification & Progress](#72-notification--progress)
+    - [7.3 Portal File Selection](#73-portal-file-selection)
+    - [7.4 Qt GUI Infrastructure](#74-qt-gui-infrastructure)
+    - [7.5 Waybar Taskbar CFFI Module](#75-waybar-taskbar-cffi-module)
+    - [7.6 Floating Window System](#76-floating-window-system)
+    - [7.7 Environment Management](#77-environment-management)
+- **Part III — Development**
+  - [8. Build System](#8-build-system)
+  - [9. Go Migration Workflow](#9-go-migration-workflow)
+  - [10. Goroutine Guidelines](#10-goroutine-guidelines)
+  - [11. Code Style](#11-code-style)
+  - [12. Success Criteria](#12-success-criteria)
+- **Part IV — Status**
+  - [13. Migration Status](#13-migration-status)
+  - [14. Menu Status](#14-menu-status)
+  - [15. TODO Summary](#15-todo-summary)
+- **Part V — Plans & Reference**
+  - [16. Single Binary Migration Plan](#16-single-binary-migration-plan)
+  - [17. Critical Rules & Pitfalls](#17-critical-rules--pitfalls)
+  - [18. API Quick Reference](#18-api-quick-reference)
 
-# ✅ CORRECT - with verification
-if pgrep -f "pattern" >/dev/null 2>&1; then
-  pkill -f "pattern" 2>/dev/null
-fi
-sleep 1  # Optional wait after kill
+---
 
-# ❌ WRONG - can hang indefinitely
-pkill -f "pattern" && sleep 1
-```
+# Part I — Overview
 
-**Always use `|| true` or conditional checks with pkill to prevent blocking on non-existent processes.**
+## 1. What is Hoopoo
 
-**Build output:** NEVER suppress build output with `tail`, `head`, `grep`, or ANY redirection. Always run build commands directly:
-```bash
-# ✅ CORRECT - see all output, stderr shows naturally
-make qt
-make install-qt
+Hoopoo is an Arch Linux-based distribution focused on performance and user
+experience. This repository contains the core system commands and utilities.
 
-# ❌ WRONG - hides errors and warnings
-make qt 2>&1 | tail -10
-make install-qt 2>&1 | tail -3
-make qt 2>&1
-```
+- **Current work:** migrating the command set from bash to Go on the `go` branch.
+- **Total commands:** ~282, migrated individually and tested one by one.
+- **Source-only repo:** all binaries build to an external directory
+  (`~/.local/share/hoopoo-build/`), never into the source tree.
 
-**C++ compilation is poor at catching errors at the right place - always review full build logs. No `2>&1`, no piping, no filtering.**
+## 2. Repository Ecosystem
 
-## Repository Structure
+### Development repositories (`~/.local/share/hoopoo-repos/`)
 
-### Development Repositories (`~/.local/share/hoopoo-repos/`)
+**`hoopoo/`** — this repo
+- Main development repository for core commands and utilities.
+- On the `go` branch, doing the bash → Go migration.
+- Source lives in `cmd/hoopoo-*/main.go` (Go) and shared libs in `pkg/`.
+- Binaries are built to `~/.local/share/hoopoo-build/`, never committed.
 
-**hoopoo/** (this repo)
-- Main development repository for core commands and utilities
-- Currently on `go` branch doing bash → Go migration
-- 282 total commands, migrating and testing one by one
-- Source code only - all binaries built to external directory (`~/.local/share/hoopoo-build/`)
-- Commands live in `cmd/hoopoo-*/main.go` (Go source)
-- Shared Go libraries in `pkg/` with professional sub-package architecture:
-  - `pkg/notification/` - desktop notifications (mako integration; `Send`, `SendWithID`, `SendAndWaitForAction`)
-    - `pkg/notification/progress/` - long-running operation progress: in-place updates, dismiss detection, waybar state + restore
-  - `pkg/battery/` - battery-related operations
-  - `pkg/hardware/` - hardware detection (restructured with sub-packages)
-    - `pkg/hardware/cpu/` - CPU detection
-    - `pkg/hardware/dmi/` - DMI/SMBIOS queries
-    - `pkg/hardware/gpu/` - GPU detection
-    - `pkg/hardware/input/` - input device detection
-    - `pkg/hardware/audio/` - audio device detection
-    - `pkg/hardware/webcam/` - webcam device detection
-  - `pkg/ytdlp/` - yt-dlp download operations
-  - `pkg/media/` - media processing
-    - `pkg/media/video/` - video thumbnail generation and processing
-    - `pkg/media/transcode/` - picture and video transcoding
-    - `pkg/media/recorder/` - screen recording with webcam overlay
-  - `pkg/portal/` - XDG Desktop Portal integration via D-Bus
-    - `pkg/portal/fileselect.go` - native file/folder picker (replaces fzf/walker for file selection)
-  - `pkg/niri/` - niri compositor operations (GetWindows, GetInternalDisplay, FocusWindow, EventStream, etc.)
-    - `pkg/niri/config/` - KDL config editor with comment preservation
-  - `pkg/toggle/` - generic toggle state management (Enabled, Disabled, Clear, Write)
-  - `pkg/font/` - font detection and management (state file-based)
-  - `pkg/walker/` - font-aware walker dimensions and launcher utilities
-  - `pkg/browser/` - browser detection and default management
-  - `pkg/terminal/` - terminal detection and default management
-  - `pkg/editor/` - editor detection and default management
-  - `pkg/system/paths/` - path utilities (UserConfig, State, Hoopoo, etc.)
-  - `pkg/system/process/` - process management (IsRunning, Kill, KillForce, KillByPattern, Start, SendSignal)
-  - `pkg/system/hooks/` - hook execution
-  - `pkg/system/systemd/` - systemd service management
-  - `pkg/system/power/` - power and session management (GetCurrentProfile, IsHibernationAvailable)
-  - `pkg/system/channels/` - update channel and git branch management
-  - `pkg/system/env/` - environment variable management (hybrid Get/Set with systemctl integration)
+**`hoopoo-bash/`**
+- Reference copy of the original bash scripts (on `dev`/`master`).
+- Used for benchmarking Go binaries against bash and for debugging ports.
+- **Never switch this repo to the `go` branch.**
 
-### Qt GUI Infrastructure (`qt/`)
+**`hoopoo-pkgs/`**
+- Package definitions for Hoopoo-specific packages.
+- Build system for AUR and custom packages.
 
-Hoopoo uses Qt/QML for graphical dialogs and future GUI applications. All Qt apps are built as subcommands of a single `hoopoo-qt` binary.
+**`hoopoo-iso/`**
+- ISO builder and installer.
+- Live-environment configuration.
 
-**Architecture:**
-- Single binary with command dispatcher pattern (like Git, Docker, systemd)
-- Commands registered in static table (no if/else chains)
-- Help text auto-generated from command metadata
-- Clean separation: main.cpp (dispatcher) + commands.cpp (registry) + feature dirs
+### Installed version (`~/.local/share/hoopoo/`)
 
-**Directory Structure:**
-```
-qt/
-├── main.cpp              # Clean dispatcher (25 lines, never changes)
-├── commands.h            # Command structure definition
-├── commands.cpp          # Command registry table (add commands here)
-├── hoopoo-qt.pro         # qmake build configuration
-├── resources.qrc         # Embeds QML files into binary
-│
-├── shared/               # Shared utilities
-│   ├── common/           # Common utilities (Theme, Colors, Fonts)
-│   │   └── theme.cpp/h   # Reads ~/.config/hoopoo/current/theme/qt.toml
-│   └── components/       # Reusable UI components (future: Button, Slider, etc.)
-│
-└── dialogs/              # Dialog implementations
-    └── confirm/          # Confirmation dialog
-        ├── confirm.cpp/h # Dialog setup, CLI parsing
-        └── Confirm.qml   # UI implementation
-```
+- Production installation (currently v1.0.0), running bash commands.
+- Local test target: after building Go binaries in the dev repo, copy them here.
+- **Testing workflow:** `make all` in the dev repo → copy to `bin/` → test.
 
-**Adding New Features:**
-To add a new Qt dialog/feature:
-1. Create directory: `qt/dialogs/my-feature/` or `qt/panels/my-panel/`
-2. Add handler: `commands.h` - Add `extern int runMyFeature(int, char**);`
-3. Register command: `commands.cpp` - Add `{"my-feature", runMyFeature, "Description"},`
-4. Add sources: `hoopoo-qt.pro` - Add to SOURCES and HEADERS
-5. Add QML: `resources.qrc` - Add QML file path
-6. Build: `make install-qt`
+### Upstream reference (`~/.local/share/omarchy-repos/`)
 
-**Build System:**
-- **External build directory:** `~/.local/share/hoopoo-build/` (outside repo, keeps source clean)
-- `make go` - Builds Go binaries to `hoopoo-build/bin/`
-- `make qt` - Builds Qt binary to `hoopoo-build/bin/` (shadow build, no artifacts in source)
-- `make all` - Builds both Go and Qt
-- `make install` - Installs binaries from build dir to `~/.local/share/hoopoo/bin/` (user PATH)
-- `make install-qt` - Fast iteration: rebuilds and installs Qt only (skips Go)
-- `make clean` - Removes entire build directory
-- Build artifacts never touch source tree (`.gitignore` prevents accidents)
-- **Waybar taskbar module:** `lib/waybar/taskbar/` builds to `hoopoo-build/lib/waybar/`, installs to `/usr/lib/hoopoo/` (system-wide)
+Hoopoo was originally forked from an older version of Omarchy; upstream has
+since grown significantly.
 
-**Theme Integration:**
-- Template: `default/themed/qt.toml.tpl` with color placeholders
-- Generated: `~/.config/hoopoo/current/theme/qt.toml` (auto-populated by theme script)
-- Theme.cpp reads qt.toml and provides colors to QML via context properties
-- Only colors are read from file (hardcoded dimensions for fast startup)
+- `omarchy/` — current upstream (reference for better approaches).
+- `old-omarchy/` — the version Hoopoo was based on.
+- `omarchy-iso/`, `omarchy-pkgs/` — their build repositories.
 
-**Installation:**
-- Qt binary installs to: `~/.local/share/hoopoo/bin/hoopoo-qt` (user PATH)
-- Go binaries install to: `~/.local/share/hoopoo/bin/hoopoo-*` (user PATH)
-- Waybar module installs to: `/usr/lib/hoopoo/hoopoo-waybar-taskbar.so` (system-wide, requires sudo)
+## 3. Why Go (Migration Goal)
 
-**Dependencies (required packages):**
-- `qt5-base` - Qt core libraries
-- `qt5-declarative` - QtQuick/QML engine
-- `qt5-quickcontrols2` - Material/Fusion controls
-- `qt5-wayland` - Wayland support
-- Added to `install/hoopoo-base.packages` for new installations
+1. **Performance** — 10–100× faster than bash for system queries.
+2. **Optimization** — parallel execution, efficient sysfs reads, minimal overhead.
+3. **Full-scale distro** — robust, maintainable codebase for production use.
+4. **Type safety** — catch errors at compile time.
+5. **Single binary** — no shell interpreter dependencies (see §16).
 
-**App ID Convention:**
-- Dot notation for hierarchy: `hoopoo-qt.confirm`, `hoopoo-qt.input`, `hoopoo-qt.panel-audio`
-- Set via `app.setDesktopFileName("hoopoo-qt.confirm")` in C++
-- Enables Niri window rules: `match app-id=r#"^hoopoo-qt\..*"#`
+---
 
-**Usage Pattern:**
-```bash
-# From Go commands
-exec.Command("hoopoo-qt", "confirm",
-  "--title", "Keep Resolution?",
-  "--message", "1920x1080 @ 60Hz",
-  "--progress-time", "10",
-  "--close-after", "10",
-  "--icon", "󰹑",
-).Run()
+# Part II — Architecture
 
-# Exit codes: 0 = OK/Apply, 1 = Cancel/Revert/Timeout/Window Close
-```
+## 4. Design Principles
 
-**Confirm Dialog Features:**
-- Optional icon (emoji/nerd font glyph), title (wraps to 2 lines), message (scrollable)
-- Optional progress bar (time countdown with animated fill or percentage placeholder)
-- Independent auto-close timer
-- Keyboard navigation: Enter = Apply, Escape = Cancel, window close (Mod+Q) = Cancel
-- Apply button focused by default
-- Theme colors from Hoopoo config
-- Niri handles window floating via window rules
+### 4.1 Domain-focused organization
 
-**Current Features:**
-- `hoopoo-qt confirm` - Universal confirmation dialog with progress bar
+- Organize by **what** (battery, hw, notification) not **how** (sysfs, dbus).
+- Commands call other binaries instead of internal functions when possible.
+- Internal packages provide reusable functionality.
+- Clean separation between infrastructure and domain logic.
 
-**Planned Features:**
-- `hoopoo-qt input` - Text input dialog
-- `hoopoo-qt notify` - Info notification with single OK button
-- Audio/Network/Bluetooth panels (inspired by Omarchy but adapted for Niri)
-- Settings GUI
-- All use shared theme system and components
+### 4.2 Binary vs package usage (CRITICAL)
 
-**Note:** Long-running operation progress (downloads, transcodes, copy, install) is handled by the notification + waybar system documented under "Notification API" below, not a Qt overlay. An earlier Qt progress-overlay attempt was removed.
+- **NEVER call Hoopoo binaries from `pkg/`** — `pkg/` is pure logic only.
+- **In `cmd/`, prefer binaries over packages when a binary exists:**
+  - Use `exec.Command("hoopoo", "notification", "send", ...)` instead of
+    `notification.Send()`.
+  - Use `exec.Command("hoopoo", "restart", "waybar")` instead of direct
+    systemd calls.
+  - Use `exec.Command("hoopoo", "file", "select", ...)` for interactive file
+    picking instead of walker/fzf.
+  - Exception: when `pkg/` provides the *only* interface (e.g.
+    `niri.GetWindows()`, `font.Current()`, `portal.SelectFiles()`).
+- **Use packages directly for:**
+  - System infrastructure (paths, toggle, process, hooks).
+  - Complex operations with no binary equivalent (`niri.GetWindows`,
+    `niri.EventStream`).
+  - State-file operations (`toggle.Write`, `font.StateFile`).
+  - Reading configuration (`font.Current`, `walker` dimensions).
+  - Portal file selection when calling from a `pkg/` context.
+- **Rule:** `pkg/` may only call system tools (`fc-list`, `niri msg`,
+  `notify-send`), never Hoopoo binaries.
+- **Exception:** low-level operations that form the foundation for binaries may
+  use `pkg/` directly.
 
-**hoopoo-bash/**
-- Reference copy of bash scripts (on `dev` branch)
-- Used for benchmarking Go binaries against original bash implementations
-- Reference for fixing/debugging migrated commands
-- Keep this on `dev` or `master` branch, never switch to `go` branch
-
-**hoopoo-pkgs/**
-- Package definitions for Hoopoo-specific packages
-- Build system for AUR and custom packages
-
-**hoopoo-iso/**
-- ISO builder and installer
-- Live environment configuration
-
-### Installed Version (`~/.local/share/hoopoo/`)
-
-- Production installation (currently v1.0.0)
-- Live system running bash commands
-- Used for local testing: after building Go binaries in `hoopoo-repos/hoopoo/`, we copy them here to test
-- Testing workflow: `make all` in dev repo → copy to `bin/` → test commands
-
-### Upstream Reference (`~/.local/share/omarchy-repos/`)
-
-Hoopoo was originally forked from an older version of Omarchy. Upstream has since grown significantly.
-
-**omarchy/** - Current upstream Omarchy (reference for better approaches)
-**old-omarchy/** - The version Hoopoo was based on
-**omarchy-iso/** and **omarchy-pkgs/** - Their build repositories
-
-## Migration Goals
-
-**Why Go?**
-1. **Performance** - 10-100x faster than bash for system queries
-2. **Optimization** - Parallel execution, efficient sysfs reads, minimal overhead
-3. **Full-scale distro** - More robust, maintainable codebase for production use
-4. **Type safety** - Catch errors at compile time
-5. **Single binary** - No shell interpreter dependencies
-
-## Go Migration Workflow (Bash → Go)
-
-When porting bash commands to Go, follow this workflow:
-
-### 1. Analysis Phase
-
-**For each command to port:**
-
-1. Read the hoopoo bash implementation in `bin/hoopoo-<command>`
-2. Read the omarchy bash implementation in `~/.local/share/omarchy-repos/omarchy/bin/omarchy-<command>` (if exists)
-3. Compare approaches and identify:
-   - Edge cases handled by omarchy but missing in hoopoo
-   - Better algorithms or optimizations
-   - Hardware compatibility issues (Apple Silicon, Chromebooks, Framework)
-   - Multi-device scenarios (multiple batteries, monitors, audio sinks)
-4. **Choose the better approach** - prefer omarchy's robustness if it handles more edge cases
-
-### 2. Implementation Phase
-
-**Design the Go version:**
-
-1. Create shared library code in `pkg/` packages for reusable logic, using sub-packages for organization
-2. Keep command entry points in `cmd/hoopoo-<command>/main.go` minimal (~15-30 lines)
-3. **Package organization:**
-   - Use professional `pkg/` structure with sub-packages (e.g., `pkg/notification/progress/`)
-   - Group by domain functionality (notification, battery, hardware, media, system utilities)
-   - Use short function names (`battery.IsPresent()` not `battery.BatteryIsPresent()`)
-   - Commands call each other via dispatcher: `exec.Command("hoopoo", "group", "command")`
-4. **Use goroutines where beneficial:**
-   - Parallel file reads (multiple sysfs files)
-   - Concurrent API calls (D-Bus, IPC)
-   - Multi-device queries (all batteries, all audio sinks)
-   - Background tasks (monitoring, watching for changes)
-5. Avoid goroutines for single operations (overhead > benefit)
-6. Apply performance optimizations:
-   - Cache expensive lookups (device discovery, file paths)
-   - Minimize allocations (buffer reuse, manual parsing)
-   - Direct system calls where possible (sysfs > upower, PipeWire > pulseaudio)
-
-### 3. Verification Phase
-
-**Test correctness before benchmarking:**
-
-1. Build: `make all` (builds all Go commands)
-2. Copy to test environment: `cp bin/hoopoo-* ~/.local/share/hoopoo/bin/`
-3. Copy metadata sources: `cp -r cmd/hoopoo-* ~/.local/share/hoopoo/cmd/`
-4. Run both bash and Go versions side-by-side with same inputs
-5. Compare outputs - they must match exactly (unless fixing a bug)
-6. Test edge cases:
-   - No hardware present (no battery, no audio)
-   - Multiple devices (BAT0 + BAT1, multiple monitors)
-   - Missing sysfs files (older kernels, different hardware)
-   - Invalid inputs (empty strings, out of range values)
-7. **Only proceed to benchmarks when output is identical**
-
-### 4. Benchmark Phase
-
-**Measure performance improvements:**
-
-1. Use `hyperfine --warmup 3 --runs 50` for accurate measurements
-2. Compare bash vs Go versions
-3. Document speedup ratio and memory usage
-4. Verify the Go version is actually faster (no regressions)
-
-### 5. Final Review Phase
-
-**Critical - analyze the code you just wrote:**
-
-1. Read all Go files you created (`cmd/` and `internal/`)
-2. Look for:
-   - **Concurrency opportunities missed** - can goroutines speed this up?
-   - Logic errors or off-by-one bugs
-   - Missing error handling
-   - Unnecessary allocations or string conversions
-   - Hardcoded paths that should be configurable
-   - Edge cases not handled
-   - Code duplication that should be extracted
-3. Apply any improvements found
-4. Rebuild and re-benchmark if changes are significant
-
-### 6. Integration Phase
-
-**After all checks pass:**
-
-1. Update `Makefile` to build the new Go command
-2. Build and copy to test environment
-3. Verify with `hoopoo commands --check` (should show 282 commands)
-4. Test the command through dispatcher: `hoopoo <group> <command>`
-5. Commit to `go` branch with descriptive message
-
-## Goroutine Guidelines
-
-**Use goroutines for:**
-- Reading multiple independent sysfs files in parallel
-- Querying multiple devices concurrently (all batteries, all audio sinks)
-- D-Bus calls that can run in parallel
-- Watch/monitor commands that need event loops
-
-**Avoid goroutines for:**
-- Single file reads (overhead > benefit)
-- Sequential operations with dependencies
-- Commands that run once and exit immediately
-- Simple data transformations
-
-**Pattern for parallel file reads:**
 ```go
-type result struct {
-  value int
-  err   error
-}
+// ✅ CORRECT in cmd/
+exec.Command("hoopoo", "notification", "send", "Title").Run()
+exec.Command("hoopoo", "restart", "waybar").Run()
+exec.Command("hoopoo", "file", "select", "--multiple").Output()
+fontName := font.Current()      // no binary equivalent; pkg is source
+dims := walker.Get()            // reading config, not executing an action
+paths, _ := portal.SelectFiles(...)
 
-ch := make(chan result, len(files))
-for _, file := range files {
-  go func(f string) {
-    val, err := readInt(f)
-    ch <- result{val, err}
-  }(file)
-}
+// ✅ CORRECT in pkg/
+exec.Command("fc-list", ":spacing=100").Output()      // system tool
+exec.Command("niri", "msg", "action", "quit").Run()   // system tool
+exec.Command("notify-send", "Title").Run()            // system tool
 
-for range files {
-  r := <-ch
-  // handle result
-}
+// ❌ WRONG in pkg/
+exec.Command("hoopoo", "restart", "waybar").Run()
+exec.Command("hoopoo", "notification", "send").Run()
+exec.Command("hoopoo", "file", "select").Run()
 ```
 
-## Command Metadata System
+## 5. Directory & Package Layout
 
-Commands use `// hoopoo:` comments for metadata (both bash `#` and Go `//` styles supported):
+### 5.1 Commands
+
+- Entry points: `cmd/hoopoo-<command>/main.go` (~15–30 lines each).
+- Package names use underscores (Go requirement): `launch_or_focus`,
+  `notification_send`.
+- Directory names keep dashes (readability): `cmd/launch-or-focus/`.
+- Commands call each other via the dispatcher: `exec.Command("hoopoo", group, command, ...)`.
+
+### 5.2 Shared packages (`pkg/`)
+
+Professional package structure with sub-packages grouped by domain:
+
+| Package | Responsibility |
+| --- | --- |
+| `pkg/notification/` | Desktop notifications (mako). `Send`, `SendWithID`, `SendAndWaitForAction`. |
+| `pkg/notification/progress/` | Long-running progress: in-place updates, dismiss detection, waybar state + restore. |
+| `pkg/battery/` | Battery operations. |
+| `pkg/hardware/` | Hardware detection, with sub-packages: |
+| &nbsp;&nbsp;`pkg/hardware/cpu/` | CPU detection. |
+| &nbsp;&nbsp;`pkg/hardware/dmi/` | DMI/SMBIOS queries. |
+| &nbsp;&nbsp;`pkg/hardware/gpu/` | GPU detection. |
+| &nbsp;&nbsp;`pkg/hardware/input/` | Input device detection. |
+| &nbsp;&nbsp;`pkg/hardware/audio/` | Audio device detection. |
+| &nbsp;&nbsp;`pkg/hardware/webcam/` | Webcam device detection. |
+| `pkg/ytdlp/` | yt-dlp download operations. |
+| `pkg/media/` | Media processing: |
+| &nbsp;&nbsp;`pkg/media/video/` | Video thumbnail generation/processing. |
+| &nbsp;&nbsp;`pkg/media/transcode/` | Picture and video transcoding. |
+| &nbsp;&nbsp;`pkg/media/recorder/` | Screen recording with webcam overlay. |
+| `pkg/portal/` | XDG Desktop Portal integration via D-Bus (`fileselect.go` = native picker). |
+| `pkg/niri/` | Niri operations (`GetWindows`, `GetInternalDisplay`, `FocusWindow`, `EventStream`, `DoScreenTransition`, …). |
+| &nbsp;&nbsp;`pkg/niri/config/` | KDL config editor with comment preservation. |
+| `pkg/toggle/` | Generic toggle state management (`Enabled`, `Disabled`, `Clear`, `Write`). |
+| `pkg/font/` | Font detection & management (state-file based). |
+| `pkg/walker/` | Font-aware walker dimensions and launcher utilities. |
+| `pkg/browser/` | Browser detection & default management. |
+| `pkg/terminal/` | Terminal detection & default management. |
+| `pkg/editor/` | Editor detection & default management. |
+| `pkg/system/paths/` | Path utilities (`UserConfig`, `State`, `Hoopoo`, `Runtime`). |
+| `pkg/system/pattern/` | Unified pattern matching (regex / wildcard / exact) for app-id and title filtering. |
+| `pkg/system/process/` | Process management (`IsRunning`, `Kill`, `KillForce`, `KillByPattern`, `Start`, `SendSignal` with RT-signal support). |
+| `pkg/system/hooks/` | Hook execution. |
+| `pkg/system/systemd/` | systemd service management. |
+| `pkg/system/power/` | Power/session (`GetCurrentProfile`, `IsHibernationAvailable`). |
+| `pkg/system/channels/` | Update channel and git branch management. |
+| `pkg/system/env/` | Environment variable management (hybrid Get/Set with systemctl). |
+
+## 6. Command System
+
+### 6.1 Format rules (space-separated, no dashes)
+
+**All commands MUST use fully space-separated format with NO dashes in
+subcommands.**
+
+```go
+// ✅ Correct
+exec.Command("hoopoo", "notification", "send", ...)
+exec.Command("hoopoo", "launch", "or", "focus", ...)
+exec.Command("hoopoo", "niri", "toggle", "disabled", ...)
+exec.Command("hoopoo", "swayosd", "kbd", "brightness", ...)
+
+// ❌ Wrong
+exec.Command("hoopoo", "notification-send", ...)
+exec.Command("hoopoo", "launch-or-focus", ...)
+exec.Command("hoopoo", "niri-toggle-disabled", ...)
+exec.Command("hoopoo", "swayosd", "kbd-brightness", ...)
+```
+
+**Why:** the bash dispatcher converts spaces to dashes when locating binaries
+(`hoopoo notification send` → `hoopoo-notification-send`). This prepares for the
+single-binary migration, where subcommands are naturally space-separated.
+
+- **Usage messages:** always show space-separated format:
+  `Usage: hoopoo notification send <headline> [description]`.
+- **Binary names:** keep dashes in actual binaries until single-binary migration.
+
+### 6.2 Metadata system
+
+Commands declare CLI metadata in `// hoopoo:` comments (bash `#` and Go `//`
+both supported). The dispatcher (`bin/hoopoo`) reads metadata from
+`cmd/*/main.go` to build help and routing.
 
 ```go
 // hoopoo:summary=Short description ending with period.
@@ -363,298 +257,45 @@ Commands use `// hoopoo:` comments for metadata (both bash `#` and Go `//` style
 // hoopoo:hidden=true
 ```
 
-The dispatcher (`bin/hoopoo`) reads metadata directly from source files in `cmd/*/main.go` to build help and routing.
+Supported keys: `summary`, `group`, `name`, `args`, `examples`, `alias`/`aliases`,
+`hidden=true`, `requires-sudo=true`.
 
-## Command Format Rules
+## 7. Subsystems
 
-**CRITICAL: All commands MUST use fully space-separated format with NO dashes in subcommands:**
+### 7.1 Toggle System
 
-✅ **Correct:**
-```go
-exec.Command("hoopoo", "notification", "send", ...)
-exec.Command("hoopoo", "launch", "or", "focus", ...)
-exec.Command("hoopoo", "niri", "toggle", "disabled", ...)
-exec.Command("hoopoo", "swayosd", "kbd", "brightness", ...)
-```
-
-❌ **Wrong:**
-```go
-exec.Command("hoopoo", "notification-send", ...)           // NO dashes in subcommands
-exec.Command("hoopoo", "launch-or-focus", ...)            // NO dashes in subcommands
-exec.Command("hoopoo", "niri-toggle-disabled", ...)       // NO dashes in subcommands
-exec.Command("hoopoo", "swayosd", "kbd-brightness", ...)  // NO dashes in subcommands
-```
-
-**Why:** The bash dispatcher automatically converts spaces to dashes when finding binaries:
-- User types: `hoopoo notification send "Title"`
-- Dispatcher finds: `hoopoo-notification-send` binary
-- This prepares for single-binary migration where subcommands are naturally space-separated
-
-**Usage messages:** Always show space-separated format to match what users type:
-```go
-fmt.Fprintln(os.Stderr, "Usage: hoopoo notification send <headline> [description]")
-```
-
-**Binary names:** Keep dashes in actual binary names (`hoopoo-notification-send`) until single-binary migration.
-
-## Single Binary Migration Plan (Final Phase)
-
-**After all bash scripts are migrated and tested, consolidate into a single `hoopoo` binary.**
-
-### Architecture:
-
-**Current (multi-binary):**
-```
-bin/hoopoo-notification-send    (standalone binary, 2MB)
-bin/hoopoo-launch-or-focus      (standalone binary, 2MB)
-bin/hoopoo-brightness-keyboard  (standalone binary, 2MB)
-... (38 binaries × 2-5MB = 100-200MB total)
-```
-
-**Future (single binary):**
-```
-bin/hoopoo                      (single binary, 5-10MB)
-```
-
-### Migration Steps:
-
-1. **Rename all cmd directories** (remove `hoopoo-` prefix):
-   ```bash
-   cmd/hoopoo-notification-send/ → cmd/notification-send/
-   cmd/hoopoo-launch-or-focus/   → cmd/launch-or-focus/
-   cmd/hoopoo-brightness-keyboard/ → cmd/brightness-keyboard/
-   ```
-
-2. **Convert all commands from `main()` to `Run(args []string)`:**
-   ```go
-   // Before:
-   package main
-   func main() {
-     args := os.Args[1:]
-     // ... logic
-   }
-   
-   // After:
-   package notification_send
-   func Run(args []string) {
-     // ... same logic, use args parameter
-   }
-   ```
-
-3. **Create smart dispatcher** (`main.go` at repo root):
-   ```go
-   package main
-   
-   import (
-     "os"
-     "strings"
-     // Auto-import all cmd packages
-   )
-   
-   func main() {
-     args := os.Args[1:]
-     
-     // Auto-discover and route to commands based on directory scan
-     // Convert space-separated args to package names
-     // Call appropriate Run() function
-   }
-   ```
-
-4. **Smart dispatcher features:**
-   - Auto-discovers all packages in `cmd/` directory
-   - Converts space-separated args to command routing (e.g., `notification send` → `notification_send.Run()`)
-   - No manual route registration needed - reads from `cmd/` structure
-   - Supports multi-level commands (e.g., `niri toggle disabled` → `niri_toggle_disabled.Run()`)
-   - Parses metadata from command files for help generation
-
-5. **Build single binary:**
-   ```bash
-   go build -ldflags="-s -w" -o bin/hoopoo main.go
-   ```
-
-### Benefits:
-
-- ✅ **Size:** 5-10MB instead of 100-200MB (90-95% reduction)
-- ✅ **Speed:** No exec overhead between commands (10-100x faster for chained operations)
-- ✅ **Distribution:** Single file to deploy
-- ✅ **Maintenance:** One binary to build, test, and version
-- ✅ **Natural routing:** Space-separated commands work natively without bash dispatcher
-
-### Timeline:
-
-- **Phase 1 (current):** Migrate all bash scripts to Go, test individually
-- **Phase 2 (testing):** Verify all 282 commands work perfectly with multi-binary approach
-- **Phase 3 (consolidation):** Execute single-binary migration (1-2 hours, mostly mechanical)
-
-### Notes:
-
-- Keep bash dispatcher during migration for compatibility
-- All space-separated command format already matches single-binary architecture
-- Package names use underscores (Go requirement): `launch_or_focus`, `notification_send`
-- Directory names keep dashes for readability: `cmd/launch-or-focus/`
-
-## Module Information
-
-- **Module path:** `hoopoo` (changed from `hoopoo.net`)
-- **Architecture:** Professional pkg/ structure with sub-packages for organization
-- **Command execution:** Commands call each other via dispatcher: `exec.Command("hoopoo", "notification", "send", ...)`
-- **Build:** `make all` compiles all Go commands to `bin/hoopoo-*`
-- **Binary stripping:** `-ldflags="-s -w"` for smaller binaries
-
-## Current Migration Status
-
-**Completed command groups:**
-- `battery-*` (3 commands: present, remaining, monitor)
-- `hw-*` (21 commands: hardware detection, GPU checks, input devices, monitor recovery, cleanup)
-- `niri-*` (15 commands: monitor control, window management, toggle utilities, event stream)
-- `toggle-*` (5 commands: touchpad, touchscreen, generic toggle utilities)
-- `notification-*` (2 commands: send, dismiss - desktop notifications; `send -p` drives the generic progress system)
-- `version-*` (3 commands: version, branch, pkgs)
-- `restart-*` (17 commands: mako, niri, waybar, swayosd, etc.)
-- `refresh-*` (14 commands: config file refresh utilities)
-- `launch-*` (15 commands: application launchers with focus logic, walker integration)
-- `font-*` (3 commands: current, list, set - state file-based font management)
-- `menu-*` (3 commands: menu, keybindings, tmux-keybindings - interactive search menus with walker)
-  - **Status:** hoopoo-menu is IN PROGRESS (partial migration)
-  - **Completed menus:** Main, Learn, Trigger, Reminder, Capture, Screenshot, Screenrecord, Webcam, Share, Toggles, Hardware, Appearance, Windows, TopBar, WaybarPosition, Font, Setup (complete with Keybindings/Input), Monitors, MonitorScale, MonitorResolution, MonitorTransform, PowerProfile, SystemSleep, Defaults (Browser/Terminal/Editor), Security, Config, System
-  - **TODO:** InstallMenu, RemoveMenu, UpdateMenu (placeholders)
-- `sudo-reset` (1 command: reset faillock)
-- `capture-*` (5 commands: screenshot with satty, screenrecording with webcam, text extraction OCR, color picker, transcode)
-- `share-*` (3 commands: clipboard, file, folder - LocalSend integration with portal file picker)
-- `transcode` (1 command: picture/video transcoding with portal file picker)
-- `file-select` (1 command: native file/folder picker using XDG Desktop Portal)
-- `default-*` (3 commands: browser, terminal, editor - default application management)
-- `hibernation-*` (3 commands: available, setup, remove - hibernation configuration)
-- `setup-*` (3 commands: dns, security-fingerprint, security-fido2 - system setup and security)
-
-**Total:** 133 Go commands migrated
-
-**Install Menu Status (COMPLETE):**
-- ✅ Package - direct pipe (pacman -Slq | fzf)
-- ✅ AUR - direct pipe (yay -Slqa | fzf)
-- ✅ Web App - hoopoo-webapp-install (gum prompts, icon download, desktop file creation)
-- ✅ TUI - hoopoo-tui-install (gum prompts, float/tile selection, desktop file creation)
-- ✅ Development - hoopoo-install-dev-env (19 languages), hoopoo-install-docker-dbs (6 databases)
-- ✅ Editor - 7 editors (VSCode, Cursor, Zed, Sublime, Helix, Vim, Emacs) with 3 custom installers
-- ✅ Terminal - hoopoo-install-terminal (4 terminals: Alacritty, Foot, Ghostty, Kitty)
-- ✅ Browser - hoopoo-install-browser (6 browsers: Chrome, Edge, Brave, Brave Origin, Firefox, Zen)
-- ✅ AI - 4 items (Dictation with hoopoo-voxtype-install, LM Studio, Ollama with GPU detection, Crush)
-- ❌ Service - **REMOVED** (Dropbox, Tailscale, NordVPN, ONCE, Bitwarden, Chromium Google Account - niche/manual install)
-- ❌ Style - **REMOVED** (not migrating)
-- ❌ Gaming - **REMOVED** (not for resource-limited productivity system)
-- ❌ Windows - **REMOVED** (not for resource-limited productivity system)
-
-**Chromium Google Account OAuth:**
-- Enabled by default during installation (install/config/chromium-google-account.sh)
-- Runs after config.sh (after chromium-flags.conf is copied)
-- Adds OAuth credentials to enable browser sync
-- Users can still choose "Stay signed out" - non-invasive default
-
-**Setup Menu Status (COMPLETE - 10 items, optimized for walker):**
-- ✅ Audio (hoopoo-launch-audio)
-- ✅ Wifi (hoopoo-launch-wifi)
-- ✅ Bluetooth (hoopoo-launch-bluetooth)
-- ✅ Monitors (resolution, scale, transform - no longer has "Edit Config")
-- ✅ Power Profile (uses powerprofilesctl)
-- ✅ System Sleep (suspend toggle, hibernation setup/remove)
-- ✅ Defaults (Browser/Terminal/Editor selection)
-- ✅ DNS (hoopoo-setup-dns with floating terminal)
-- ✅ Security (fingerprint, fido2 with floating terminal)
-- ✅ Advanced (renamed from Config - edit config files + restart services)
-
-**Advanced Menu (Config editors):**
-- ✅ Niri (submenu with 6 conditional configs: autostart, input, keybindings, looknfeel, monitors, window-rules)
-- ✅ Swayidle, Hyprlock, Swayosd, Walker, Waybar, Compose Shortcuts
-
-**Menu Improvements:**
-- Keybindings and Input moved from Setup top-level to Advanced > Niri
-- Monitors "Edit Config" moved to Advanced > Niri > Monitors
-- Setup menu now has exactly 10 items (no scroll in walker, max 11 supported)
-- All Niri configs centralized in Advanced > Niri submenu
-
-## Architecture Principles
-
-**Domain-focused organization:**
-- Organize by what (battery, hw, notification) not how (sysfs, dbus)
-- Commands call binaries instead of internal functions when possible
-- Internal packages provide reusable functionality
-- Clean separation between infrastructure and domain logic
-
-**Binary vs Package usage (CRITICAL):**
-- **NEVER call hoopoo binaries from pkg/** - pkg/ is pure logic only
-- **In cmd/, prefer binaries over pkg when available:**
-  - Use `exec.Command("hoopoo", "notification", "send", ...)` instead of `notification.Send()`
-  - Use `exec.Command("hoopoo", "restart", "waybar")` instead of direct systemd calls
-  - Use `exec.Command("hoopoo", "file", "select", ...)` for interactive file picking instead of walker/fzf
-  - Exception: When pkg provides the ONLY interface (e.g., `niri.GetWindows()`, `font.Current()`, `portal.SelectFiles()`)
-- **Use packages directly for:**
-  - System infrastructure (paths, toggle, process, hooks)
-  - Complex operations with no binary equivalent (niri.GetWindows, niri.EventStream)
-  - State file operations (toggle.Write, font.StateFile)
-  - Reading configuration (font.Current, walker dimensions)
-  - Portal file selection when calling from pkg context (rare, prefer binary in cmd/)
-- **Rule:** pkg/ should only call system tools (fc-list, niri msg, notify-send), never hoopoo binaries
-- **Exception:** Low-level operations that form the foundation for binaries use pkg directly
-
-**Examples of correct usage:**
-```go
-// ✅ CORRECT in cmd/
-exec.Command("hoopoo", "notification", "send", "Title").Run()
-exec.Command("hoopoo", "restart", "waybar").Run()
-exec.Command("hoopoo", "file", "select", "--multiple").Output() // Interactive file picking
-fontName := font.Current() // No binary equivalent, pkg is source
-dims := walker.Get() // Reading config, not executing action
-paths, _ := portal.SelectFiles(...) // Direct pkg usage when binary call is awkward
-
-// ✅ CORRECT in pkg/
-exec.Command("fc-list", ":spacing=100").Output() // System tool
-exec.Command("niri", "msg", "action", "quit").Run() // System tool
-exec.Command("notify-send", "Title").Run() // System tool
-
-// ❌ WRONG in pkg/
-exec.Command("hoopoo", "restart", "waybar").Run() // Never call hoopoo from pkg
-exec.Command("hoopoo", "notification", "send").Run() // Never call hoopoo from pkg
-exec.Command("hoopoo", "file", "select").Run() // Never call hoopoo from pkg
-```
-
-## Code Style
-
-**Go conventions:**
-- Two spaces for indentation
-- Short, clear function names without package stuttering
-- One-line package comments only (no function docs in internal packages)
-- Minimal comments in cmd files (just metadata)
-- No "Get" prefixes (`Level()` not `GetLevel()`)
-
-**Toggle API (generic package for all toggle operations):**
-```go
-// Generic toggles (works with any path relative to toggles/)
-toggle.Enabled("waybar-off")                    → ~/.local/state/hoopoo/toggles/waybar-off
-toggle.Enabled("niri/gaps-enabled.kdl")         → ~/.local/state/hoopoo/toggles/niri/gaps-enabled.kdl
-toggle.Disabled("waybar-off")                   → inverse of Enabled
-toggle.Clear("waybar-off")                      → removes toggle file
-toggle.Write("waybar-off", "content")           → writes toggle file
-
-// Niri wrappers (convenience functions for niri toggles)
-niri.StateEnabled("gaps-enabled.kdl")           → toggle.Enabled("niri/gaps-enabled.kdl")
-niri.StateDisabled("gaps-enabled.kdl")          → toggle.Disabled("niri/gaps-enabled.kdl")
-niri.ClearState("gaps-enabled.kdl")             → toggle.Clear("niri/gaps-enabled.kdl")
-niri.WriteState("gaps-enabled.kdl", "content")  → toggle.Write("niri/gaps-enabled.kdl", "content")
-```
-
-**Architecture principle:**
-- `pkg/toggle/` is generic infrastructure (system-level)
-- `pkg/niri/` wraps toggle for niri-specific convenience
-- Commands use niri wrappers when working with niri toggles
-- Commands use toggle directly for non-niri toggles
-
-**Notification API:**
+Generic, path-based toggle state. Works with any path relative to the toggles
+directory (`~/.local/state/hoopoo/toggles/`).
 
 ```go
-// Command-line usage (flags: -g -u -i -t -s -p -r -A -w --print-id --restore-progress)
+// Generic toggles
+toggle.Enabled("waybar-off")                    // ~/.local/state/hoopoo/toggles/waybar-off
+toggle.Enabled("niri/gaps-enabled.kdl")         // ~/.local/state/hoopoo/toggles/niri/gaps-enabled.kdl
+toggle.Disabled("waybar-off")                   // inverse of Enabled
+toggle.Clear("waybar-off")                      // removes toggle file
+toggle.Write("waybar-off", "content")           // writes toggle file
+
+// Niri wrappers (convenience for niri toggles)
+niri.StateEnabled("gaps-enabled.kdl")           // toggle.Enabled("niri/gaps-enabled.kdl")
+niri.StateDisabled("gaps-enabled.kdl")          // toggle.Disabled("niri/gaps-enabled.kdl")
+niri.ClearState("gaps-enabled.kdl")             // toggle.Clear("niri/gaps-enabled.kdl")
+niri.WriteState("gaps-enabled.kdl", "content")  // toggle.Write("niri/gaps-enabled.kdl", "content")
+```
+
+**Architecture:** `pkg/toggle/` is generic infrastructure; `pkg/niri/` wraps it
+for niri convenience. Commands use niri wrappers for niri toggles and `toggle`
+directly for everything else. A toggle's presence = enabled; absence = disabled
+(the default).
+
+### 7.2 Notification & Progress
+
+**Notification API** (flags: `-g -u -i -t -s -p -r -A -w --print-id --restore-progress`):
+
+```go
+// CLI
 exec.Command("hoopoo", "notification", "send", "-g", "󰔛", "Headline", "Description", "-u", "critical").Run()
 
-// Package usage:
+// Package
 notification.Send(notification.Options{
   Glyph:       "🔋",
   Headline:    "Battery Low",
@@ -675,12 +316,15 @@ id, _ := notification.SendWithID(opts)
 All fields are optional.
 
 **Glyph vs icon rules:**
-- Normal notifications: `-g` and `-i` are independent and both display (glyph text + image icon).
-- Progress notifications: if `-i` is given, the glyph is **waybar-only** (hidden from the notification text) so the icon isn't duplicated; if only `-g`, the glyph shows in both; if neither, waybar falls back to `󰦖`.
+- Normal notifications: `-g` and `-i` are independent and both display.
+- Progress notifications: if `-i` is given, the glyph is **waybar-only** (hidden
+  from notification text) so the icon isn't duplicated; if only `-g`, the glyph
+  shows in both; if neither, waybar falls back to `󰦖`.
 
-**Generic progress notifications (`pkg/notification/progress/`):**
+**Generic progress notifications** (`pkg/notification/progress/`):
 
-When `notification send` receives `-p <percent>` it routes entirely to the progress package. Any long-running operation (download, transcode, copy, install) uses the same API:
+When `notification send` receives `-p <percent>` it routes entirely to the
+progress package. Any long-running operation uses the same API:
 
 ```go
 id, _ := progress.StartProgress(glyph, icon, title)                  // initial (no -r)
@@ -690,211 +334,170 @@ progress.CompleteProgress(id, glyph, icon, title)                    // 100%; cl
 
 Behavior:
 - **Visible** notification: updated in place via `--replace-id` (same ID, no pop-back).
-- **Dismissed** notification: update is NOT resurrected; instead one `.state` file is written to `/tmp/hoopoo-progress/` and waybar is signalled (`SIGRTMIN+11`). The operation then lives only in waybar.
-- Waybar indicator (`default/waybar/indicators/progress.sh`, module `custom/progress-indicator`, `signal: 11`, `interval: 1`) shows the most recently started operation (highest `notif_id` wins, stable — never based on mtime) as `<glyph> N%` (single) or `<glyph> count` (multiple).
-- **Restore**: waybar `on-click` runs `hoopoo notification send --restore-progress` → `progress.RestoreAll()` recreates each dismissed notification in ascending-ID order and writes `<old-id>.signal` = `{"notifID":"<new-id>"}`. The running process consumes that signal on its next tick and follows the new ID.
+- **Dismissed** notification: update is NOT resurrected; instead one `.state` file
+  is written to `/tmp/hoopoo-progress/` and waybar is signalled (`SIGRTMIN+11`).
+  The operation then lives only in waybar.
+- Waybar indicator (`default/waybar/indicators/progress.sh`, module
+  `custom/progress-indicator`, `signal: 11`, `interval: 1`) shows the most
+  recently started operation (highest `notif_id` wins, stable — never based on
+  mtime) as `<glyph> N%` (single) or `<glyph> count` (multiple).
+- **Restore:** waybar `on-click` runs `hoopoo notification send
+  --restore-progress` → `progress.RestoreAll()` recreates each dismissed
+  notification in ascending-ID order and writes `<old-id>.signal` =
+  `{"notifID":"<new-id>"}`. The running process consumes that signal on its next
+  tick and follows the new ID.
 - At 100% the state/signal files are always cleared (visible or dismissed).
-- Progress bar (`Format`) is 200 `▎` blocks (theme-color filled, `#888888` empty) plus the percent; `FormatNoPercent` omits the percent.
+- Progress bar (`Format`) is 200 `▎` blocks (theme-color filled, `#888888` empty)
+  plus the percent; `FormatNoPercent` omits the percent.
 
-The consumer example is `cmd/hoopoo-chromium-ytdlp-host` (yt-dlp): it captures the returned ID each tick with glyph `󰇚` and uses `-i` for the image icon.
+Consumer example: `cmd/hoopoo-chromium-ytdlp-host` (yt-dlp) — captures the
+returned ID each tick with glyph `󰇚` and uses `-i` for the image icon.
 
-**Portal file selection (replaces walker/fzf for file picking):**
+### 7.3 Portal File Selection
 
-**ALWAYS use portal for interactive file selection** - provides native file manager dialog across all desktop environments.
+**ALWAYS use the portal for interactive file selection** — provides a native
+file-manager dialog across all desktop environments. It replaces walker/fzf for
+file picking.
 
 ```go
 // Binary usage (from any command):
 cmd := exec.Command("hoopoo", "file", "select",
   "--title", "Select files to transcode",
   "--extensions", "mp4 mov mkv jpg png",
-  "--multiple",  // Allow multiple selection
+  "--multiple",
 )
-output, err := cmd.Output()
-// Returns newline-separated file paths
+output, err := cmd.Output() // newline-separated file paths
 
-// For directories:
-cmd := exec.Command("hoopoo", "file", "select",
-  "--title", "Select folder to share",
-  "--directory",
-)
+// Directories:
+cmd = exec.Command("hoopoo", "file", "select", "--title", "Select folder", "--directory")
 
-// Package usage (direct API):
-import "hoopoo/pkg/portal"
-
+// Package usage:
 paths, err := portal.SelectFiles(portal.FileSelectOptions{
   Title:      "Select media files",
   Extensions: []string{"mp4", "mov", "mkv", "jpg", "png"},
-  Multiple:   true,     // Allow multiple files
-  Directory:  false,    // false for files, true for folders
+  Multiple:   true,
+  Directory:  false,
 })
 ```
 
-**When to use portal:**
-- ✅ Any interactive file/folder selection in commands
-- ✅ Transcode, share, file uploads, media selection
-- ✅ Replaces walker file menus and fzf file pickers
-- ❌ Don't use for config file paths (use paths.UserConfig)
-- ❌ Don't use for programmatic file discovery (use filepath.Walk)
+**When to use:**
+- ✅ Any interactive file/folder selection; transcode, share, uploads, media.
+- ✅ Replaces walker file menus and fzf file pickers.
+- ❌ Config file paths (use `paths.UserConfig`).
+- ❌ Programmatic file discovery (use `filepath.Walk`).
 
-**Portal error handling:**
+**Error handling:**
 ```go
 if err != nil {
   if errors.Is(err, portal.ErrNoFilesSelected) || errors.Is(err, portal.ErrSelectionCancelled) {
-    os.Exit(0) // User cancelled - exit silently
+    os.Exit(0) // user cancelled — exit silently
   }
   fmt.Fprintf(os.Stderr, "error: %v\n", err)
   os.Exit(1)
 }
 ```
 
-**Benefits:**
-- Native file manager integration (GNOME Files, Dolphin, etc.)
-- Works in all desktop environments (GNOME, KDE, wlroots)
-- Sandboxed app support (Flatpak-safe)
-- Better UX than terminal-based pickers
-- File type filtering built-in
+**Benefits:** native file-manager integration (GNOME Files, Dolphin), works in
+GNOME/KDE/wlroots, Flatpak-safe, better UX than terminal pickers, built-in type
+filtering.
 
-**Common patterns:**
-- Use `paths.State()`, `paths.Hoopoo()`, `paths.Runtime()` for path resolution
-- Use `portal.SelectFiles()` for interactive file/folder selection (replaces walker/fzf)
-- Call external binaries with `exec.Command("hoopoo", "group", "command")` via dispatcher
-- Use pkg/ packages for reusable logic, organize with sub-packages when needed
-- Commands are modular and call each other, designed for eventual single-binary consolidation
+### 7.4 Qt GUI Infrastructure
 
-## Success Criteria
+Hoopoo uses Qt/QML for graphical dialogs and future GUI apps. All Qt apps are
+subcommands of a single `hoopoo-qt` binary.
 
-A command port is complete when:
-- ✅ Output matches bash version exactly (or fixes a known bug)
-- ✅ All edge cases tested and handled
-- ✅ Benchmarks show significant speedup (>2x minimum)
-- ✅ Final code review completed with no issues found
-- ✅ Goroutines used where beneficial for performance
-- ✅ Command works through dispatcher in test environment
+**Architecture:** single binary with a command dispatcher pattern (like Git,
+Docker, systemd) — commands in a static table (no if/else chains), auto-generated
+help from metadata, clean separation (`main.cpp` = dispatcher, `commands.cpp` =
+registry, feature dirs).
 
-## Environment Management
-
-Hoopoo uses a **multi-layer environment system** following Arch Linux standards, completely independent of uwsm.
-
-### **Architecture (Development Mode):**
-
-1. **`/etc/profile.d/hoopoo.sh`** (System-wide, login shells)
-   - Adds `~/.local/share/hoopoo/bin` to PATH
-   - Sets `HOOPOO_PATH` for shell sessions
-   - Follows Arch convention (like perlbin.sh, flatpak.sh)
-   - **Temporary:** Removed after single binary migration
-
-2. **`~/.config/environment.d/90-hoopoo.conf`** (systemd user environment)
-   - `HOOPOO_PATH=$HOME/.local/share/hoopoo` (dev mode)
-   - `EDITOR=nvim`
-   - `TERMINAL=xdg-terminal-exec`
-   - Loaded by systemd-environment-d-generator at login
-   - **Permanent:** HOOPOO_PATH needed even after single binary
-
-3. **`default/bash/envs`** (Bash-specific environment)
-   - `SUDO_EDITOR="$EDITOR"` (inherits from environment.d)
-   - `BAT_THEME`, `MANPAGER` (shell-specific configs)
-   - No PATH or HOOPOO_PATH duplication (handled by layers 1-2)
-
-4. **`default/bash/init`** (Shell initialization)
-   - `eval "$(mise activate bash)"` (dev tools version manager)
-   - `starship`, `zoxide`, `fzf` integrations
-   - User-specific tool activation
-
-### **Why This Works:**
-
-**Login shells (SSH, terminals):**
+**Directory structure:**
 ```
-/etc/profile sources /etc/profile.d/hoopoo.sh
-  → Sets PATH and HOOPOO_PATH
-  → ~/.bashrc sources default/bash/envs
-  → default/bash/init activates mise
+qt/
+├── main.cpp              # Clean dispatcher (25 lines, never changes)
+├── commands.h            # Command structure definition
+├── commands.cpp          # Command registry table (add commands here)
+├── hoopoo-qt.pro         # qmake build configuration
+├── resources.qrc         # Embeds QML files into binary
+├── shared/
+│   ├── common/           # Theme, Colors, Fonts (theme.cpp reads qt.toml)
+│   └── components/       # Reusable UI components (future: Button, Slider)
+└── dialogs/
+    └── confirm/          # confirm.cpp/h + Confirm.qml
 ```
 
-**GUI apps, systemd services:**
+**Adding a new feature:**
+1. Create `qt/dialogs/my-feature/` or `qt/panels/my-panel/`.
+2. `commands.h` — `extern int runMyFeature(int, char**);`
+3. `commands.cpp` — `{"my-feature", runMyFeature, "Description"},`
+4. `hoopoo-qt.pro` — add to `SOURCES` and `HEADERS`.
+5. `resources.qrc` — add the QML path.
+6. Build with `make install-qt`.
+
+**Theme integration:**
+- Template `default/themed/qt.toml.tpl`; generated
+  `~/.config/hoopoo/current/theme/qt.toml` (auto-populated by the theme script).
+- `theme.cpp` reads only colors (hardcoded dimensions for fast startup) and
+  exposes them to QML via context properties.
+
+**Installation:** `hoopoo-qt` → `~/.local/share/hoopoo/bin/` (user PATH); the
+waybar module → `/usr/lib/hoopoo/` (system-wide, requires sudo).
+
+**Dependencies:** `qt5-base`, `qt5-declarative`, `qt5-quickcontrols2`,
+`qt5-wayland` (added to `install/hoopoo-base.packages`).
+
+**App ID convention:** dot notation (`hoopoo-qt.confirm`, `hoopoo-qt.input`,
+`hoopoo-qt.panel-audio`), set via `app.setDesktopFileName(...)`, enabling Niri
+window rules: `match app-id=r#"^hoopoo-qt\..*"#`.
+
+**Usage / exit codes:**
+```bash
+exec.Command("hoopoo-qt", "confirm",
+  "--title", "Keep Resolution?",
+  "--message", "1920x1080 @ 60Hz",
+  "--progress-time", "10",
+  "--close-after", "10",
+  "--icon", "󰹑",
+).Run()
+# Exit codes: 0 = OK/Apply, 1 = Cancel/Revert/Timeout/Window Close
 ```
-systemd user session loads environment.d/90-hoopoo.conf
-  → Sets HOOPOO_PATH, EDITOR, TERMINAL
-  → Apps inherit from systemd environment
-```
 
-**Interactive shells:**
-```
-~/.bashrc sources default/bash/rc
-  → default/bash/rc sources default/bash/envs
-  → default/bash/envs inherits HOOPOO_PATH from environment
-  → default/bash/init activates mise
-```
+**Confirm dialog features:** optional icon/glyph, wrapping title (2 lines),
+scrollable message, optional progress bar (countdown or percentage), independent
+auto-close timer, Enter=Apply / Escape=window-close=Cancel, Apply focused by
+default, theme colors, Niri floats the window via window rules.
 
-### **After Single Binary Migration:**
+**Current:** `hoopoo-qt confirm`.
+**Planned:** `hoopoo-qt input`, `hoopoo-qt notify`, audio/network/bluetooth
+panels, settings GUI.
 
-**Changes needed:**
-1. Delete `/etc/profile.d/hoopoo.sh` (binary in /usr/bin, PATH not needed)
-2. Update `environment.d/90-hoopoo.conf`:
-   ```bash
-   HOOPOO_PATH=/usr/share/hoopoo  # Static system path
-   EDITOR=nvim
-   TERMINAL=xdg-terminal-exec
-   ```
-3. Keep `default/bash/envs` as-is (already clean)
-4. Keep `default/bash/init` as-is (mise still needed)
+> **Note:** long-running operation progress (downloads, transcodes, copy,
+> install) is handled by the notification + waybar system (§7.2), **not** a Qt
+> overlay. An earlier Qt progress-overlay attempt was removed.
 
-### **Environment Variable Management (pkg/system/env):**
+### 7.5 Waybar Taskbar CFFI Module
 
-**Hybrid optimization for performance:**
-- `env.Get(key)`: Check process env → check file → systemctl if different (8.6μs fast path)
-- `env.Set(key, value)`: Update `~/.config/environment.d/90-hoopoo.conf` + systemctl
-- `env.SetMultiple(vars)`: Batch updates
-- 546x faster than always calling systemctl (8.6μs vs 4.7ms)
+Custom waybar module for Niri (`lib/waybar/taskbar/`).
 
-**Used by:**
-- `pkg/editor/`: Manages EDITOR variable
-- `pkg/terminal/`: Manages TERMINAL variable (but actual default is xdg-terminals.list)
-- Future packages needing persistent environment vars
+**Features:** window grouping by app_id with badge counts; active-first/last
+ordering; active-window title with auto-truncation; signal-driven updates
+(`SIGRTMIN+12`) from `hoopoo-niri-event-stream`; performance-optimized filter
+hierarchy (ignore-list → active-only → all-outputs); lazy workspace queries;
+multi-monitor support; vertical orientation; click-to-focus; middle-click-close;
+custom tooltips.
 
-**Note:** TERMINAL variable is set to `xdg-terminal-exec` (static), actual terminal selection managed via `~/.local/share/applications/xdg-terminals.list`
-
-### **uwsm Status:**
-
-**Completely removed** - Hoopoo no longer depends on uwsm for environment management:
-- ✅ PATH: Handled by /etc/profile.d/hoopoo.sh (login shells)
-- ✅ HOOPOO_PATH: Handled by environment.d (systemd) + /etc/profile.d/ (shells)
-- ✅ EDITOR/TERMINAL: Handled by environment.d + pkg/system/env
-- ✅ mise: Handled by default/bash/init (user-specific)
-
-**Old uwsm files:**
-- `~/.config/uwsm/env` → Disabled (.env.disabled)
-- `~/.config/uwsm/default` → Obsolete (only had commented screenshot paths)
-
-
-
-### Waybar Taskbar CFFI Module (`lib/waybar/taskbar/`)
-
-Custom waybar module for Niri compositor with advanced features.
-
-**Features:**
-- Window grouping by app_id with badge counts
-- Active window ordering (active-first/active-last)
-- Active window title display with auto-truncation
-- Signal-driven updates (SIGRTMIN+12) via hoopoo-niri-event-stream
-- Performance-optimized filter hierarchy (ignore-list → active-only → all-outputs)
-- Lazy workspace queries (only when needed)
-- Multi-monitor support (all-outputs filter)
-- Vertical bar orientation support
-- Click-to-focus, middle-click-to-close
-- Tooltips with custom format
-
-**Build & Install:**
+**Build & install:**
 ```bash
 cd lib/waybar/taskbar
-make                    # Builds to ~/.local/share/hoopoo-build/lib/waybar/
-make install-system     # Installs to /usr/lib/hoopoo/ (requires sudo)
+make                 # builds to ~/.local/share/hoopoo-build/lib/waybar/
+make install-system  # installs to /usr/lib/hoopoo/ (requires sudo)
 ```
 
-**Configuration (waybar config.jsonc):**
+**Config (`config.jsonc`):**
 ```json
 "cffi/taskbar": {
   "module_path": "/usr/lib/hoopoo/hoopoo-waybar-taskbar.so",
-  "orientation": "horizontal",  // or "vertical" for vertical bars
+  "orientation": "horizontal",
   "max-icons": 15,
   "icon-size": 18,
   "group-windows": true,
@@ -913,19 +516,457 @@ make install-system     # Installs to /usr/lib/hoopoo/ (requires sudo)
 }
 ```
 
-**CSS Styling:**
+**CSS:**
 ```css
-#taskbar button { }              /* All window buttons */
-#taskbar button.active { }       /* Active window button */
-#taskbar #active-title { }       /* Active window title label */
+#taskbar button { }          /* all window buttons */
+#taskbar button.active { }   /* active window button */
+#taskbar #active-title { }   /* active-window title label */
 ```
 
-**Signal Integration:**
-- hoopoo-niri-event-stream sends SIGRTMIN+12 on window/workspace changes
-- Module filters updates by signal number (configurable via "signal" option)
-- RT signal offsets: +12 for taskbar (valid range: 1-30, SIGRTMIN=34)
+**Signals:** `hoopoo-niri-event-stream` sends `SIGRTMIN+12` on window/workspace
+changes; the module filters by its configured `signal` (RT offsets valid range
+1–30, `SIGRTMIN`=34).
 
-**Performance:**
-- Filter hierarchy: ignore-list (O(1) set) → active-only (O(1) bool) → all-outputs (lazy query)
-- Workspace query only called when windows pass cheap filters AND all-outputs=false
-- Widget reuse: buttons/overlays/badges reused across updates (no recreation)
+**Performance:** filter hierarchy (O(1) set → O(1) bool → lazy query); workspace
+query only when windows pass cheap filters and `all-outputs=false`; widgets
+(buttons/overlays/badges) reused across updates.
+
+### 7.6 Floating Window System
+
+Two cooperating pieces:
+
+- **`hoopoo-niri-window-floating-toggle`** — toggles between scrolling and
+  floating layouts, writing state to
+  `~/.local/state/hoopoo/toggles/niri/floating-layout.kdl` (file present =
+  floating, absent = scrolling). Uses `niri.DoScreenTransition(250)` for a
+  smooth transition. When enabling floating it resizes any window larger than
+  **70% of the screen dimensions** down to fit (aspect-ratio preserved, minimal
+  reduction only — never a fixed amount).
+- **`hoopoo-niri-event-stream`** — floating-window handler positions new
+  floating windows.
+
+**Positioning behavior:**
+- **Single** floating window on the **focused** workspace → stays centered (no
+  movement), but is still resized if needed.
+- **2nd+** floating windows → randomized position within safe bounds.
+- Uses the *current* set of floating windows on the focused workspace (queried
+  live) — not a first-seen counter — so closing the first app and opening
+  another keeps the new one centered.
+- `safeMargin` = 5px; `topBarReserve` = 38px.
+
+**Scale awareness:** screen dimensions are cached and invalidated on
+`OutputsChanged` **and** `WindowLayoutsChanged` (the latter fires on scale
+changes). Positions from niri are in **physical pixels**; convert with the
+current scale when reasoning in logical units.
+
+**Ignore rules** (via `pkg/system/pattern/`): `org.hoopoo.X` apps (not `.tile`
+variants), PiP windows by title, system dialogs, mpv, calculator.
+
+**Performance:** screen cache, workspace counts in memory, direct JSON parsing,
+no subprocess calls per window (~2–4ms per window).
+
+**Menu integration:** Appearance → Windows → Floating Layout (conditional icon).
+
+### 7.7 Environment Management
+
+Hoopoo uses a multi-layer environment system following Arch standards,
+completely independent of uwsm.
+
+**Layers (development mode):**
+
+1. **`/etc/profile.d/hoopoo.sh`** (system-wide, login shells)
+   - Adds `~/.local/share/hoopoo/bin` to PATH; sets `HOOPOO_PATH`.
+   - Follows Arch convention (like `perlbin.sh`, `flatpak.sh`).
+   - **Temporary:** removed after single-binary migration.
+2. **`~/.config/environment.d/90-hoopoo.conf`** (systemd user environment)
+   - `HOOPOO_PATH=$HOME/.local/share/hoopoo` (dev mode), `EDITOR=nvim`,
+     `TERMINAL=xdg-terminal-exec`.
+   - Loaded by the systemd environment generator at login.
+   - **Permanent:** `HOOPOO_PATH` needed even after single-binary.
+3. **`default/bash/envs`** (bash-specific)
+   - `SUDO_EDITOR="$EDITOR"`, `BAT_THEME`, `MANPAGER`.
+   - No PATH / HOOPOO_PATH duplication (handled by layers 1–2).
+4. **`default/bash/init`** (shell init)
+   - `eval "$(mise activate bash)"`, `starship`, `zoxide`, `fzf` integrations.
+
+**Why it works:**
+
+```
+Login shells (SSH, terminals):
+  /etc/profile → profile.d/hoopoo.sh (PATH, HOOPOO_PATH)
+    → ~/.bashrc → default/bash/envs → default/bash/init (mise)
+
+GUI apps, systemd services:
+  systemd user session → environment.d/90-hoopoo.conf (HOOPOO_PATH, EDITOR, TERMINAL)
+
+Interactive shells:
+  ~/.bashrc → default/bash/rc → default/bash/envs → default/bash/init
+```
+
+**After single-binary migration (§16):**
+1. Delete `/etc/profile.d/hoopoo.sh` (binary in `/usr/bin`).
+2. Set `HOOPOO_PATH=/usr/share/hoopoo` in `environment.d/90-hoopoo.conf`.
+3. Keep `default/bash/envs` and `default/bash/init` as-is.
+
+**Variable management (`pkg/system/env`):** hybrid for performance —
+`env.Get(key)` checks process env → file → systemctl only if different (8.6μs
+fast path); `env.Set(key, value)` updates `90-hoopoo.conf` + systemctl;
+`env.SetMultiple(vars)` batches. ≈546× faster than always calling systemctl
+(8.6μs vs 4.7ms). Used by `pkg/editor/` (EDITOR) and `pkg/terminal/` (TERMINAL;
+actual default is `xdg-terminals.list`).
+
+**uwsm status:** completely removed. PATH and HOOPOO_PATH handled by
+profile.d + environment.d; EDITOR/TERMINAL by environment.d + `pkg/system/env`;
+mise by `default/bash/init`. Old `~/.config/uwsm/env` is disabled
+(`.env.disabled`) and `~/.config/uwsm/default` is obsolete.
+
+---
+
+# Part III — Development
+
+## 8. Build System
+
+- **External build directory:** `~/.local/share/hoopoo-build/` (outside the repo).
+- `make go` — build Go binaries to `hoopoo-build/bin/`.
+- `make qt` — build Qt binary (shadow build, no in-source artifacts).
+- `make all` — build both Go and Qt.
+- `make install` — install binaries to `~/.local/share/hoopoo/bin/` (user PATH).
+- `make install-qt` — fast iteration: rebuild + install Qt only.
+- `make clean` — remove the entire build directory.
+- Build artifacts never touch the source tree (`.gitignore`).
+- **Waybar taskbar module:** `lib/waybar/taskbar/` → `hoopoo-build/lib/waybar/`,
+  installs to `/usr/lib/hoopoo/` (system-wide).
+- **Stripping:** `-ldflags="-s -w"` for smaller binaries.
+
+**Module/paths:** module path is `hoopoo` (was `hoopoo.net`); commands call each
+other via the dispatcher `exec.Command("hoopoo", group, command, ...)`.
+
+## 9. Go Migration Workflow
+
+For each command being ported:
+
+### 9.1 Analysis
+1. Read the Hoopoo bash implementation in `hoopoo-bash/bin/hoopoo-<command>`.
+2. Read the Omarchy bash implementation (`omarchy-repos/omarchy/bin/...`) if it
+   exists.
+3. Compare and identify: edge cases Omarchy handles, better algorithms, hardware
+   compatibility (Apple Silicon, Chromebooks, Framework), multi-device scenarios
+   (batteries, monitors, audio sinks).
+4. **Choose the better approach** — prefer Omarchy's robustness when it handles
+   more edge cases.
+
+### 9.2 Implementation
+1. Put reusable logic in `pkg/` (use sub-packages for organization).
+2. Keep `cmd/hoopoo-<command>/main.go` minimal (~15–30 lines).
+3. Short function names (`battery.IsPresent()`, not `BatteryIsPresent()`).
+4. Commands call each other via the dispatcher.
+5. Use goroutines only where beneficial (§10).
+6. Optimize: cache expensive lookups, minimize allocations, prefer direct system
+   calls (sysfs > upower, PipeWire > pulseaudio).
+
+### 9.3 Verification
+1. Build: `make all`.
+2. Copy to test env: `cp bin/hoopoo-* ~/.local/share/hoopoo/bin/` and
+   `cp -r cmd/hoopoo-* ~/.local/share/hoopoo/cmd/`.
+3. Run bash and Go side-by-side with identical inputs; outputs must match
+   exactly (unless fixing a known bug).
+4. Test edge cases: no hardware, multiple devices, missing sysfs files, invalid
+   input.
+5. Only proceed to benchmarks when output is identical.
+
+### 9.4 Benchmark
+1. `hyperfine --warmup 3 --runs 50`.
+2. Compare bash vs Go; document speedup and memory.
+3. Confirm no regressions.
+
+### 9.5 Final review
+Re-read the Go code (`cmd/` + `pkg/`) looking for: missed concurrency, logic /
+off-by-one bugs, missing error handling, unnecessary allocations, hardcoded
+paths, unhandled edge cases, extractable duplication. Apply fixes; rebuild and
+re-benchmark if significant.
+
+### 9.6 Integration
+1. Update the `Makefile` to build the new command.
+2. Build and copy to the test environment.
+3. Verify with `hoopoo commands --check`.
+4. Test through the dispatcher: `hoopoo <group> <command>`.
+5. Commit to `go` with a descriptive message.
+
+## 10. Goroutine Guidelines
+
+**Use goroutines for:** parallel independent sysfs reads; concurrent
+multi-device queries; parallel D-Bus calls; watch/monitor event loops.
+
+**Avoid goroutines for:** single file reads; sequential ops with dependencies;
+one-shot commands; simple transformations.
+
+```go
+type result struct {
+  value int
+  err   error
+}
+
+ch := make(chan result, len(files))
+for _, file := range files {
+  go func(f string) {
+    val, err := readInt(f)
+    ch <- result{val, err}
+  }(file)
+}
+
+for range files {
+  r := <-ch
+  // handle result
+}
+```
+
+## 11. Code Style
+
+**Bash style:**
+- Two-space indentation, no tabs.
+- `[[ ]]` for string/file tests, `(( ))` for numeric tests.
+- Don't quote variables inside `[[ ]]`; quote string literals when comparing.
+- Prefer `(( count < 50 ))` over `[[ $count -lt 50 ]]`.
+- Quote paths with spaces rather than escaping.
+- Shebangs: `#!/bin/bash` (never `#!/usr/bin/env bash`).
+- Scripts under `install/` and `migrations/` may omit shebangs (sourced).
+
+**Go style:**
+- Two spaces for indentation.
+- Short, clear names without package stuttering; no `Get` prefixes
+  (`Level()`, not `GetLevel()`).
+- One-line package comments only; minimal comments in `cmd/` (just metadata).
+
+> Full bash conventions (command naming, metadata, install scripts, migrations)
+> also live in `AGENTS.md` and remain authoritative for those workflows.
+
+## 12. Success Criteria
+
+A command port is complete when:
+- ✅ Output matches the bash version exactly (or fixes a known bug).
+- ✅ All edge cases tested and handled.
+- ✅ Benchmarks show significant speedup (>2×).
+- ✅ Final code review completed with no issues found.
+- ✅ Goroutines used where beneficial.
+- ✅ Works through the dispatcher in the test environment.
+
+---
+
+# Part IV — Status
+
+> **This is the living section.** Update it every time work completes. Keep the
+> counts and checkmarks current; move detail into Parts II/III when it becomes
+> stable knowledge.
+
+## 13. Migration Status
+
+**Completed command groups:**
+
+| Group | Commands |
+| --- | --- |
+| `battery-*` | present, remaining, monitor |
+| `hw-*` | 21 (detection, GPU checks, input devices, monitor recovery, cleanup) |
+| `niri-*` | 15 (monitor control, window management, toggle utilities, event stream, floating layout) |
+| `toggle-*` | touchpad, touchscreen, generic toggle utilities |
+| `notification-*` | send, dismiss (`send -p` drives the progress system) |
+| `version-*` | version, branch, pkgs |
+| `restart-*` | 17 (mako, niri, waybar, swayosd, …) |
+| `refresh-*` | 14 (config refresh utilities) |
+| `launch-*` | 15 (launchers with focus logic, walker integration) |
+| `font-*` | current, list, set |
+| `menu-*` | menu, keybindings, tmux-keybindings (see §14) |
+| `sudo-reset` | reset faillock |
+| `capture-*` | screenshot (satty), screenrecord (webcam), text OCR, color picker, transcode |
+| `share-*` | clipboard, file, folder (LocalSend + portal picker) |
+| `transcode` | picture/video transcoding + portal picker |
+| `file-select` | native file/folder picker (XDG portal) |
+| `default-*` | browser, terminal, editor |
+| `hibernation-*` | available, setup, remove |
+| `setup-*` | dns, security-fingerprint, security-fido2 |
+| `voxtype-install` | install/configure Voxtype dictation (gum confirm) |
+
+**Total:** 134 Go commands migrated.
+
+## 14. Menu Status
+
+`hoopoo-menu` is the largest single port and is **IN PROGRESS**.
+
+### 14.1 Completed menus
+Main, Learn, Trigger, Reminder, Capture, Screenshot, Screenrecord, Webcam, Share,
+Toggles, Hardware, Appearance, Windows, TopBar, WaybarPosition, Font, Setup
+(complete with Keybindings/Input), Monitors, MonitorScale, MonitorResolution,
+MonitorTransform, PowerProfile, SystemSleep, Defaults (Browser/Terminal/Editor),
+Security, Config, System, **Install** (complete).
+
+### 14.2 Install menu — COMPLETE
+- ✅ Package — direct pipe (`pacman -Slq | fzf`).
+- ✅ AUR — direct pipe (`yay -Slqa | fzf`).
+- ✅ Flatpak.
+- ✅ Web App — `hoopoo-webapp-install` (gum prompts, icon download, desktop file).
+- ✅ TUI — `hoopoo-tui-install` (gum prompts, float/tile selection, desktop file).
+- ✅ Development — `hoopoo-install-dev-env` (19 languages), `hoopoo-install-docker-dbs` (6 DBs).
+- ✅ Editor — 7 editors (VSCode, Cursor, Zed, Sublime, Helix, Vim, Emacs).
+- ✅ Terminal — 4 terminals (Alacritty, Foot, Ghostty, Kitty).
+- ✅ Browser — 6 browsers (Chrome, Edge, Brave, Brave Origin, Firefox, Zen).
+- ✅ AI — 4 items (Dictation via `hoopoo-voxtype-install`, LM Studio, Ollama with GPU detect, Crush).
+- ❌ Service — **REMOVED** (niche/manual installs).
+- ❌ Style — **REMOVED** (not migrating).
+- ❌ Gaming — **REMOVED** (not for a resource-limited productivity system).
+- ❌ Windows — **REMOVED** (same reason).
+
+**Chromium Google Account OAuth:** enabled by default at install
+(`install/config/chromium-google-account.sh`, runs after `config.sh`); adds OAuth
+credentials for sync. "Stay signed out" remains available (non-invasive).
+
+### 14.3 Setup menu — COMPLETE (10 items, optimized for walker)
+Audio, Wifi, Bluetooth, Monitors (resolution/scale/transform), Power Profile
+(`powerprofilesctl`), System Sleep (suspend toggle, hibernation setup/remove),
+Defaults (Browser/Terminal/Editor), DNS (`hoopoo-setup-dns` in floating
+terminal), Security (fingerprint, fido2 in floating terminal), Advanced
+(edit configs + restart services).
+
+**Advanced menu:** Niri (submenu: autostart, input, keybindings, looknfeel,
+monitors, window-rules), plus Swayidle, Hyprlock, Swayosd, Walker, Waybar,
+Compose Shortcuts.
+
+**Menu improvements made:**
+- Keybindings & Input moved from Setup top-level → Advanced → Niri.
+- Monitors "Edit Config" moved → Advanced → Niri → Monitors.
+- Setup kept at exactly 10 items (no scroll in walker; max ~11 supported).
+- All Niri configs centralized under Advanced → Niri.
+
+### 14.4 Remove menu — TODO (all placeholders)
+Every item is currently `echo "TODO: ..."`:
+- Package, Web App, TUI, Development, Browser, Preinstalls,
+  Dictation (conditional), Security (conditional).
+- **Requirement:** port from the existing bash `remove` implementation and
+  **must** use the fzf-launch pattern used by pkg install. (A prior splash-screen
+  issue cost ~18 hours of debugging — avoid it.)
+
+### 14.5 Update menu — TODO (placeholder)
+Single "Not implemented yet" item.
+
+### 14.6 Floating Window System — COMPLETE
+See [§7.6](#76-floating-window-system) for the design. Menu entry:
+Appearance → Windows → Floating Layout (conditional icon showing current mode).
+
+## 15. TODO Summary
+
+1. **Remove menu** — implement all 8 items using the fzf-launch pattern (§14.4).
+2. **Update menu** — implement (§14.5).
+3. Continue migrating remaining bash commands to Go and mark groups complete in §13.
+4. Keep §13/§14 counts and checkmarks current as work lands.
+
+---
+
+# Part V — Plans & Reference
+
+## 16. Single Binary Migration Plan
+
+**Final-phase goal:** after all bash scripts are migrated and tested, consolidate
+into a single `hoopoo` binary.
+
+**Before (multi-binary):** ~38 standalone binaries × 2–5MB ≈ 100–200MB total.
+**After (single binary):** one `hoopoo`, ~5–10MB.
+
+**Steps:**
+1. **Rename `cmd/` dirs**, drop the `hoopoo-` prefix
+   (`cmd/hoopoo-notification-send/` → `cmd/notification-send/`).
+2. **Convert `main()` → `Run(args []string)`**:
+   ```go
+   // Before: package main; func main() { args := os.Args[1:] ... }
+   // After:  package notification_send; func Run(args []string) { ... }
+   ```
+3. **Create a smart dispatcher** (`main.go` at repo root) that auto-discovers
+   packages in `cmd/`, converts space-separated args to routes
+   (`notification send` → `notification_send.Run()`), supports multi-level
+   commands, and parses metadata for help.
+4. **Build:**
+   ```bash
+   go build -ldflags="-s -w" -o bin/hoopoo main.go
+   ```
+
+**Benefits:** 90–95% smaller; no exec overhead between commands (10–100× faster
+for chained ops); single-file distribution; one binary to build/test/version;
+native space-separated routing.
+
+**Timeline:** Phase 1 (current) migrate & test; Phase 2 verify all ~282 commands
+with multi-binary; Phase 3 consolidate (1–2 hours, mostly mechanical).
+
+**Notes:** keep the bash dispatcher during migration; space-separated format
+already matches the target; packages use underscores, dirs keep dashes.
+
+## 17. Critical Rules & Pitfalls
+
+### 17.1 Never block on pkill
+
+```bash
+# ✅ returns immediately
+pkill -f "pattern" 2>/dev/null || true
+
+# ✅ with verification
+if pgrep -f "pattern" >/dev/null 2>&1; then
+  pkill -f "pattern" 2>/dev/null
+fi
+sleep 1  # optional wait after kill
+
+# ❌ can hang indefinitely
+pkill -f "pattern" && sleep 1
+```
+
+Always use `|| true` or a conditional guard so a non-existent process can't
+block execution.
+
+### 17.2 Never suppress build output
+
+```bash
+# ✅ see everything
+make qt
+make install-qt
+
+# ❌ hides errors/warnings
+make qt 2>&1 | tail -10
+make qt 2>&1
+```
+
+C++ compilation reports errors poorly-placed; **always review the full build log.
+No `2>&1`, no piping, no filtering.**
+
+### 17.3 Terminal prompts use gum, not Qt
+
+Inside a (floating) terminal, use `gum confirm` with stdin/stdout/stderr wired
+up — exactly like the dev-env installers:
+
+```go
+cmd := exec.Command("gum", "confirm", "message")
+cmd.Stdin = os.Stdin
+cmd.Stdout = os.Stdout
+cmd.Stderr = os.Stderr
+if err := cmd.Run(); err != nil { os.Exit(0) } // cancelled
+```
+
+Qt confirm is for GUI contexts, not terminal prompts.
+
+## 18. API Quick Reference
+
+- **Paths:** `paths.State()`, `paths.Hoopoo()`, `paths.Runtime()`,
+  `paths.UserConfig()`.
+- **Toggle:** `toggle.Enabled/Disabled/Clear/Write`; niri wrappers
+  `niri.StateEnabled/Disabled`, `niri.ClearState`, `niri.WriteState` (§7.1).
+- **Notification:** `notification.Send/SendWithID/SendAndWaitForAction`;
+  progress `StartProgress/SendProgressUpdate/CompleteProgress` (§7.2).
+- **Files:** `portal.SelectFiles(...)` or `hoopoo file select ...` (§7.3).
+- **Niri:** `niri.GetWindows`, `GetFocusedOutputInfo`, `SetWindowSize`,
+  `MoveFloatingWindow`, `DoScreenTransition`, `EventStream`.
+- **Process:** `process.IsRunning`, `Kill`, `KillForce`, `KillByPattern`,
+  `Start`, `SendSignal` (RT signals supported), `SendSignalPattern`.
+- **Patterns:** `pkg/system/pattern` — regex (`r^...$`), wildcard (`*`), exact;
+  matches app-id and title.
+- **Environment:** `env.Get/Set/SetMultiple` (§7.7).
+
+**Common patterns:**
+- Resolve paths with `paths.*` (never hardcode).
+- Use the portal for interactive file/folder selection.
+- Call Hoopoo binaries via the dispatcher from `cmd/`.
+- Put reusable logic in `pkg/`; keep `cmd/` entry points tiny.
+- Commands are modular and call each other, designed for eventual single-binary consolidation.
