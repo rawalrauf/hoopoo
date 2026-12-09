@@ -28,11 +28,9 @@ func main() {
 
 		contentStr := string(content)
 
-		// Only include TUIs (Exec contains hoopoo launch tui or legacy dashed format)
+		// Only include TUIs (Exec contains hoopoo launch tui or hoopoo launch or focus tui)
 		if strings.Contains(contentStr, "hoopoo launch tui") ||
-		   strings.Contains(contentStr, "hoopoo-launch-tui") ||
-		   strings.Contains(contentStr, "hoopoo launch or focus tui") ||
-		   strings.Contains(contentStr, "hoopoo-launch-or-focus-tui") {
+		   strings.Contains(contentStr, "hoopoo launch or focus tui") {
 			tuiFiles = append(tuiFiles, file)
 		}
 	}

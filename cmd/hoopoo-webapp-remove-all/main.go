@@ -35,11 +35,8 @@ func main() {
 		}
 
 		// Only include webapps (Exec contains hoopoo launch webapp or hoopoo webapp handler)
-		// Also check legacy dashed format for existing installations
 		if strings.Contains(contentStr, "hoopoo launch webapp") || 
-		   strings.Contains(contentStr, "hoopoo-launch-webapp") ||
-		   strings.Contains(contentStr, "hoopoo webapp handler") ||
-		   strings.Contains(contentStr, "hoopoo-webapp-handler") {
+		   strings.Contains(contentStr, "hoopoo webapp handler") {
 			webappFiles = append(webappFiles, file)
 		}
 	}
