@@ -10,7 +10,6 @@ import (
 )
 
 func Run(hookName string, args ...string) error {
-  hookPath := filepath.Join(paths.Bin(), "hoopoo-hook")
-  hookArgs := append([]string{hookName}, args...)
-  return exec.Command(hookPath, hookArgs...).Run()
+  hookArgs := append([]string{"hook", hookName}, args...)
+  return exec.Command("hoopoo", hookArgs...).Run()
 }

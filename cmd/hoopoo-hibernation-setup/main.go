@@ -195,7 +195,7 @@ func main() {
 	}
 
 	if !force && !noRebuild && gumConfirm("Reboot to enable hibernation?") {
-		exec.Command("hoopoo-system-reboot").Run()
+		exec.Command("hoopoo", "system", "reboot").Run()
 	}
 }
 

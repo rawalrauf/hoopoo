@@ -238,17 +238,33 @@ exec.Command("hoopoo", "notification", "send", ...)
 exec.Command("hoopoo", "launch", "or", "focus", ...)
 exec.Command("hoopoo", "niri", "toggle", "disabled", ...)
 exec.Command("hoopoo", "swayosd", "kbd", "brightness", ...)
+exec.Command("hoopoo", "qt", "confirm", ...)
+exec.Command("hoopoo", "system", "reboot")
+exec.Command("hoopoo", "hook", "post-sleep")
 
-// ❌ Wrong
-exec.Command("hoopoo", "notification-send", ...)
-exec.Command("hoopoo", "launch-or-focus", ...)
-exec.Command("hoopoo", "niri-toggle-disabled", ...)
-exec.Command("hoopoo", "swayosd", "kbd-brightness", ...)
+// ❌ Wrong - NEVER use dashed binary names
+exec.Command("hoopoo-notification-send", ...)
+exec.Command("hoopoo-launch-or-focus", ...)
+exec.Command("hoopoo-qt", "confirm", ...)
+exec.Command("hoopoo-system-reboot")
+exec.Command("hoopoo-hook", "post-sleep")
 ```
+
+**CRITICAL:** Never call `hoopoo-*` binaries directly in Go code. Always use
+`exec.Command("hoopoo", ...)` with space-separated args. This is mandatory because:
+1. After single-binary migration, dashed binaries won't exist
+2. All code calling `hoopoo-*` will break
+3. The dispatcher handles routing to the correct command
 
 **Why:** the bash dispatcher converts spaces to dashes when locating binaries
 (`hoopoo notification send` → `hoopoo-notification-send`). This prepares for the
 single-binary migration, where subcommands are naturally space-separated.
+
+**Exceptions:**
+- Self-referencing commands (e.g., `hoopoo-pkg-flatpak-install --list` calling itself)
+- Systemd unit names (e.g., `hoopoo-reminder-*.timer`)
+- File/directory names (e.g., `/tmp/hoopoo-progress/`)
+- Searching strings in files (e.g., checking desktop files for "hoopoo-launch-webapp")
 
 - **Usage messages:** always show space-separated format:
   `Usage: hoopoo notification send <headline> [description]`.
