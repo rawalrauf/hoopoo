@@ -260,10 +260,10 @@ single-binary migration, where subcommands are naturally space-separated.
 
 **Exceptions:**
 - **`hoopoo-qt`** - separate C++ binary with its own dispatcher (not migrated to Go)
-- Self-referencing commands (e.g., `hoopoo-pkg-flatpak-install --list` calling itself)
 - Systemd unit names (e.g., `hoopoo-reminder-*.timer`)
 - File/directory names (e.g., `/tmp/hoopoo-progress/`)
-- Searching strings in files (e.g., checking desktop files for "hoopoo-launch-webapp")
+- Searching strings in OLD desktop files created by bash (e.g., `"hoopoo-launch-webapp"`)
+  - Note: NEW desktop files use space-separated format (`hoopoo launch webapp`)
 
 - **Usage messages:** always show space-separated format:
   `Usage: hoopoo notification send <headline> [description]`.
