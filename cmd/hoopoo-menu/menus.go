@@ -1014,22 +1014,25 @@ func RemoveMoreLanguagesMenu() []menu.MenuItem {
 }
 
 func RemoveBrowserMenu() []menu.MenuItem {
-  browsers := []struct{ icon, label, cmd string }{
-    {"󰊯", "Chrome", "chrome"},
-    {"󰇩", "Edge", "edge"},
-    {"󰖟", "Brave", "brave"},
-    {"󰖟", "Brave Origin", "brave-origin"},
-    {"󰈹", "Firefox", "firefox"},
-    {"󰖟", "Zen", "zen"},
+  browsers := []struct{ icon, label, cmd, pkg string }{
+    {"󰊯", "Chrome", "chrome", "google-chrome"},
+    {"󰇩", "Edge", "edge", "microsoft-edge-stable-bin"},
+    {"󰖟", "Brave", "brave", "brave-bin"},
+    {"󰖟", "Brave Origin", "brave-origin", "brave-origin-beta-bin"},
+    {"󰈹", "Firefox", "firefox", "firefox"},
+    {"󰖟", "Zen", "zen", "zen-browser-bin"},
   }
 
   var items []menu.MenuItem
   for _, b := range browsers {
-    items = append(items, menu.MenuItem{
-      Icon:   b.icon,
-      Label:  b.label,
-      Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove browser " + b.cmd}},
-    })
+    // Only show if installed
+    if exec.Command("hoopoo", "pkg", "present", b.pkg).Run() == nil {
+      items = append(items, menu.MenuItem{
+        Icon:   b.icon,
+        Label:  b.label,
+        Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove browser " + b.cmd}},
+      })
+    }
   }
   return items
 }
