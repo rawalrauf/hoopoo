@@ -134,43 +134,43 @@ since grown significantly.
 
 ### 4.2 Binary vs package usage (CRITICAL)
 
-- **NEVER call Hoopoo binaries from `pkg/`** — `pkg/` is pure logic only.
-- **In `cmd/`, prefer binaries over packages when a binary exists:**
-  - Use `exec.Command("hoopoo", "notification", "send", ...)` instead of
-    `notification.Send()`.
-  - Use `exec.Command("hoopoo", "restart", "waybar")` instead of direct
-    systemd calls.
-  - Use `exec.Command("hoopoo", "file", "select", ...)` for interactive file
-    picking instead of walker/fzf.
-  - Exception: when `pkg/` provides the *only* interface (e.g.
-    `niri.GetWindows()`, `font.Current()`, `portal.SelectFiles()`).
-- **Use packages directly for:**
-  - System infrastructure (paths, toggle, process, hooks).
-  - Complex operations with no binary equivalent (`niri.GetWindows`,
-    `niri.EventStream`).
-  - State-file operations (`toggle.Write`, `font.StateFile`).
-  - Reading configuration (`font.Current`, `walker` dimensions).
-  - Portal file selection when calling from a `pkg/` context.
-- **Rule:** `pkg/` may only call system tools (`fc-list`, `niri msg`,
-  `notify-send`), never Hoopoo binaries.
-- **Exception:** low-level operations that form the foundation for binaries may
-  use `pkg/` directly.
+**Priority order in `cmd/` (top to bottom):**
+
+1. **Prefer Hoopoo binaries** (if they exist)
+   - Use `exec.Command("hoopoo", "notification", "send", ...)`
+   - Use `exec.Command("hoopoo", "restart", "waybar")`
+   - Use `exec.Command("hoopoo", "file", "select", ...)`
+   
+2. **Fall back to packages** (if no binary exists)
+   - Use `font.Current()` (no `hoopoo font current` for internal use)
+   - Use `niri.GetWindows()` (no binary equivalent)
+   - Use `paths.Runtime()`, `toggle.Enabled()` (infrastructure)
+   
+3. **Last resort: create new logic**
+   - If reusable → create domain package (`pkg/battery/`, `pkg/hardware/`)
+   - If general-purpose → add to system package (`pkg/system/process/`, `pkg/system/paths/`)
+   - If one-off → keep in `cmd/` only
+
+**Rule:** `pkg/` may ONLY call system tools (`fc-list`, `niri msg`, `notify-send`), 
+NEVER Hoopoo binaries. This prevents circular dependencies and keeps packages pure.
 
 ```go
-// ✅ CORRECT in cmd/
+// ✅ CORRECT in cmd/ - prefer binary
 exec.Command("hoopoo", "notification", "send", "Title").Run()
 exec.Command("hoopoo", "restart", "waybar").Run()
 exec.Command("hoopoo", "file", "select", "--multiple").Output()
-fontName := font.Current()      // no binary equivalent; pkg is source
-dims := walker.Get()            // reading config, not executing an action
-paths, _ := portal.SelectFiles(...)
 
-// ✅ CORRECT in pkg/
-exec.Command("fc-list", ":spacing=100").Output()      // system tool
-exec.Command("niri", "msg", "action", "quit").Run()   // system tool
-exec.Command("notify-send", "Title").Run()            // system tool
+// ✅ CORRECT in cmd/ - no binary exists, use pkg
+fontName := font.Current()           // no binary for internal font query
+dims := walker.Get()                 // reading config
+paths, _ := portal.SelectFiles(...)  // no binary for portal
 
-// ❌ WRONG in pkg/
+// ✅ CORRECT in pkg/ - system tools only
+exec.Command("fc-list", ":spacing=100").Output()
+exec.Command("niri", "msg", "action", "quit").Run()
+exec.Command("notify-send", "Title").Run()
+
+// ❌ WRONG in pkg/ - never call hoopoo binaries
 exec.Command("hoopoo", "restart", "waybar").Run()
 exec.Command("hoopoo", "notification", "send").Run()
 exec.Command("hoopoo", "file", "select").Run()
