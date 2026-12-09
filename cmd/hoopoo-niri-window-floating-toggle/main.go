@@ -3,22 +3,75 @@ package main
 import (
 	"fmt"
 	"math"
+	"math/rand"
 	"os/exec"
 	"syscall"
 	"time"
 
 	"hoopoo/pkg/niri"
+	"hoopoo/pkg/system/pattern"
 	"hoopoo/pkg/toggle"
 )
 
 const toggleFile = "window-floating-enabled.kdl"
 const transparencyToggleFile = "transparency-disabled.kdl"
+const safeMargin = 35 // pixels per side
 
 const kdlContent = `prefer-no-csd false
 window-rule {
     open-floating true
 }
 `
+
+// Ignore list - apps that should never be toggled (stay in their current state)
+var ignoreRules = []pattern.Rule{
+	{AppID: `r^org\.hoopoo\.[^.]+$`},  // org.hoopoo.X (single segment, excludes .tile apps)
+	{AppID: "hoopoo-qt.*"},
+	{AppID: "xdg-desktop-portal-gtk"},
+	{AppID: "polkit-gnome-authentication-agent-1"},
+	{AppID: "org.gnome.Calculator"},
+	{AppID: "org.localsend.localsend_app"},
+	{AppID: "udiskie"},
+	{AppID: "mpv"},
+	{AppID: "at.yrlf.wl_mirror"},
+	{Title: `r(?i)^picture.?in.?picture$`},
+}
+
+// positionWindow randomly positions a floating window with safe margins
+func positionWindow(windowID, width, height, screenWidth, screenHeight int) {
+	// Calculate available space (screen minus margins on both sides)
+	availableWidth := screenWidth - (safeMargin * 2)
+	availableHeight := screenHeight - (safeMargin * 2)
+
+	// Check which axes can move
+	canMoveX := width <= availableWidth
+	canMoveY := height <= availableHeight
+
+	// Position on X axis
+	if canMoveX {
+		maxMoveX := availableWidth - width
+		safeX := safeMargin
+		if maxMoveX > 0 {
+			safeX = safeMargin + rand.Intn(maxMoveX+1)
+		}
+		exec.Command("niri", "msg", "action", "move-floating-window",
+			"--id", fmt.Sprint(windowID),
+			"--x", fmt.Sprint(safeX)).Run()
+	}
+
+	// Position on Y axis
+	if canMoveY {
+		maxMoveY := availableHeight - height
+		safeY := safeMargin
+		if maxMoveY > 0 {
+			safeY = safeMargin + rand.Intn(maxMoveY+1)
+		}
+		exec.Command("niri", "msg", "action", "move-floating-window",
+			"--id", fmt.Sprint(windowID),
+			"--y", fmt.Sprint(safeY)).Run()
+	}
+}
+
 
 func main() {
 	// Trigger smooth screen transition at the start
@@ -35,6 +88,12 @@ func main() {
 		}
 
 		for _, w := range windows {
+			// Skip windows in ignore rules (system apps, presentation terminals, PiP, etc.)
+			if pattern.MatchAny(w.AppID, w.Title, ignoreRules) {
+				continue
+			}
+
+			// Only toggle floating windows (tile them)
 			if w.IsFloating {
 				if w.Layout.WindowSize[0] <= 0 || w.Layout.WindowSize[1] <= 0 {
 					continue
@@ -113,6 +172,11 @@ func main() {
 
 		// Float each window and resize if too large (only if coming from scrolling mode)
 		for _, w := range windows {
+			// Skip windows in ignore rules (system apps, presentation terminals, PiP, etc.)
+			if pattern.MatchAny(w.AppID, w.Title, ignoreRules) {
+				continue
+			}
+
 			// Validate dimensions
 			windowWidth := w.Layout.WindowSize[0]
 			windowHeight := w.Layout.WindowSize[1]
@@ -121,8 +185,10 @@ func main() {
 				continue
 			}
 
-			// Float the window first (this is a toggle, so it will float if tiled, do nothing if already floating)
-			niri.FloatWindow(w.ID)
+			// Float the window (only toggles tiled windows, skips already floating)
+			if !w.IsFloating {
+				niri.FloatWindow(w.ID)
+			}
 
 			// Only resize if window was NOT already floating (i.e., it's coming from scrolling mode)
 			// If window was already floating, skip resize to avoid shrinking on each toggle
@@ -139,6 +205,9 @@ func main() {
 				// Safety check: dimensions should be reasonable
 				if newWidth > 0 && newHeight > 0 && newWidth <= screenWidth && newHeight <= screenHeight {
 					niri.SetWindowSize(w.ID, newWidth, newHeight)
+
+					// Position the window after resizing
+					positionWindow(w.ID, newWidth, newHeight, screenWidth, screenHeight)
 				}
 			}
 		}

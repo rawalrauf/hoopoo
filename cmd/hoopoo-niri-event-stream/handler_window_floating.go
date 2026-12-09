@@ -8,10 +8,10 @@ import (
 	"math/rand"
 	"os"
 	"os/exec"
-	"strings"
 	"sync"
 
 	"hoopoo/pkg/niri"
+	"hoopoo/pkg/system/pattern"
 	"hoopoo/pkg/toggle"
 )
 
@@ -30,34 +30,6 @@ func NewFloatingWindowHandler() *FloatingWindowHandler {
 	return &FloatingWindowHandler{}
 }
 
-// matchesPattern checks if app-id matches a pattern (supports * wildcard)
-func matchesPattern(appID, pattern string) bool {
-	// No wildcard - exact match
-	if !strings.Contains(pattern, "*") {
-		return appID == pattern
-	}
-
-	// Wildcard patterns
-	if strings.HasSuffix(pattern, "*") {
-		prefix := strings.TrimSuffix(pattern, "*")
-		return strings.HasPrefix(appID, prefix)
-	}
-
-	if strings.HasPrefix(pattern, "*") {
-		suffix := strings.TrimPrefix(pattern, "*")
-		return strings.HasSuffix(appID, suffix)
-	}
-
-	// Middle wildcard: "prefix*suffix"
-	if idx := strings.Index(pattern, "*"); idx > 0 {
-		prefix := pattern[:idx]
-		suffix := pattern[idx+1:]
-		return strings.HasPrefix(appID, prefix) && strings.HasSuffix(appID, suffix)
-	}
-
-	return false
-}
-
 // Configuration constants
 const (
 	// Dimension threshold - windows smaller than this stay centered
@@ -68,16 +40,18 @@ const (
 	safeMargin = 35 // 35px per side = 70px total per axis
 )
 
-// Ignore list - apps that stay centered (supports wildcards: * matches any characters)
-var ignoreList = []string{
-	"org.hoopoo.*",
-	"hoopoo-qt.*",
-  "xdg-desktop-portal-gtk",
-  "mpv",
-  "udiskie",
-  "org.localsend.localsend_app",
-  "at.yrlf.wl_mirror",
-	"polkit-gnome-authentication-agent-1",
+// Ignore list - apps that stay centered
+var ignoreRules = []pattern.Rule{
+	{AppID: `r^org\.hoopoo\.[^.]+$`},  // org.hoopoo.X (single segment, excludes .tile apps)
+	{AppID: "hoopoo-qt.*"},
+	{AppID: "xdg-desktop-portal-gtk"},
+	{AppID: "mpv"},
+	{AppID: "udiskie"},
+	{AppID: "org.localsend.localsend_app"},
+	{AppID: "at.yrlf.wl_mirror"},
+	{AppID: "polkit-gnome-authentication-agent-1"},
+	{AppID: "org.gnome.Calculator"},
+	{Title: `r(?i)^picture.?in.?picture$`},
 }
 
 func (h *FloatingWindowHandler) getScreenDimensions() (int, int) {
@@ -169,6 +143,7 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 	windowID := int(idVal.(float64))
 
 	appID, _ := window["app_id"].(string)
+	title, _ := window["title"].(string)
 	isFloating, _ := window["is_floating"].(bool)
 
 	// Extract window dimensions from layout (use tile_size, not window_size)
@@ -214,12 +189,10 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 		return
 	}
 
-	// Skip if in ignore list (supports wildcards)
-	for _, pattern := range ignoreList {
-		if matchesPattern(appID, pattern) {
-			h.log("App matches ignore pattern %s, skipping", pattern)
-			return
-		}
+	// Skip if in ignore rules (supports app-id and title matching)
+	if pattern.MatchAny(appID, title, ignoreRules) {
+		h.log("Window matches ignore rule (app-id: %s, title: %s), skipping", appID, title)
+		return
 	}
 
 	// Skip if dimensions are small (likely dialog/overlay/popup)

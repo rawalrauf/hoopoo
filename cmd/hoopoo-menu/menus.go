@@ -259,6 +259,7 @@ func AppearanceMenu() []menu.MenuItem {
 
 // WindowsMenu - window appearance settings
 func WindowsMenu() []menu.MenuItem {
+  items := []menu.MenuItem{}
 
   if menu.IsFloatingEnabled() {
     items = append(items, menu.MenuItem{Icon: "󱂬", Label: menu.Checkmark("Floating Layout", true), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "window", "floating", "toggle"}}})
@@ -266,11 +267,11 @@ func WindowsMenu() []menu.MenuItem {
     items = append(items, menu.MenuItem{Icon: "", Label: menu.Checkmark("Scrolling Layout", true), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "window", "floating", "toggle"}}})
   }
 
-  items := []menu.MenuItem{
-    {Icon: "󰘇", Label: menu.Checkmark("Round Corners", menu.IsRoundCornersEnabled()), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "window", "roundcorners", "toggle"}}},
-    {Icon: "", Label: menu.Checkmark("Gaps", menu.IsGapsEnabled()), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "window", "gaps", "toggle"}}},
-    {Icon: "󰂵", Label: menu.Checkmark("Transparency", menu.IsTransparencyEnabled()), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "window", "transparency", "toggle"}}},
-  }
+  items = append(items,
+    menu.MenuItem{Icon: "󰘇", Label: menu.Checkmark("Round Corners", menu.IsRoundCornersEnabled()), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "window", "roundcorners", "toggle"}}},
+    menu.MenuItem{Icon: "", Label: menu.Checkmark("Gaps", menu.IsGapsEnabled()), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "window", "gaps", "toggle"}}},
+    menu.MenuItem{Icon: "󰂵", Label: menu.Checkmark("Transparency", menu.IsTransparencyEnabled()), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "window", "transparency", "toggle"}}},
+  )
 
   return items
 }
