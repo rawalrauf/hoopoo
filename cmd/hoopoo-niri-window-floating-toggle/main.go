@@ -75,7 +75,7 @@ func positionWindow(windowID, width, height, screenWidth, screenHeight int) {
 
 func main() {
 	// Trigger smooth screen transition at the start
-	exec.Command("niri", "msg", "action", "do-screen-transition", "--delay-ms", "250").Run()
+	niri.DoScreenTransition(250)
 
 	// Check if currently enabled
 	isEnabled := exec.Command("hoopoo", "niri", "toggle", "enabled", toggleFile).Run() == nil
