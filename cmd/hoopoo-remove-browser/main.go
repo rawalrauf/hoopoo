@@ -12,6 +12,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+
+	"hoopoo/pkg/browser"
 )
 
 func gumConfirm(message string) bool {
@@ -24,24 +26,13 @@ func gumConfirm(message string) bool {
 
 func setFallbackDefaultBrowser(browserDesktop string) {
 	// Get current default browser
-	cmd := exec.Command("xdg-settings", "get", "default-web-browser")
-	output, err := cmd.Output()
-	if err != nil {
+	currentBrowser, err := browser.GetDefault()
+	if err != nil || currentBrowser != browserDesktop {
 		return
 	}
 
-	currentBrowser := string(output)
-	if currentBrowser != browserDesktop+"\n" {
-		return
-	}
-
-	// Check if chromium is available as fallback
-	if exec.Command("which", "chromium").Run() == nil {
-		exec.Command("xdg-settings", "set", "default-web-browser", "chromium.desktop").Run()
-		exec.Command("xdg-mime", "default", "chromium.desktop", "x-scheme-handler/http").Run()
-		exec.Command("xdg-mime", "default", "chromium.desktop", "x-scheme-handler/https").Run()
-		exec.Command("xdg-mime", "default", "chromium.desktop", "text/html").Run()
-	}
+	// Set chromium as fallback
+	browser.SetDefault("chromium")
 }
 
 func main() {
@@ -50,54 +41,45 @@ func main() {
 		os.Exit(1)
 	}
 
-	browser := os.Args[1]
+	browserArg := os.Args[1]
 
-	// Display names for confirmation
-	displayNames := map[string]string{
-		"chromium":      "Chromium",
-		"chrome":        "Google Chrome",
-		"edge":          "Microsoft Edge",
-		"brave":         "Brave",
-		"brave-origin":  "Brave Origin",
-		"firefox":       "Firefox",
-		"zen":           "Zen Browser",
-	}
-
-	displayName := displayNames[browser]
-	if displayName == "" {
-		displayName = browser
+	// Get browser info from pkg/browser
+	browserInfo, ok := browser.SupportedBrowsers[browserArg]
+	if !ok {
+		fmt.Fprintf(os.Stderr, "Unknown browser: %s\n", browserArg)
+		os.Exit(1)
 	}
 
 	// Confirm removal
-	if !gumConfirm(fmt.Sprintf("Remove %s?", displayName)) {
+	if !gumConfirm(fmt.Sprintf("Remove %s?", browserInfo.Name)) {
 		os.Exit(0)
 	}
 
 	home := os.Getenv("HOME")
 
-	switch browser {
+	switch browserArg {
 	case "chromium":
 		fmt.Println("Removing Chromium...")
-		setFallbackDefaultBrowser("chromium.desktop")
+		setFallbackDefaultBrowser(browserInfo.DesktopID)
 		exec.Command("hoopoo", "pkg", "drop", "chromium").Run()
 
 	case "chrome":
 		fmt.Println("Removing Chrome...")
-		setFallbackDefaultBrowser("google-chrome.desktop")
+		setFallbackDefaultBrowser(browserInfo.DesktopID)
 		exec.Command("hoopoo", "pkg", "drop", "google-chrome").Run()
 		os.Remove(filepath.Join(home, ".config/chrome-flags.conf"))
 		exec.Command("sudo", "rm", "-f", "/etc/opt/chrome/policies/managed/color.json").Run()
 
 	case "edge":
 		fmt.Println("Removing Edge...")
-		setFallbackDefaultBrowser("microsoft-edge.desktop")
+		setFallbackDefaultBrowser(browserInfo.DesktopID)
 		exec.Command("hoopoo", "pkg", "drop", "microsoft-edge-stable-bin").Run()
 		os.Remove(filepath.Join(home, ".config/microsoft-edge-stable-flags.conf"))
 		exec.Command("sudo", "rm", "-f", "/etc/opt/edge/policies/managed/color.json").Run()
 
 	case "brave":
 		fmt.Println("Removing Brave...")
-		setFallbackDefaultBrowser("brave-browser.desktop")
+		setFallbackDefaultBrowser(browserInfo.DesktopID)
 		exec.Command("hoopoo", "pkg", "drop", "brave-bin").Run()
 		os.Remove(filepath.Join(home, ".config/brave-flags.conf"))
 
@@ -109,7 +91,7 @@ func main() {
 
 	case "brave-origin":
 		fmt.Println("Removing Brave Origin...")
-		setFallbackDefaultBrowser("brave-origin-beta.desktop")
+		setFallbackDefaultBrowser(browserInfo.DesktopID)
 		exec.Command("hoopoo", "pkg", "drop", "brave-origin-beta-bin").Run()
 		os.Remove(filepath.Join(home, ".config/brave-origin-beta-flags.conf"))
 
@@ -121,16 +103,16 @@ func main() {
 
 	case "firefox":
 		fmt.Println("Removing Firefox...")
-		setFallbackDefaultBrowser("firefox.desktop")
+		setFallbackDefaultBrowser(browserInfo.DesktopID)
 		exec.Command("hoopoo", "pkg", "drop", "firefox").Run()
 
 	case "zen":
 		fmt.Println("Removing Zen...")
-		setFallbackDefaultBrowser("zen.desktop")
+		setFallbackDefaultBrowser(browserInfo.DesktopID)
 		exec.Command("hoopoo", "pkg", "drop", "zen-browser-bin").Run()
 
 	default:
-		fmt.Fprintf(os.Stderr, "Unknown browser: %s\n", browser)
+		fmt.Fprintf(os.Stderr, "Unknown browser: %s\n", browserArg)
 		os.Exit(1)
 	}
 
