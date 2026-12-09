@@ -941,55 +941,67 @@ func RemoveMenu() []menu.MenuItem {
 
 // RemoveDevelopmentMenu - removal submenu matching install structure
 func RemoveDevelopmentMenu() []menu.MenuItem {
+  // Get all installed languages in one call
+  cmd := exec.Command("hoopoo", "remove", "dev-env", "--list-installed")
+  output, err := cmd.Output()
+  if err != nil {
+    return []menu.MenuItem{}
+  }
+
+  installed := make(map[string]bool)
+  for _, lang := range strings.Fields(string(output)) {
+    installed[lang] = true
+  }
+
   var items []menu.MenuItem
 
   // JavaScript submenu (if any JS runtime installed)
-  if hasJavaScriptRuntimes() {
+  if installed["node"] || installed["bun"] || installed["deno"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "JavaScript", Action: &menu.SubmenuAction{MenuFunc: RemoveJavaScriptMenu}})
   }
 
   // TypeScript (if installed)
-  if isDevEnvInstalled("typescript") {
+  if installed["typescript"] {
     items = append(items, menu.MenuItem{Icon: "󰛦", Label: "TypeScript", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env typescript"}}})
   }
 
   // Python
-  if isDevEnvInstalled("python") {
+  if installed["python"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "Python", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env python"}}})
   }
 
   // Java
-  if isDevEnvInstalled("java") {
+  if installed["java"] {
     items = append(items, menu.MenuItem{Icon: "󰬷", Label: "Java", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env java"}}})
   }
 
   // Go
-  if isDevEnvInstalled("go") {
+  if installed["go"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "Go", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env go"}}})
   }
 
   // Rust
-  if isDevEnvInstalled("rust") {
+  if installed["rust"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "Rust", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env rust"}}})
   }
 
   // PHP submenu (if any PHP component installed)
-  if hasPHPComponents() {
+  if installed["php"] || installed["laravel"] || installed["symfony"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "PHP", Action: &menu.SubmenuAction{MenuFunc: RemovePHPMenu}})
   }
 
   // Kotlin
-  if isDevEnvInstalled("kotlin") {
+  if installed["kotlin"] {
     items = append(items, menu.MenuItem{Icon: "󱈙", Label: "Kotlin", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env kotlin"}}})
   }
 
   // .NET/C#
-  if isDevEnvInstalled("dotnet") {
+  if installed["dotnet"] {
     items = append(items, menu.MenuItem{Icon: "", Label: ".NET/C#", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env dotnet"}}})
   }
 
   // More Languages submenu (if any more languages installed)
-  if hasMoreLanguages() {
+  if installed["dart"] || installed["ruby"] || installed["elixir"] || installed["zig"] || installed["scala"] || installed["clojure"] || installed["ocaml"] {
     items = append(items, menu.MenuItem{Icon: "󰗀", Label: "More Languages", Action: &menu.SubmenuAction{MenuFunc: RemoveMoreLanguagesMenu}})
   }
 
@@ -997,15 +1009,23 @@ func RemoveDevelopmentMenu() []menu.MenuItem {
 }
 
 func RemoveJavaScriptMenu() []menu.MenuItem {
+  // Get installed languages
+  cmd := exec.Command("hoopoo", "remove", "dev-env", "--list-installed")
+  output, _ := cmd.Output()
+  installed := make(map[string]bool)
+  for _, lang := range strings.Fields(string(output)) {
+    installed[lang] = true
+  }
+
   var items []menu.MenuItem
 
-  if isDevEnvInstalled("node") {
+  if installed["node"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "Node.js", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env node"}}})
   }
-  if isDevEnvInstalled("bun") {
+  if installed["bun"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "Bun", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env bun"}}})
   }
-  if isDevEnvInstalled("deno") {
+  if installed["deno"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "Deno", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env deno"}}})
   }
 
@@ -1013,15 +1033,23 @@ func RemoveJavaScriptMenu() []menu.MenuItem {
 }
 
 func RemovePHPMenu() []menu.MenuItem {
+  // Get installed languages
+  cmd := exec.Command("hoopoo", "remove", "dev-env", "--list-installed")
+  output, _ := cmd.Output()
+  installed := make(map[string]bool)
+  for _, lang := range strings.Fields(string(output)) {
+    installed[lang] = true
+  }
+
   var items []menu.MenuItem
 
-  if isDevEnvInstalled("php") {
+  if installed["php"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "PHP", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env php"}}})
   }
-  if isDevEnvInstalled("laravel") {
+  if installed["laravel"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "Laravel", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env laravel"}}})
   }
-  if isDevEnvInstalled("symfony") {
+  if installed["symfony"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "Symfony", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env symfony"}}})
   }
 
@@ -1029,27 +1057,35 @@ func RemovePHPMenu() []menu.MenuItem {
 }
 
 func RemoveMoreLanguagesMenu() []menu.MenuItem {
+  // Get installed languages
+  cmd := exec.Command("hoopoo", "remove", "dev-env", "--list-installed")
+  output, _ := cmd.Output()
+  installed := make(map[string]bool)
+  for _, lang := range strings.Fields(string(output)) {
+    installed[lang] = true
+  }
+
   var items []menu.MenuItem
 
-  if isDevEnvInstalled("dart") {
+  if installed["dart"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "Dart", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env dart"}}})
   }
-  if isDevEnvInstalled("ruby") {
+  if installed["ruby"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "Ruby", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env ruby"}}})
   }
-  if isDevEnvInstalled("elixir") {
+  if installed["elixir"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "Elixir", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env elixir"}}})
   }
-  if isDevEnvInstalled("zig") {
+  if installed["zig"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "Zig", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env zig"}}})
   }
-  if isDevEnvInstalled("scala") {
+  if installed["scala"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "Scala", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env scala"}}})
   }
-  if isDevEnvInstalled("clojure") {
+  if installed["clojure"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "Clojure", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env clojure"}}})
   }
-  if isDevEnvInstalled("ocaml") {
+  if installed["ocaml"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "OCaml", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env ocaml"}}})
   }
 
@@ -1091,58 +1127,3 @@ func SystemMenu() []menu.MenuItem {
 }
 
 
-// Development environment detection helpers
-func isDevEnvInstalled(lang string) bool {
-  switch lang {
-  case "node", "bun", "deno", "python", "java", "kotlin", "dart", "ruby", "elixir", "zig", "scala", "clojure", "dotnet", "go":
-    // Check mise - must have non-empty output
-    cmd := exec.Command("mise", "list", lang)
-    output, err := cmd.Output()
-    if err != nil {
-      return false
-    }
-    return len(strings.TrimSpace(string(output))) > 0
-
-  case "rust":
-    _, err := exec.LookPath("rustc")
-    return err == nil
-
-  case "php":
-    _, err := exec.LookPath("php")
-    return err == nil
-
-  case "laravel":
-    cmd := exec.Command("composer", "global", "show", "laravel/installer")
-    return cmd.Run() == nil
-
-  case "symfony":
-    _, err := exec.LookPath("symfony")
-    return err == nil
-
-  case "ocaml":
-    home := os.Getenv("HOME")
-    _, err := os.Stat(filepath.Join(home, ".opam"))
-    return err == nil
-
-  case "typescript":
-    _, err := exec.LookPath("tsc")
-    return err == nil
-
-  default:
-    return false
-  }
-}
-
-func hasJavaScriptRuntimes() bool {
-  return isDevEnvInstalled("node") || isDevEnvInstalled("bun") || isDevEnvInstalled("deno")
-}
-
-func hasPHPComponents() bool {
-  return isDevEnvInstalled("php") || isDevEnvInstalled("laravel") || isDevEnvInstalled("symfony")
-}
-
-func hasMoreLanguages() bool {
-  return isDevEnvInstalled("dart") || isDevEnvInstalled("ruby") || isDevEnvInstalled("elixir") ||
-    isDevEnvInstalled("zig") || isDevEnvInstalled("scala") || isDevEnvInstalled("clojure") ||
-    isDevEnvInstalled("ocaml")
-}

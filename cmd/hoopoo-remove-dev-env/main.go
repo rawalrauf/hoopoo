@@ -11,15 +11,119 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 )
 
+func gumConfirm(message string) bool {
+	cmd := exec.Command("gum", "confirm", message)
+	cmd.Stdin = os.Stdin
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	return cmd.Run() == nil
+}
+
+func isInstalled(lang string) bool {
+	switch lang {
+	case "node", "bun", "deno", "python", "java", "kotlin", "dart", "ruby", "elixir", "zig", "scala", "clojure", "dotnet", "go":
+		// Check mise - must have non-empty output
+		cmd := exec.Command("mise", "list", lang)
+		output, err := cmd.Output()
+		if err != nil {
+			return false
+		}
+		return len(strings.TrimSpace(string(output))) > 0
+
+	case "rust":
+		_, err := exec.LookPath("rustc")
+		return err == nil
+
+	case "php":
+		_, err := exec.LookPath("php")
+		return err == nil
+
+	case "laravel":
+		cmd := exec.Command("composer", "global", "show", "laravel/installer")
+		return cmd.Run() == nil
+
+	case "symfony":
+		_, err := exec.LookPath("symfony")
+		return err == nil
+
+	case "ocaml":
+		home := os.Getenv("HOME")
+		_, err := os.Stat(filepath.Join(home, ".opam"))
+		return err == nil
+
+	case "typescript":
+		_, err := exec.LookPath("tsc")
+		return err == nil
+
+	default:
+		return false
+	}
+}
+
 func main() {
+	// --list-installed flag: return space-separated list of installed languages
+	if len(os.Args) >= 2 && os.Args[1] == "--list-installed" {
+		allLanguages := []string{
+			"node", "bun", "deno", "typescript", "python", "java", "go", "rust",
+			"php", "laravel", "symfony", "kotlin", "dotnet", "dart", "ruby",
+			"elixir", "zig", "scala", "clojure", "ocaml",
+		}
+
+		var installed []string
+		for _, lang := range allLanguages {
+			if isInstalled(lang) {
+				installed = append(installed, lang)
+			}
+		}
+
+		fmt.Println(strings.Join(installed, " "))
+		os.Exit(0)
+	}
+
 	if len(os.Args) < 2 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo remove dev env <ruby|node|bun|deno|typescript|go|php|laravel|symfony|python|elixir|phoenix|zig|rust|java|kotlin|dotnet|ocaml|clojure|scala|dart>")
 		os.Exit(1)
 	}
 
 	env := os.Args[1]
+
+	// Display name mapping (same as install)
+	displayNames := map[string]string{
+		"node":       "Node.js",
+		"bun":        "Bun",
+		"deno":       "Deno",
+		"typescript": "TypeScript",
+		"python":     "Python",
+		"java":       "Java",
+		"go":         "Go",
+		"rust":       "Rust",
+		"php":        "PHP",
+		"laravel":    "Laravel",
+		"symfony":    "Symfony",
+		"kotlin":     "Kotlin",
+		"dotnet":     ".NET",
+		"dart":       "Dart",
+		"ruby":       "Ruby",
+		"elixir":     "Elixir",
+		"phoenix":    "Phoenix",
+		"zig":        "Zig",
+		"scala":      "Scala",
+		"clojure":    "Clojure",
+		"ocaml":      "OCaml",
+	}
+
+	displayName := displayNames[env]
+	if displayName == "" {
+		displayName = env
+	}
+
+	// Confirm removal
+	if !gumConfirm(fmt.Sprintf("Remove %s development environment?", displayName)) {
+		os.Exit(0)
+	}
 
 	switch env {
 	case "ruby":

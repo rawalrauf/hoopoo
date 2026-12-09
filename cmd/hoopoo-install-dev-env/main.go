@@ -142,7 +142,7 @@ func main() {
 		runCommand("mise", "settings", "add", "ruby.compile", "false")
 		runCommand("mise", "settings", "add", "idiomatic_version_file_enable_tools", "ruby")
 		runCommand("mise", "use", "--global", "ruby@latest")
-		
+
 		homeDir := os.Getenv("HOME")
 		gemrcPath := filepath.Join(homeDir, ".gemrc")
 		os.WriteFile(gemrcPath, []byte("gem: --no-document\n"), 0644)
@@ -233,7 +233,7 @@ func main() {
 		curlCmd.Stderr = os.Stderr
 		curlCmd.Stdin = os.Stdin
 		curlCmd.Run()
-		
+
 		runCommand("opam", "init", "--yes")
 		runCommand("opam", "install", "ocaml-lsp-server", "odoc", "ocamlformat", "utop", "--yes")
 
