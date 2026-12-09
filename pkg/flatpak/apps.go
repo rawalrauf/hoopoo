@@ -106,3 +106,59 @@ func HasInstalledApps() bool {
   }
   return len(strings.TrimSpace(string(out))) > 0
 }
+
+// InstalledApps returns all currently installed flatpak applications
+func InstalledApps() ([]App, error) {
+  out, err := exec.Command("flatpak", "list", "--app", "--columns="+listColumns).Output()
+  if err != nil {
+    return nil, err
+  }
+
+  var apps []App
+  lines := strings.Split(string(out), "\n")
+  for _, line := range lines {
+    line = strings.TrimSpace(line)
+    if line == "" {
+      continue
+    }
+
+    // Parse tab-separated columns
+    parts := strings.Split(line, "\t")
+    if len(parts) < 2 {
+      continue
+    }
+
+    app := App{
+      ID:   parts[0],
+      Name: parts[1],
+    }
+    if len(parts) >= 3 {
+      app.Description = parts[2]
+    }
+    if len(parts) >= 4 {
+      app.Version = parts[3]
+    }
+    if len(parts) >= 5 {
+      app.DownloadSize = parts[4]
+    }
+    if len(parts) >= 6 {
+      app.InstalledSize = parts[5]
+    }
+    if len(parts) >= 7 {
+      app.Runtime = parts[6]
+    }
+    if len(parts) >= 8 {
+      app.Arch = parts[7]
+    }
+    if len(parts) >= 9 {
+      app.Branch = parts[8]
+    }
+    if len(parts) >= 10 {
+      app.Origin = parts[9]
+    }
+
+    apps = append(apps, app)
+  }
+
+  return apps, nil
+}

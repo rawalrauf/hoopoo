@@ -11,17 +11,14 @@ import (
   "os/exec"
   "sort"
   "strings"
-)
 
-type installedApp struct {
-  ID   string
-  Name string
-}
+  "hoopoo/pkg/flatpak"
+)
 
 func main() {
   // --list mode: output installed apps for piping to fzf
   if len(os.Args) >= 2 && os.Args[1] == "--list" {
-    apps, err := getInstalledApps()
+    apps, err := flatpak.InstalledApps()
     if err != nil {
       os.Exit(1)
     }
@@ -38,11 +35,7 @@ func main() {
 
   // --preview mode: show app details
   if len(os.Args) >= 3 && os.Args[1] == "--preview" {
-    appID := os.Args[2]
-    out, err := exec.Command("flatpak", "info", appID).Output()
-    if err == nil {
-      fmt.Print(string(out))
-    }
+    fmt.Print(flatpak.Preview(os.Args[2]))
     return
   }
 
@@ -120,41 +113,7 @@ func main() {
   exec.Command("hoopoo", "show", "done").Run()
 }
 
-func getInstalledApps() ([]installedApp, error) {
-  // Use flatpak list --app --columns to get installed apps
-  out, err := exec.Command("flatpak", "list", "--app", "--columns=application,name").Output()
-  if err != nil {
-    return nil, err
-  }
-
-  var apps []installedApp
-  lines := strings.Split(string(out), "\n")
-  for _, line := range lines {
-    line = strings.TrimSpace(line)
-    if line == "" {
-      continue
-    }
-
-    // Split by tab
-    parts := strings.Split(line, "\t")
-    if len(parts) < 1 {
-      continue
-    }
-
-    app := installedApp{
-      ID: parts[0],
-    }
-    if len(parts) >= 2 {
-      app.Name = parts[1]
-    }
-
-    apps = append(apps, app)
-  }
-
-  return apps, nil
-}
-
-func displayName(app installedApp) string {
+func displayName(app flatpak.App) string {
   if app.Name != "" {
     return app.Name
   }
