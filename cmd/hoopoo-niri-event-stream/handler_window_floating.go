@@ -30,8 +30,8 @@ func NewFloatingWindowHandler() *FloatingWindowHandler {
 // Configuration constants.
 const (
 	// Windows smaller than this are likely dialogs/overlays: leave them centered.
-	minWindowWidth  = 500
-	minWindowHeight = 500
+	minWindowWidth  = 300
+	minWindowHeight = 300
 
 	// Distance kept from each screen edge. Applied to logical dimensions, which
 	// already account for display scale, so this is a fixed visual gap at any DPI.
@@ -137,6 +137,7 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 	// 4. Skip windows already handled. A window that is not floating yet is NOT
 	// marked, so we can catch it on a later event once niri floats it.
 	if h.isSeen(w.ID) {
+		h.log("Window %d already seen, skipping", w.ID)
 		return
 	}
 
@@ -144,48 +145,65 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 
 	// 5. Wait until niri's window-rule has floated the window.
 	if !w.IsFloating {
+		h.log("Window %d not floating yet, waiting", w.ID)
 		return
 	}
+	h.log("Window %d is floating, proceeding", w.ID)
 
 	// 6. Permanent skips: mark seen so they are never reconsidered.
 	if pattern.MatchAny(w.AppID, w.Title, ignoreRules) {
+		h.log("Window %d matches ignore rule, skipping permanently", w.ID)
 		h.markSeen(w.ID)
 		return
 	}
 	if width < minWindowWidth || height < minWindowHeight {
+		h.log("Window %d too small (%dx%d), skipping permanently", w.ID, width, height)
 		h.markSeen(w.ID)
 		return
 	}
+	h.log("Window %d passed all filters, proceeding to resize/position", w.ID)
 
 	// 7. Screen dimensions in logical pixels (already include display scale).
 	screenWidth, screenHeight, ok := h.screenSize()
 	if !ok {
+		h.log("Failed to get screen size, returning")
 		return
 	}
+	h.log("Screen size: %dx%d", screenWidth, screenHeight)
 
 	// Usable area. X has no side reserve (bar is on top), so it is the full width
 	// minus the margins. Y is the work area (output height minus the top bar)
 	// minus the margins, because floating move-coordinates start below the bar.
 	availableWidth := screenWidth - (safeMargin * 2)
 	availableHeight := (screenHeight - topBarReserve) - (safeMargin * 2)
+	h.log("Available area: %dx%d (topBarReserve=%d)", availableWidth, availableHeight, topBarReserve)
 	if availableWidth <= 0 || availableHeight <= 0 {
+		h.log("Invalid available area, returning")
 		return
 	}
 
 	// 8. Resize first (so sizing animates from center before any move), then move.
+	h.log("Checking resize: window=%dx%d available=%dx%d", width, height, availableWidth, availableHeight)
 	finalWidth, finalHeight, resized := fitWithin(width, height, availableWidth, availableHeight)
+	h.log("fitWithin result: final=%dx%d resized=%v", finalWidth, finalHeight, resized)
 	if resized {
 		h.log("Window %d resized: %dx%d -> %dx%d", w.ID, width, height, finalWidth, finalHeight)
 		if err := niri.SetWindowSize(w.ID, finalWidth, finalHeight); err != nil {
 			h.log("Failed to resize window %d: %v", w.ID, err)
 		}
+		// Update dimensions for positioning calculations
+		width = finalWidth
+		height = finalHeight
 	}
 
 	// Mark processed now that size is settled.
 	h.markSeen(w.ID)
 
 	// 9. Keep the first/only window on a workspace centered.
-	if h.workspaceWindowCount(w.WorkspaceID) <= 1 {
+	wsCount := h.workspaceWindowCount(w.WorkspaceID)
+	h.log("Workspace %d has %d windows", w.WorkspaceID, wsCount)
+	if wsCount <= 1 {
+		h.log("First/only window on workspace, keeping centered")
 		return
 	}
 
