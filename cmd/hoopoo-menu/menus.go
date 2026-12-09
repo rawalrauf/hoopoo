@@ -953,55 +953,56 @@ func RemoveDevelopmentMenu() []menu.MenuItem {
     installed[lang] = true
   }
 
+  // Menu structure: lang -> icon, label
+  type langDef struct {
+    icon  string
+    label string
+    lang  string
+  }
+
+  mainLangs := []langDef{
+    {"󰛦", "TypeScript", "typescript"},
+    {"", "Python", "python"},
+    {"󰬷", "Java", "java"},
+    {"", "Go", "go"},
+    {"", "Rust", "rust"},
+    {"󱈙", "Kotlin", "kotlin"},
+    {"", ".NET/C#", "dotnet"},
+  }
+
   var items []menu.MenuItem
 
-  // JavaScript submenu (if any JS runtime installed)
+  // JavaScript submenu
   if installed["node"] || installed["bun"] || installed["deno"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "JavaScript", Action: &menu.SubmenuAction{MenuFunc: RemoveJavaScriptMenu}})
   }
 
-  // TypeScript (if installed)
-  if installed["typescript"] {
-    items = append(items, menu.MenuItem{Icon: "󰛦", Label: "TypeScript", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env typescript"}}})
+  // Add main languages
+  for _, def := range mainLangs {
+    if installed[def.lang] {
+      items = append(items, menu.MenuItem{
+        Icon:   def.icon,
+        Label:  def.label,
+        Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env " + def.lang}},
+      })
+    }
   }
 
-  // Python
-  if installed["python"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "Python", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env python"}}})
-  }
-
-  // Java
-  if installed["java"] {
-    items = append(items, menu.MenuItem{Icon: "󰬷", Label: "Java", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env java"}}})
-  }
-
-  // Go
-  if installed["go"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "Go", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env go"}}})
-  }
-
-  // Rust
-  if installed["rust"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "Rust", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env rust"}}})
-  }
-
-  // PHP submenu (if any PHP component installed)
+  // PHP submenu
   if installed["php"] || installed["laravel"] || installed["symfony"] {
     items = append(items, menu.MenuItem{Icon: "", Label: "PHP", Action: &menu.SubmenuAction{MenuFunc: RemovePHPMenu}})
   }
 
-  // Kotlin
-  if installed["kotlin"] {
-    items = append(items, menu.MenuItem{Icon: "󱈙", Label: "Kotlin", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env kotlin"}}})
+  // More Languages submenu
+  moreLangs := []string{"dart", "ruby", "elixir", "zig", "scala", "clojure", "ocaml"}
+  hasMore := false
+  for _, lang := range moreLangs {
+    if installed[lang] {
+      hasMore = true
+      break
+    }
   }
-
-  // .NET/C#
-  if installed["dotnet"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: ".NET/C#", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env dotnet"}}})
-  }
-
-  // More Languages submenu (if any more languages installed)
-  if installed["dart"] || installed["ruby"] || installed["elixir"] || installed["zig"] || installed["scala"] || installed["clojure"] || installed["ocaml"] {
+  if hasMore {
     items = append(items, menu.MenuItem{Icon: "󰗀", Label: "More Languages", Action: &menu.SubmenuAction{MenuFunc: RemoveMoreLanguagesMenu}})
   }
 
@@ -1009,7 +1010,6 @@ func RemoveDevelopmentMenu() []menu.MenuItem {
 }
 
 func RemoveJavaScriptMenu() []menu.MenuItem {
-  // Get installed languages
   cmd := exec.Command("hoopoo", "remove", "dev-env", "--list-installed")
   output, _ := cmd.Output()
   installed := make(map[string]bool)
@@ -1017,23 +1017,26 @@ func RemoveJavaScriptMenu() []menu.MenuItem {
     installed[lang] = true
   }
 
+  langs := []struct{ icon, label, lang string }{
+    {"", "Node.js", "node"},
+    {"", "Bun", "bun"},
+    {"", "Deno", "deno"},
+  }
+
   var items []menu.MenuItem
-
-  if installed["node"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "Node.js", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env node"}}})
+  for _, def := range langs {
+    if installed[def.lang] {
+      items = append(items, menu.MenuItem{
+        Icon:   def.icon,
+        Label:  def.label,
+        Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env " + def.lang}},
+      })
+    }
   }
-  if installed["bun"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "Bun", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env bun"}}})
-  }
-  if installed["deno"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "Deno", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env deno"}}})
-  }
-
   return items
 }
 
 func RemovePHPMenu() []menu.MenuItem {
-  // Get installed languages
   cmd := exec.Command("hoopoo", "remove", "dev-env", "--list-installed")
   output, _ := cmd.Output()
   installed := make(map[string]bool)
@@ -1041,23 +1044,26 @@ func RemovePHPMenu() []menu.MenuItem {
     installed[lang] = true
   }
 
+  langs := []struct{ icon, label, lang string }{
+    {"", "PHP", "php"},
+    {"", "Laravel", "laravel"},
+    {"", "Symfony", "symfony"},
+  }
+
   var items []menu.MenuItem
-
-  if installed["php"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "PHP", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env php"}}})
+  for _, def := range langs {
+    if installed[def.lang] {
+      items = append(items, menu.MenuItem{
+        Icon:   def.icon,
+        Label:  def.label,
+        Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env " + def.lang}},
+      })
+    }
   }
-  if installed["laravel"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "Laravel", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env laravel"}}})
-  }
-  if installed["symfony"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "Symfony", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env symfony"}}})
-  }
-
   return items
 }
 
 func RemoveMoreLanguagesMenu() []menu.MenuItem {
-  // Get installed languages
   cmd := exec.Command("hoopoo", "remove", "dev-env", "--list-installed")
   output, _ := cmd.Output()
   installed := make(map[string]bool)
@@ -1065,30 +1071,26 @@ func RemoveMoreLanguagesMenu() []menu.MenuItem {
     installed[lang] = true
   }
 
+  langs := []struct{ icon, label, lang string }{
+    {"", "Dart", "dart"},
+    {"", "Ruby", "ruby"},
+    {"", "Elixir", "elixir"},
+    {"", "Zig", "zig"},
+    {"", "Scala", "scala"},
+    {"", "Clojure", "clojure"},
+    {"", "OCaml", "ocaml"},
+  }
+
   var items []menu.MenuItem
-
-  if installed["dart"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "Dart", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env dart"}}})
+  for _, def := range langs {
+    if installed[def.lang] {
+      items = append(items, menu.MenuItem{
+        Icon:   def.icon,
+        Label:  def.label,
+        Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env " + def.lang}},
+      })
+    }
   }
-  if installed["ruby"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "Ruby", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env ruby"}}})
-  }
-  if installed["elixir"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "Elixir", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env elixir"}}})
-  }
-  if installed["zig"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "Zig", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env zig"}}})
-  }
-  if installed["scala"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "Scala", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env scala"}}})
-  }
-  if installed["clojure"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "Clojure", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env clojure"}}})
-  }
-  if installed["ocaml"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "OCaml", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env ocaml"}}})
-  }
-
   return items
 }
 
