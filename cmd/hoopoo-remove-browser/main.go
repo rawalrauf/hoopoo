@@ -1,5 +1,5 @@
 // hoopoo:summary=Remove a supported browser and clean up Hoopoo browser defaults.
-// hoopoo:args=<chrome|brave|brave-origin|edge|firefox|zen>
+// hoopoo:args=<chromium|chrome|brave|brave-origin|edge|firefox|zen>
 // hoopoo:examples=hoopoo remove browser firefox | hoopoo remove browser brave
 // hoopoo:group=remove
 // hoopoo:name=browser
@@ -46,7 +46,7 @@ func setFallbackDefaultBrowser(browserDesktop string) {
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "Usage: hoopoo remove browser <chrome|brave|brave-origin|edge|firefox|zen>")
+		fmt.Fprintln(os.Stderr, "Usage: hoopoo remove browser <chromium|chrome|brave|brave-origin|edge|firefox|zen>")
 		os.Exit(1)
 	}
 
@@ -54,6 +54,7 @@ func main() {
 
 	// Display names for confirmation
 	displayNames := map[string]string{
+		"chromium":      "Chromium",
 		"chrome":        "Google Chrome",
 		"edge":          "Microsoft Edge",
 		"brave":         "Brave",
@@ -75,6 +76,11 @@ func main() {
 	home := os.Getenv("HOME")
 
 	switch browser {
+	case "chromium":
+		fmt.Println("Removing Chromium...")
+		setFallbackDefaultBrowser("chromium.desktop")
+		exec.Command("hoopoo", "pkg", "drop", "chromium").Run()
+
 	case "chrome":
 		fmt.Println("Removing Chrome...")
 		setFallbackDefaultBrowser("google-chrome.desktop")
