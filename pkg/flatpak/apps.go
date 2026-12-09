@@ -109,7 +109,11 @@ func HasInstalledApps() bool {
 
 // InstalledApps returns all currently installed flatpak applications
 func InstalledApps() ([]App, error) {
-  out, err := exec.Command("flatpak", "list", "--app", "--columns="+listColumns).Output()
+  // flatpak list uses different column names than remote-ls:
+  // - "size" instead of "installed-size" and "download-size"
+  installedColumns := "application,name,description,version,size,runtime,arch,branch,origin"
+  
+  out, err := exec.Command("flatpak", "list", "--app", "--columns="+installedColumns).Output()
   if err != nil {
     return nil, err
   }
@@ -139,22 +143,19 @@ func InstalledApps() ([]App, error) {
       app.Version = parts[3]
     }
     if len(parts) >= 5 {
-      app.DownloadSize = parts[4]
+      app.InstalledSize = parts[4] // "size" column maps to InstalledSize
     }
     if len(parts) >= 6 {
-      app.InstalledSize = parts[5]
+      app.Runtime = parts[5]
     }
     if len(parts) >= 7 {
-      app.Runtime = parts[6]
+      app.Arch = parts[6]
     }
     if len(parts) >= 8 {
-      app.Arch = parts[7]
+      app.Branch = parts[7]
     }
     if len(parts) >= 9 {
-      app.Branch = parts[8]
-    }
-    if len(parts) >= 10 {
-      app.Origin = parts[9]
+      app.Origin = parts[8]
     }
 
     apps = append(apps, app)
