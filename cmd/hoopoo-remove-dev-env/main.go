@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 )
 
 func gumConfirm(message string) bool {
@@ -72,11 +73,28 @@ func main() {
 			"elixir", "zig", "scala", "clojure", "ocaml",
 		}
 
-		var installed []string
+		// Check all languages in parallel for speed
+		var wg sync.WaitGroup
+		resultCh := make(chan string, len(allLanguages))
+
 		for _, lang := range allLanguages {
-			if isInstalled(lang) {
-				installed = append(installed, lang)
-			}
+			wg.Add(1)
+			go func(l string) {
+				defer wg.Done()
+				if isInstalled(l) {
+					resultCh <- l
+				}
+			}(lang)
+		}
+
+		go func() {
+			wg.Wait()
+			close(resultCh)
+		}()
+
+		var installed []string
+		for lang := range resultCh {
+			installed = append(installed, lang)
 		}
 
 		fmt.Println(strings.Join(installed, " "))
