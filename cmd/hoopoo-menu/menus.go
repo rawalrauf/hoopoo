@@ -930,7 +930,7 @@ func RemoveMenu() []menu.MenuItem {
     menu.MenuItem{Icon: "", Label: "Web App", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo webapp remove"}}},
     menu.MenuItem{Icon: "", Label: "TUI", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo tui remove"}}},
     menu.MenuItem{Icon: "󰵮", Label: "Development", Action: &menu.SubmenuAction{MenuFunc: RemoveDevelopmentMenu}},
-    menu.MenuItem{Icon: "", Label: "Browser", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Browser removal"}}},
+    menu.MenuItem{Icon: "", Label: "Browser", Action: &menu.SubmenuAction{MenuFunc: RemoveBrowserMenu}},
     menu.MenuItem{Icon: "󰏓", Label: "Preinstalls", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Preinstalls removal"}}},
     menu.MenuItem{Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Dictation removal (conditional)"}}},
     menu.MenuItem{Icon: "", Label: "Security", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Security removal (conditional)"}}},
@@ -963,18 +963,18 @@ func RemoveDevelopmentMenu() []menu.MenuItem {
   var items []menu.MenuItem
 
   if installed["node"] || installed["bun"] || installed["deno"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "JavaScript", Action: &menu.SubmenuAction{MenuFunc: RemoveJavaScriptMenu}})
+    items = append(items, menu.MenuItem{Icon: "", Label: "JavaScript", Action: &menu.SubmenuAction{MenuFunc: RemoveJavaScriptMenu}})
   }
   if installed["typescript"] { items = append(items, buildDevMenuItem("󰛦", "TypeScript", "typescript")) }
-  if installed["python"] { items = append(items, buildDevMenuItem("", "Python", "python")) }
+  if installed["python"] { items = append(items, buildDevMenuItem("", "Python", "python")) }
   if installed["java"] { items = append(items, buildDevMenuItem("󰬷", "Java", "java")) }
-  if installed["go"] { items = append(items, buildDevMenuItem("", "Go", "go")) }
-  if installed["rust"] { items = append(items, buildDevMenuItem("", "Rust", "rust")) }
+  if installed["go"] { items = append(items, buildDevMenuItem("", "Go", "go")) }
+  if installed["rust"] { items = append(items, buildDevMenuItem("", "Rust", "rust")) }
   if installed["php"] || installed["laravel"] || installed["symfony"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "PHP", Action: &menu.SubmenuAction{MenuFunc: RemovePHPMenu}})
+    items = append(items, menu.MenuItem{Icon: "", Label: "PHP", Action: &menu.SubmenuAction{MenuFunc: RemovePHPMenu}})
   }
   if installed["kotlin"] { items = append(items, buildDevMenuItem("󱈙", "Kotlin", "kotlin")) }
-  if installed["dotnet"] { items = append(items, buildDevMenuItem("", ".NET/C#", "dotnet")) }
+  if installed["dotnet"] { items = append(items, buildDevMenuItem("", ".NET/C#", "dotnet")) }
   if installed["dart"] || installed["ruby"] || installed["elixir"] || installed["zig"] || installed["scala"] || installed["clojure"] || installed["ocaml"] {
     items = append(items, menu.MenuItem{Icon: "󰗀", Label: "More Languages", Action: &menu.SubmenuAction{MenuFunc: RemoveMoreLanguagesMenu}})
   }
@@ -985,18 +985,18 @@ func RemoveDevelopmentMenu() []menu.MenuItem {
 func RemoveJavaScriptMenu() []menu.MenuItem {
   installed := getInstalledLanguages()
   var items []menu.MenuItem
-  if installed["node"] { items = append(items, buildDevMenuItem("", "Node.js", "node")) }
-  if installed["bun"] { items = append(items, buildDevMenuItem("", "Bun", "bun")) }
-  if installed["deno"] { items = append(items, buildDevMenuItem("", "Deno", "deno")) }
+  if installed["node"] { items = append(items, buildDevMenuItem("", "Node.js", "node")) }
+  if installed["bun"] { items = append(items, buildDevMenuItem("", "Bun", "bun")) }
+  if installed["deno"] { items = append(items, buildDevMenuItem("", "Deno", "deno")) }
   return items
 }
 
 func RemovePHPMenu() []menu.MenuItem {
   installed := getInstalledLanguages()
   var items []menu.MenuItem
-  if installed["php"] { items = append(items, buildDevMenuItem("", "PHP", "php")) }
-  if installed["laravel"] { items = append(items, buildDevMenuItem("", "Laravel", "laravel")) }
-  if installed["symfony"] { items = append(items, buildDevMenuItem("", "Symfony", "symfony")) }
+  if installed["php"] { items = append(items, buildDevMenuItem("", "PHP", "php")) }
+  if installed["laravel"] { items = append(items, buildDevMenuItem("", "Laravel", "laravel")) }
+  if installed["symfony"] { items = append(items, buildDevMenuItem("", "Symfony", "symfony")) }
   return items
 }
 
@@ -1010,6 +1010,27 @@ func RemoveMoreLanguagesMenu() []menu.MenuItem {
   if installed["scala"] { items = append(items, buildDevMenuItem("", "Scala", "scala")) }
   if installed["clojure"] { items = append(items, buildDevMenuItem("", "Clojure", "clojure")) }
   if installed["ocaml"] { items = append(items, buildDevMenuItem("", "OCaml", "ocaml")) }
+  return items
+}
+
+func RemoveBrowserMenu() []menu.MenuItem {
+  browsers := []struct{ icon, label, cmd string }{
+    {"󰊯", "Chrome", "chrome"},
+    {"󰇩", "Edge", "edge"},
+    {"󰖟", "Brave", "brave"},
+    {"󰖟", "Brave Origin", "brave-origin"},
+    {"󰈹", "Firefox", "firefox"},
+    {"󰖟", "Zen", "zen"},
+  }
+
+  var items []menu.MenuItem
+  for _, b := range browsers {
+    items = append(items, menu.MenuItem{
+      Icon:   b.icon,
+      Label:  b.label,
+      Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove browser " + b.cmd}},
+    })
+  }
   return items
 }
 
