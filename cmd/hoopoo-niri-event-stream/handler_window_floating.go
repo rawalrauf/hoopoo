@@ -3,11 +3,8 @@
 package main
 
 import (
-	"fmt"
 	"math"
 	"math/rand"
-	"os"
-	"time"
 
 	"hoopoo/pkg/niri"
 	"hoopoo/pkg/system/pattern"
@@ -20,27 +17,20 @@ type FloatingWindowHandler struct {
 	screenWidth      int
 	screenHeight     int
 	screenCacheValid bool
-	debug            bool
 }
 
 func NewFloatingWindowHandler() *FloatingWindowHandler {
 	return &FloatingWindowHandler{
 		seenWindows:     make(map[int]bool),
 		workspaceCounts: make(map[int]int),
-		debug:           os.Getenv("HOOPOO_FLOAT_DEBUG") != "",
-	}
-}
-
-func (h *FloatingWindowHandler) log(format string, args ...interface{}) {
-	if h.debug {
-		fmt.Fprintf(os.Stderr, "[FloatHandler] "+format+"\n", args...)
 	}
 }
 
 const (
 	minWindowWidth  = 300
 	minWindowHeight = 300
-	safeMargin      = 15  // Visual margin from screen edges
+	safeMargin      = 35
+	topBarReserve   = 38
 )
 
 var ignoreRules = []pattern.Rule{
@@ -57,8 +47,12 @@ var ignoreRules = []pattern.Rule{
 }
 
 func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-chan map[string]interface{}) {
-	// Invalidate screen cache on monitor changes
+	// Invalidate screen cache on monitor/scale changes
 	if _, ok := event["OutputsChanged"]; ok {
+		h.screenCacheValid = false
+		return
+	}
+	if _, ok := event["WindowLayoutsChanged"]; ok {
 		h.screenCacheValid = false
 		return
 	}
@@ -93,27 +87,20 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 	width := int(w.Layout.WindowSize[0])
 	height := int(w.Layout.WindowSize[1])
 
-	h.log("Window %d (%s) %dx%d floating=%v", w.ID, w.AppID, width, height, w.IsFloating)
-
 	// Wait for window to be floated by niri window rules
 	if !w.IsFloating {
-		h.log("  Not floating yet, waiting")
 		return
 	}
 
 	// Skip ignored apps and tiny windows
 	if pattern.MatchAny(w.AppID, w.Title, ignoreRules) {
-		h.log("  Ignored (matches rule)")
 		h.seenWindows[w.ID] = true
 		return
 	}
 	if width < minWindowWidth || height < minWindowHeight {
-		h.log("  Ignored (too small)")
 		h.seenWindows[w.ID] = true
 		return
 	}
-
-	h.log("  Processing...")
 
 	// Get screen dimensions (cached)
 	if !h.screenCacheValid {
@@ -126,14 +113,8 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 		h.screenCacheValid = true
 	}
 
-	// Apply small visual margin on all sides
-	// Note: Niri adds decorations (waybar 37px + window title bar ~37px)
-	// When we position at Y=15, niri places at Y=52 (adds title bar offset)
-	// Available height = screen - waybar - title bar - margins
-	niriTitleBar := 37
 	availableWidth := h.screenWidth - (safeMargin * 2)
-	availableHeight := h.screenHeight - 37 - niriTitleBar - (safeMargin * 2)
-	h.log("  Available: %dx%d (screen=%dx%d, margin=%d)", availableWidth, availableHeight, h.screenWidth, h.screenHeight, safeMargin)
+	availableHeight := (h.screenHeight - topBarReserve) - (safeMargin * 2)
 	if availableWidth <= 0 || availableHeight <= 0 {
 		return
 	}
@@ -141,21 +122,19 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 	// Resize if needed
 	finalWidth, finalHeight := fitWithin(width, height, availableWidth, availableHeight)
 	if finalWidth != width || finalHeight != height {
-		h.log("  Resizing: %dx%d -> %dx%d", width, height, finalWidth, finalHeight)
 		if err := niri.SetWindowSize(w.ID, finalWidth, finalHeight); err != nil {
-			h.log("  Resize failed: %v", err)
 			return
 		}
-		// Wait for niri's resize and centering animations to complete
-		time.Sleep(200 * time.Millisecond)
-	} else {
-		h.log("  No resize needed")
 	}
 
 	h.seenWindows[w.ID] = true
 	h.workspaceCounts[w.WorkspaceID]++
 
-	// Position all windows (including first) to ensure no overflow
+	// Keep first window centered, randomize others
+	if h.workspaceCounts[w.WorkspaceID] <= 1 {
+		return
+	}
+
 	// Position randomly within safe bounds
 	maxX := availableWidth - finalWidth
 	maxY := availableHeight - finalHeight
@@ -168,16 +147,12 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 
 	x := safeMargin
 	y := safeMargin
-	// Randomize position for 2nd+ windows
-	if h.workspaceCounts[w.WorkspaceID] > 1 {
-		if maxX > 0 {
-			x += rand.Intn(maxX + 1)
-		}
-		if maxY > 0 {
-			y += rand.Intn(maxY + 1)
-		}
+	if maxX > 0 {
+		x += rand.Intn(maxX + 1)
 	}
-	h.log("  Positioning at (%d,%d)", x, y)
+	if maxY > 0 {
+		y += rand.Intn(maxY + 1)
+	}
 	niri.MoveFloatingWindow(w.ID, x, y)
 }
 
