@@ -255,15 +255,20 @@ func formatDescription(desc struct {
   // Handle both unordered and ordered lists
   allLists := append(desc.Lists, desc.OrderedLists...)
   for _, list := range allLists {
+    var listItems []string
     for _, item := range list.Items {
       item = strings.Join(strings.Fields(item), " ")
       if item != "" {
-        parts = append(parts, item)
+        listItems = append(listItems, item)
       }
+    }
+    // Join list items with single newline (no blank lines between items)
+    if len(listItems) > 0 {
+      parts = append(parts, strings.Join(listItems, "\n"))
     }
   }
 
-  // Join parts with blank line between sections
+  // Join parts with blank line between sections (paragraphs and list blocks)
   text := strings.Join(parts, "\n\n")
   
   // Word-wrap at 90 characters for clean display in fzf
@@ -275,31 +280,41 @@ func wordWrap(text string, width int) string {
   var result strings.Builder
   
   for _, paragraph := range strings.Split(text, "\n\n") {
-    words := strings.Fields(paragraph)
-    if len(words) == 0 {
-      continue
-    }
+    // Handle both single-line paragraphs and multi-line list blocks
+    lines := strings.Split(paragraph, "\n")
+    
+    for i, line := range lines {
+      words := strings.Fields(line)
+      if len(words) == 0 {
+        continue
+      }
 
-    lineLen := 0
-    for _, word := range words {
-      wordLen := len(word)
+      lineLen := 0
+      for _, word := range words {
+        wordLen := len(word)
+        
+        // First word on the line
+        if lineLen == 0 {
+          result.WriteString(word)
+          lineLen = wordLen
+        } else if lineLen + 1 + wordLen <= width {
+          // Word fits on current line
+          result.WriteString(" " + word)
+          lineLen += 1 + wordLen
+        } else {
+          // Start new line
+          result.WriteString("\n" + word)
+          lineLen = wordLen
+        }
+      }
       
-      // First word on the line
-      if lineLen == 0 {
-        result.WriteString(word)
-        lineLen = wordLen
-      } else if lineLen + 1 + wordLen <= width {
-        // Word fits on current line
-        result.WriteString(" " + word)
-        lineLen += 1 + wordLen
-      } else {
-        // Start new line
-        result.WriteString("\n" + word)
-        lineLen = wordLen
+      // Add newline after each list item (except the last one in the block)
+      if i < len(lines)-1 {
+        result.WriteString("\n")
       }
     }
     
-    // Preserve paragraph breaks
+    // Preserve paragraph breaks (blank line between sections)
     if result.Len() > 0 {
       result.WriteString("\n\n")
     }
