@@ -7,6 +7,7 @@ import (
   "os"
   "os/exec"
   "path/filepath"
+  "strings"
   "time"
 
   "hoopoo/pkg/system/paths"
@@ -95,4 +96,13 @@ func writeCache(path string, data []byte) error {
     return err
   }
   return os.WriteFile(path, data, 0644)
+}
+
+// HasInstalledApps checks if any flatpak applications are installed
+func HasInstalledApps() bool {
+  out, err := exec.Command("flatpak", "list", "--app", "--columns=application").Output()
+  if err != nil {
+    return false
+  }
+  return len(strings.TrimSpace(string(out))) > 0
 }

@@ -8,6 +8,7 @@ import (
   "strconv"
   "strings"
 
+  "hoopoo/pkg/flatpak"
   "hoopoo/pkg/hardware"
   "hoopoo/pkg/menu"
   "hoopoo/pkg/system/paths"
@@ -912,16 +913,30 @@ func InstallAIMenu() []menu.MenuItem {
 
 // RemoveMenu - software removal
 func RemoveMenu() []menu.MenuItem {
-  return []menu.MenuItem{
+  items := []menu.MenuItem{
     {Icon: "󰣇", Label: "Package", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg remove"}}},
-    {Icon: "", Label: "Web App", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Web App removal"}}},
-    {Icon: "", Label: "TUI", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: TUI removal"}}},
-    {Icon: "󰵮", Label: "Development", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Development removal"}}},
-    {Icon: "", Label: "Browser", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Browser removal"}}},
-    {Icon: "󰏓", Label: "Preinstalls", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Preinstalls removal"}}},
-    {Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Dictation removal (conditional)"}}},
-    {Icon: "", Label: "Security", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Security removal (conditional)"}}},
   }
+
+  // Add Flatpak only if flatpak apps are installed
+  if flatpak.HasInstalledApps() {
+    items = append(items, menu.MenuItem{
+      Icon:   "󰏖",
+      Label:  "Flatpak",
+      Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg flatpak remove"}},
+    })
+  }
+
+  items = append(items,
+    menu.MenuItem{Icon: "", Label: "Web App", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Web App removal"}}},
+    menu.MenuItem{Icon: "", Label: "TUI", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: TUI removal"}}},
+    menu.MenuItem{Icon: "󰵮", Label: "Development", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Development removal"}}},
+    menu.MenuItem{Icon: "", Label: "Browser", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Browser removal"}}},
+    menu.MenuItem{Icon: "󰏓", Label: "Preinstalls", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Preinstalls removal"}}},
+    menu.MenuItem{Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Dictation removal (conditional)"}}},
+    menu.MenuItem{Icon: "", Label: "Security", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Security removal (conditional)"}}},
+  )
+
+  return items
 }
 
 // UpdateMenu - placeholder
