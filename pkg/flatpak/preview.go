@@ -93,7 +93,7 @@ func formatPreview(id string, app App, found bool, meta Meta) string {
 }
 
 // InstalledPreview returns formatted preview for an installed flatpak app.
-// Uses flatpak info for accurate local metadata.
+// Uses flatpak info for accurate local metadata, supplemented with AppStream.
 func InstalledPreview(id string) string {
   out, err := exec.Command("flatpak", "info", id).Output()
   if err != nil {
@@ -104,7 +104,7 @@ func InstalledPreview(id string) string {
   lines := strings.Split(string(out), "\n")
 
   // Parse flatpak info output
-  var version, summary, license, homepage, installedSize, runtime string
+  var version, summary, arch, branch, license, origin, installedSize, runtime string
   
   for i, line := range lines {
     if i == 0 && strings.Contains(line, " - ") {
@@ -127,10 +127,16 @@ func InstalledPreview(id string) string {
       value := strings.TrimSpace(line[idx+1:])
 
       switch key {
+      case "Arch":
+        arch = value
+      case "Branch":
+        branch = value
       case "Version":
         version = value
       case "License":
         license = value
+      case "Origin":
+        origin = value
       case "Installed Size":
         installedSize = value
       case "Runtime":
@@ -139,34 +145,73 @@ func InstalledPreview(id string) string {
     }
   }
 
-  // Try to get homepage from AppStream metadata
+  // Get AppStream metadata for additional fields
   meta := Metadata(id)
-  if meta.Homepage != "" {
-    homepage = meta.Homepage
-  }
   if meta.Summary != "" && summary == "" {
     summary = meta.Summary
   }
 
-  // Format output
+  // Format output (matching formatPreview field order)
   fmt.Fprintf(&b, "%-16s: %s\n", "ID", id)
+  
   if version != "" {
     fmt.Fprintf(&b, "%-16s: %s\n", "Version", version)
+  } else {
+    fmt.Fprintf(&b, "%-16s: %s\n", "Version", "Not available")
   }
+  
   if summary != "" {
     fmt.Fprintf(&b, "%-16s: %s\n", "Summary", summary)
+  } else {
+    fmt.Fprintf(&b, "%-16s: %s\n", "Summary", "No description")
   }
-  if homepage != "" {
-    fmt.Fprintf(&b, "%-16s: %s\n", "Homepage", homepage)
+  
+  if arch != "" {
+    fmt.Fprintf(&b, "%-16s: %s\n", "Architecture", arch)
+  } else {
+    fmt.Fprintf(&b, "%-16s: %s\n", "Architecture", "Not available")
   }
+
+  // AppStream fields
+  if meta.Homepage != "" {
+    fmt.Fprintf(&b, "%-16s: %s\n", "Homepage", meta.Homepage)
+  } else {
+    fmt.Fprintf(&b, "%-16s: %s\n", "Homepage", "Not provided")
+  }
+
   if license != "" {
     fmt.Fprintf(&b, "%-16s: %s\n", "License", license)
+  } else if meta.License != "" {
+    fmt.Fprintf(&b, "%-16s: %s\n", "License", meta.License)
+  } else {
+    fmt.Fprintf(&b, "%-16s: %s\n", "License", "Not specified")
   }
+
+  if meta.Developer != "" {
+    fmt.Fprintf(&b, "%-16s: %s\n", "Developer", meta.Developer)
+  }
+
+  verified := "No"
+  if meta.Verified {
+    verified = "Yes"
+  }
+  fmt.Fprintf(&b, "%-16s: %s\n", "Verified", verified)
+
+  // Local installation fields
   if installedSize != "" {
     fmt.Fprintf(&b, "%-16s: %s\n", "Installed Size", installedSize)
   }
+  
+  if branch != "" {
+    fmt.Fprintf(&b, "%-16s: %s\n", "Branch", branch)
+  }
+  
   if runtime != "" {
     fmt.Fprintf(&b, "%-16s: %s\n", "Runtime", runtime)
+  }
+
+  if origin != "" {
+    fmt.Fprintf(&b, "%-16s: %s\n", "Origin", origin)
   }
 
   return b.String()
