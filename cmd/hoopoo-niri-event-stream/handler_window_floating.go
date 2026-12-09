@@ -156,6 +156,9 @@ func (h *FloatingWindowHandler) Handle(event map[string]interface{}, stream <-ch
 		y += rand.Intn(maxY + 1)
 	}
 	niri.MoveFloatingWindow(w.ID, x, y)
+	
+	// Add smooth animation transition immediately after movement
+	niri.DoScreenTransition(50)
 }
 
 func (h *FloatingWindowHandler) getFocusedWorkspaceID() int {

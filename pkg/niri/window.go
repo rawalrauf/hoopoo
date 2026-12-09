@@ -74,3 +74,9 @@ func MoveFloatingWindow(id, x, y int) error {
     "--x", strconv.Itoa(x),
     "--y", strconv.Itoa(y)).Run()
 }
+
+// DoScreenTransition triggers a screen transition animation
+func DoScreenTransition(delayMs int) error {
+  return exec.Command("niri", "msg", "action", "do-screen-transition",
+    "--delay-ms", strconv.Itoa(delayMs)).Run()
+}
