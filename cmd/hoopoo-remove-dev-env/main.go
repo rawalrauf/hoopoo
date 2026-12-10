@@ -25,7 +25,7 @@ func gumConfirm(message string) bool {
 
 func isInstalled(lang string) bool {
 	switch lang {
-	case "node", "bun", "deno", "python", "java", "kotlin", "dart", "ruby", "elixir", "zig", "scala", "clojure", "dotnet", "go", "clang":
+	case "node", "bun", "deno", "python", "java", "kotlin", "dart", "ruby", "elixir", "zig", "scala", "clojure", "dotnet", "go":
 		// Check mise - must have non-empty output
 		cmd := exec.Command("mise", "list", lang)
 		output, err := cmd.Output()
@@ -33,6 +33,10 @@ func isInstalled(lang string) bool {
 			return false
 		}
 		return len(strings.TrimSpace(string(output))) > 0
+
+	case "clang":
+		_, err := exec.LookPath("clang")
+		return err == nil
 
 	case "rust":
 		_, err := exec.LookPath("rustc")
@@ -254,8 +258,7 @@ func main() {
 
 	case "clang":
 		fmt.Println("Removing Clang/LLVM...\n")
-		exec.Command("mise", "uninstall", "clang", "--all").Run()
-		exec.Command("mise", "rm", "-g", "clang").Run()
+		exec.Command("hoopoo", "pkg", "drop", "clang", "llvm").Run()
 
 	default:
 		fmt.Fprintf(os.Stderr, "Unknown environment: %s\n", env)

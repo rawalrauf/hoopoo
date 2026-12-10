@@ -266,7 +266,7 @@ func main() {
 
 	case "clang":
 		fmt.Println("\nInstalling Clang/LLVM...\n")
-		runCommand("mise", "use", "--global", "clang@latest")
+		runCommand("hoopoo", "pkg", "add", "clang", "llvm")
 
 	default:
 		fmt.Fprintf(os.Stderr, "Unknown language: %s\n", lang)
