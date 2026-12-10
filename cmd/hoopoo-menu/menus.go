@@ -885,10 +885,10 @@ func InstallAIMenu() []menu.MenuItem {
   }
 
   return []menu.MenuItem{
-    {Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo voxtype install"}}},
-    {Icon: "󱚤", Label: "LM Studio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "echo 'Installing LM Studio...' && hoopoo pkg add lmstudio-bin"}}},
-    {Icon: "󱚤", Label: "Ollama", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", fmt.Sprintf("echo 'Installing Ollama...' && hoopoo pkg add %s", ollamaPkg)}}},
-    {Icon: "󱚤", Label: "Crush", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "echo 'Installing Crush...' && hoopoo pkg add crush-bin"}}},
+    {Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo voxtype install"}}},
+    {Icon: "󱚤", Label: "LM Studio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install with-confirm 'LM Studio' hoopoo pkg add lmstudio-bin"}}},
+    {Icon: "󱚤", Label: "Ollama", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", fmt.Sprintf("hoopoo install with-confirm Ollama hoopoo pkg add %s", ollamaPkg)}}},
+    {Icon: "󱚤", Label: "Crush", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install with-confirm Crush hoopoo pkg add crush-bin"}}},
   }
 }
 
