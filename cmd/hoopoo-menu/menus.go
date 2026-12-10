@@ -1002,25 +1002,37 @@ func RemoveMoreLanguagesMenu() []menu.MenuItem {
 }
 
 func hasRemovableBrowsers() bool {
-  // Check if any browser from SupportedBrowsers is installed (excluding chromium)
-  for key, info := range browser.SupportedBrowsers {
-    if key == "chromium" {
-      continue
-    }
-    if desktopFileExists(info.DesktopID) {
-      return true
+  // Only browsers with explicit removal logic (consistent with Install menu)
+  supportedRemovals := []string{"chrome", "edge", "brave", "brave-origin", "firefox", "zen"}
+  
+  for _, key := range supportedRemovals {
+    if info, ok := browser.SupportedBrowsers[key]; ok {
+      if desktopFileExists(info.DesktopID) {
+        return true
+      }
     }
   }
   return false
 }
 
 func RemoveBrowserMenu() []menu.MenuItem {
-  var items []menu.MenuItem
+  // Only show browsers with explicit removal support (matches Install menu)
+  supportedRemovals := []struct {
+    key   string
+    order int
+  }{
+    {"chrome", 1},
+    {"edge", 2},
+    {"brave", 3},
+    {"brave-origin", 4},
+    {"firefox", 5},
+    {"zen", 6},
+  }
   
-  // Loop through all supported browsers (like Default menu does)
-  for key, info := range browser.SupportedBrowsers {
-    // Skip chromium (protected, cannot remove)
-    if key == "chromium" {
+  var items []menu.MenuItem
+  for _, supported := range supportedRemovals {
+    info, ok := browser.SupportedBrowsers[supported.key]
+    if !ok {
       continue
     }
     
@@ -1029,7 +1041,7 @@ func RemoveBrowserMenu() []menu.MenuItem {
       items = append(items, menu.MenuItem{
         Icon:   info.Glyph,
         Label:  info.Name,
-        Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove browser " + key}},
+        Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove browser " + supported.key}},
       })
     }
   }
