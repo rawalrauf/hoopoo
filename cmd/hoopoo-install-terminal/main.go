@@ -12,8 +12,15 @@ import (
 
 	"hoopoo/pkg/system/paths"
 	"hoopoo/pkg/terminal"
-	"hoopoo/pkg/ui"
 )
+
+func gumConfirm(message string) bool {
+	cmd := exec.Command("gum", "confirm", message)
+	cmd.Stdin = os.Stdin
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	return cmd.Run() == nil
+}
 
 func main() {
 	if len(os.Args) < 2 {
@@ -31,7 +38,7 @@ func main() {
 	}
 
 	// Confirm installation
-	if !ui.ConfirmInstall(terminalInfo.Name) {
+	if !gumConfirm(fmt.Sprintf("Install %s?", terminalInfo.Name)) {
 		os.Exit(0)
 	}
 
