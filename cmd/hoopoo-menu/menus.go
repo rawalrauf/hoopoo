@@ -582,41 +582,19 @@ func DefaultsMenu() []menu.MenuItem {
 // DefaultBrowserMenu - browser selection
 func DefaultBrowserMenu() []menu.MenuItem {
   current := menu.GetCurrentBrowser()
-
-  browsers := []struct {
-    Name      string
-    DesktopID string
-    Icon      string
-  }{
-    {"Chromium", "chromium.desktop", ""},
-    {"Chrome", "google-chrome.desktop", "󰊯"},
-    {"Brave", "brave-browser.desktop", "󰖟"},
-    {"Brave Origin", "brave-origin-beta.desktop", "󰖟"},
-    {"Edge", "microsoft-edge.desktop", "󰇩"},
-    {"Firefox", "firefox.desktop", "󰈹"},
-    {"Zen", "zen.desktop", "󰖟"},
-    {"Vivaldi", "vivaldi-stable.desktop", "󰖟"},
-  }
-
   var items []menu.MenuItem
-  for _, browser := range browsers {
-    // Check if browser desktop file exists
-    if !desktopFileExists(browser.DesktopID) {
+
+  // Loop through all supported browsers (from pkg/browser)
+  for key, info := range browser.SupportedBrowsers {
+    // Only show if installed
+    if !desktopFileExists(info.DesktopID) {
       continue
     }
 
-    // Extract browser key from desktop ID
-    browserKey := strings.TrimSuffix(browser.DesktopID, ".desktop")
-    browserKey = strings.ReplaceAll(browserKey, "google-chrome", "chrome")
-    browserKey = strings.ReplaceAll(browserKey, "brave-browser", "brave")
-    browserKey = strings.ReplaceAll(browserKey, "brave-origin-beta", "brave-origin")
-    browserKey = strings.ReplaceAll(browserKey, "microsoft-edge", "edge")
-    browserKey = strings.ReplaceAll(browserKey, "vivaldi-stable", "vivaldi")
-
     items = append(items, menu.MenuItem{
-      Icon:   browser.Icon,
-      Label:  menu.Checkmark(browser.Name, current == browserKey),
-      Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"default", "browser", browserKey}},
+      Icon:   info.Glyph,
+      Label:  menu.Checkmark(info.Name, current == key),
+      Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"default", "browser", key}},
     })
   }
 
