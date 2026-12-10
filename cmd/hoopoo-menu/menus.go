@@ -23,6 +23,23 @@ func editConfigFile(configPath string) error {
   return exec.Command("hoopoo", "launch", "editor", configPath).Run()
 }
 
+// desktopFileExists checks if a desktop file exists in standard locations
+func desktopFileExists(desktopID string) bool {
+  locations := []string{
+    filepath.Join(os.Getenv("HOME"), ".local/share/applications", desktopID),
+    filepath.Join(os.Getenv("HOME"), ".nix-profile/share/applications", desktopID),
+    filepath.Join("/usr/share/applications", desktopID),
+  }
+
+  for _, path := range locations {
+    if _, err := os.Stat(path); err == nil {
+      return true
+    }
+  }
+
+  return false
+}
+
 // Menu definitions
 
 // MainMenu returns the main Hoopoo menu items (10 items - matching bash)
@@ -674,21 +691,6 @@ func DefaultEditorMenu() []menu.MenuItem {
 }
 
 // desktopFileExists checks if a desktop file exists in common locations
-func desktopFileExists(desktopID string) bool {
-  locations := []string{
-    filepath.Join(os.Getenv("HOME"), ".local/share/applications", desktopID),
-    filepath.Join(os.Getenv("HOME"), ".nix-profile/share/applications", desktopID),
-    filepath.Join("/usr/share/applications", desktopID),
-  }
-
-  for _, path := range locations {
-    if _, err := os.Stat(path); err == nil {
-      return true
-    }
-  }
-
-  return false
-}
 
 // SecurityMenu - security settings
 func SecurityMenu() []menu.MenuItem {
