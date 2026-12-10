@@ -2,7 +2,9 @@ package main
 
 // hoopoo:summary=Install a package with confirmation prompt.
 // hoopoo:args=<package-name> [launch-command]
-// hoopoo:examples=hoopoo install with-confirm lmstudio-bin | hoopoo install with-confirm cursor-bin cursor
+// hoopoo:examples=hoopoo install pkg lmstudio-bin | hoopoo install pkg cursor-bin cursor
+// hoopoo:group=install
+// hoopoo:name=pkg
 // hoopoo:hidden=true
 
 import (
@@ -14,7 +16,7 @@ import (
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "Usage: hoopoo install with-confirm <package-name> [launch-command]")
+		fmt.Fprintln(os.Stderr, "Usage: hoopoo install pkg <package-name> [launch-command]")
 		os.Exit(1)
 	}
 
