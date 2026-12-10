@@ -1,5 +1,5 @@
 // hoopoo:summary=Remove a development environment that was previously installed via hoopoo install dev env.
-// hoopoo:args=<ruby|node|bun|deno|typescript|go|php|laravel|symfony|python|elixir|phoenix|zig|rust|java|kotlin|dotnet|ocaml|clojure|scala|dart>
+// hoopoo:args=<ruby|node|bun|deno|typescript|go|php|laravel|symfony|python|elixir|phoenix|zig|rust|java|kotlin|dotnet|ocaml|clojure|scala|dart|clang>
 // hoopoo:group=remove
 // hoopoo:name=dev env
 // hoopoo:requires-sudo=true
@@ -25,7 +25,7 @@ func gumConfirm(message string) bool {
 
 func isInstalled(lang string) bool {
 	switch lang {
-	case "node", "bun", "deno", "python", "java", "kotlin", "dart", "ruby", "elixir", "zig", "scala", "clojure", "dotnet", "go":
+	case "node", "bun", "deno", "python", "java", "kotlin", "dart", "ruby", "elixir", "zig", "scala", "clojure", "dotnet", "go", "clang":
 		// Check mise - must have non-empty output
 		cmd := exec.Command("mise", "list", lang)
 		output, err := cmd.Output()
@@ -70,7 +70,7 @@ func main() {
 		allLanguages := []string{
 			"node", "bun", "deno", "typescript", "python", "java", "go", "rust",
 			"php", "laravel", "symfony", "kotlin", "dotnet", "dart", "ruby",
-			"elixir", "zig", "scala", "clojure", "ocaml",
+			"elixir", "zig", "scala", "clojure", "ocaml", "clang",
 		}
 
 		// Check all languages in parallel for speed
@@ -102,7 +102,7 @@ func main() {
 	}
 
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "Usage: hoopoo remove dev env <ruby|node|bun|deno|typescript|go|php|laravel|symfony|python|elixir|phoenix|zig|rust|java|kotlin|dotnet|ocaml|clojure|scala|dart>")
+		fmt.Fprintln(os.Stderr, "Usage: hoopoo remove dev env <ruby|node|bun|deno|typescript|go|php|laravel|symfony|python|elixir|phoenix|zig|rust|java|kotlin|dotnet|ocaml|clojure|scala|dart|clang>")
 		os.Exit(1)
 	}
 
@@ -131,6 +131,7 @@ func main() {
 		"scala":      "Scala",
 		"clojure":    "Clojure",
 		"ocaml":      "OCaml",
+		"clang":      "Clang/LLVM",
 	}
 
 	displayName := displayNames[env]
@@ -250,6 +251,11 @@ func main() {
 		fmt.Println("Removing Dart...\n")
 		exec.Command("mise", "uninstall", "dart", "--all").Run()
 		exec.Command("mise", "rm", "-g", "dart").Run()
+
+	case "clang":
+		fmt.Println("Removing Clang/LLVM...\n")
+		exec.Command("mise", "uninstall", "clang", "--all").Run()
+		exec.Command("mise", "rm", "-g", "clang").Run()
 
 	default:
 		fmt.Fprintf(os.Stderr, "Unknown environment: %s\n", env)
