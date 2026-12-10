@@ -1015,7 +1015,6 @@ func RemoveMoreLanguagesMenu() []menu.MenuItem {
 
 func RemoveBrowserMenu() []menu.MenuItem {
   browsers := []struct{ icon, label, cmd, desktop string }{
-    {"", "Chromium", "chromium", "chromium.desktop"},
     {"󰊯", "Chrome", "chrome", "google-chrome.desktop"},
     {"󰇩", "Edge", "edge", "microsoft-edge.desktop"},
     {"󰖟", "Brave", "brave", "brave-browser.desktop"},

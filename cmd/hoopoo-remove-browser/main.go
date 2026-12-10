@@ -1,5 +1,5 @@
 // hoopoo:summary=Remove a supported browser and clean up Hoopoo browser defaults.
-// hoopoo:args=<chromium|chrome|brave|brave-origin|edge|firefox|zen>
+// hoopoo:args=<chrome|brave|brave-origin|edge|firefox|zen>
 // hoopoo:examples=hoopoo remove browser firefox | hoopoo remove browser brave
 // hoopoo:group=remove
 // hoopoo:name=browser
@@ -31,48 +31,15 @@ func setFallbackDefaultBrowser(browserDesktop string) {
 		return
 	}
 
-	// Try FindChromiumBased first (prefers Chromium and Chromium-based browsers)
-	chromiumBased, err := browser.FindChromiumBased()
-	if err == nil {
-		// Try to find in SupportedBrowsers
-		for key, info := range browser.SupportedBrowsers {
-			if info.DesktopID == chromiumBased {
-				browser.SetDefault(key)
-				return
-			}
-		}
-		// If not in SupportedBrowsers but exists, set directly
-		exec.Command("xdg-settings", "set", "default-web-browser", chromiumBased).Run()
-		exec.Command("xdg-mime", "default", chromiumBased, "x-scheme-handler/http").Run()
-		exec.Command("xdg-mime", "default", chromiumBased, "x-scheme-handler/https").Run()
-		exec.Command("xdg-mime", "default", chromiumBased, "text/html").Run()
-		return
+	// Always try chromium first (simple, like bash)
+	if exec.Command("which", "chromium").Run() == nil {
+		browser.SetDefault("chromium")
 	}
-
-	// Fallback to Firefox-based browsers (preference order)
-	firefoxFallbacks := []string{"firefox", "librewolf", "floorp", "waterfox"}
-	for _, fb := range firefoxFallbacks {
-		if info, ok := browser.SupportedBrowsers[fb]; ok {
-			locations := []string{
-				filepath.Join(os.Getenv("HOME"), ".local/share/applications", info.DesktopID),
-				filepath.Join(os.Getenv("HOME"), ".nix-profile/share/applications", info.DesktopID),
-				filepath.Join("/usr/share/applications", info.DesktopID),
-			}
-			for _, path := range locations {
-				if _, err := os.Stat(path); err == nil {
-					browser.SetDefault(fb)
-					return
-				}
-			}
-		}
-	}
-
-	// No fallback available - leave unset
 }
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "Usage: hoopoo remove browser <chromium|chrome|brave|brave-origin|edge|firefox|zen>")
+		fmt.Fprintln(os.Stderr, "Usage: hoopoo remove browser <chrome|brave|brave-origin|edge|firefox|zen>")
 		os.Exit(1)
 	}
 
@@ -94,9 +61,8 @@ func main() {
 
 	switch browserArg {
 	case "chromium":
-		fmt.Println("Removing Chromium...")
-		setFallbackDefaultBrowser(browserInfo.DesktopID)
-		exec.Command("hoopoo", "pkg", "drop", "chromium").Run()
+		fmt.Fprintln(os.Stderr, "Cannot remove Chromium - it's the system default browser")
+		os.Exit(1)
 
 	case "chrome":
 		fmt.Println("Removing Chrome...")
