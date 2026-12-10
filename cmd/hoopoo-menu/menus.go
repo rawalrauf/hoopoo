@@ -930,7 +930,14 @@ func RemoveMenu() []menu.MenuItem {
     menu.MenuItem{Icon: "", Label: "Web App", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo webapp remove"}}},
     menu.MenuItem{Icon: "", Label: "TUI", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo tui remove"}}},
     menu.MenuItem{Icon: "󰵮", Label: "Development", Action: &menu.SubmenuAction{MenuFunc: RemoveDevelopmentMenu}},
-    menu.MenuItem{Icon: "", Label: "Browser", Action: &menu.SubmenuAction{MenuFunc: RemoveBrowserMenu}},
+  )
+
+  // Add Browser only if removable browsers are installed (not just chromium)
+  if hasRemovableBrowsers() {
+    items = append(items, menu.MenuItem{Icon: "", Label: "Browser", Action: &menu.SubmenuAction{MenuFunc: RemoveBrowserMenu}})
+  }
+
+  items = append(items,
     menu.MenuItem{Icon: "󰏓", Label: "Preinstalls", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Preinstalls removal"}}},
     menu.MenuItem{Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Dictation removal (conditional)"}}},
     menu.MenuItem{Icon: "", Label: "Security", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Security removal (conditional)"}}},
@@ -1011,6 +1018,17 @@ func RemoveMoreLanguagesMenu() []menu.MenuItem {
   if installed["clojure"] { items = append(items, buildDevMenuItem("", "Clojure", "clojure")) }
   if installed["ocaml"] { items = append(items, buildDevMenuItem("", "OCaml", "ocaml")) }
   return items
+}
+
+func hasRemovableBrowsers() bool {
+  browsers := []string{"google-chrome.desktop", "microsoft-edge.desktop", "brave-browser.desktop", 
+                       "brave-origin-beta.desktop", "firefox.desktop", "zen.desktop"}
+  for _, desktop := range browsers {
+    if desktopFileExists(desktop) {
+      return true
+    }
+  }
+  return false
 }
 
 func RemoveBrowserMenu() []menu.MenuItem {
