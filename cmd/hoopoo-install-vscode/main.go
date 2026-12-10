@@ -9,7 +9,20 @@ import (
 	"path/filepath"
 )
 
+func gumConfirm(message string) bool {
+	cmd := exec.Command("gum", "confirm", message)
+	cmd.Stdin = os.Stdin
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	return cmd.Run() == nil
+}
+
 func main() {
+	// Confirm installation
+	if !gumConfirm("Install VSCode?") {
+		os.Exit(0)
+	}
+
 	fmt.Println("Installing VSCode...")
 
 	// Install VSCode package
