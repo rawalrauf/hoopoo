@@ -950,20 +950,21 @@ func RemoveDevelopmentMenu() []menu.MenuItem {
   installed := getInstalledLanguages()
   var items []menu.MenuItem
 
+  // Match Install menu structure exactly (conditional on installed)
   if installed["node"] || installed["bun"] || installed["deno"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "JavaScript", Action: &menu.SubmenuAction{MenuFunc: RemoveJavaScriptMenu}})
+    items = append(items, menu.MenuItem{Icon: "", Label: "JavaScript", Action: &menu.SubmenuAction{MenuFunc: RemoveJavaScriptMenu}})
   }
   if installed["typescript"] { items = append(items, buildDevMenuItem("󰛦", "TypeScript", "typescript")) }
-  if installed["python"] { items = append(items, buildDevMenuItem("", "Python", "python")) }
+  if installed["python"] { items = append(items, buildDevMenuItem("", "Python", "python")) }
   if installed["java"] { items = append(items, buildDevMenuItem("󰬷", "Java", "java")) }
-  if installed["go"] { items = append(items, buildDevMenuItem("", "Go", "go")) }
-  if installed["rust"] { items = append(items, buildDevMenuItem("", "Rust", "rust")) }
+  if installed["go"] { items = append(items, buildDevMenuItem("", "Go", "go")) }
+  if installed["clang"] { items = append(items, buildDevMenuItem("", "Clang/LLVM", "clang")) }
+  if installed["rust"] { items = append(items, buildDevMenuItem("", "Rust", "rust")) }
   if installed["php"] || installed["laravel"] || installed["symfony"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "PHP", Action: &menu.SubmenuAction{MenuFunc: RemovePHPMenu}})
+    items = append(items, menu.MenuItem{Icon: "", Label: "PHP", Action: &menu.SubmenuAction{MenuFunc: RemovePHPMenu}})
   }
-  if installed["kotlin"] { items = append(items, buildDevMenuItem("󱈙", "Kotlin", "kotlin")) }
-  if installed["dotnet"] { items = append(items, buildDevMenuItem("", ".NET/C#", "dotnet")) }
-  if installed["dart"] || installed["ruby"] || installed["elixir"] || installed["zig"] || installed["scala"] || installed["clojure"] || installed["ocaml"] {
+  if installed["dotnet"] { items = append(items, buildDevMenuItem("", ".NET/C#", "dotnet")) }
+  if installed["kotlin"] || installed["dart"] || installed["ruby"] || installed["elixir"] || installed["zig"] || installed["scala"] || installed["clojure"] || installed["ocaml"] {
     items = append(items, menu.MenuItem{Icon: "󰗀", Label: "More Languages", Action: &menu.SubmenuAction{MenuFunc: RemoveMoreLanguagesMenu}})
   }
 
@@ -991,8 +992,10 @@ func RemovePHPMenu() []menu.MenuItem {
 func RemoveMoreLanguagesMenu() []menu.MenuItem {
   installed := getInstalledLanguages()
   var items []menu.MenuItem
-  if installed["dart"] { items = append(items, buildDevMenuItem("", "Dart", "dart")) }
+  // Match Install menu order: Kotlin first, then others alphabetically
+  if installed["kotlin"] { items = append(items, buildDevMenuItem("󱈙", "Kotlin", "kotlin")) }
   if installed["ruby"] { items = append(items, buildDevMenuItem("", "Ruby", "ruby")) }
+  if installed["dart"] { items = append(items, buildDevMenuItem("", "Dart", "dart")) }
   if installed["elixir"] { items = append(items, buildDevMenuItem("", "Elixir", "elixir")) }
   if installed["zig"] { items = append(items, buildDevMenuItem("", "Zig", "zig")) }
   if installed["scala"] { items = append(items, buildDevMenuItem("", "Scala", "scala")) }
