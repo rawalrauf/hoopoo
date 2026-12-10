@@ -6,19 +6,13 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-)
 
-func gumConfirm(message string) bool {
-	cmd := exec.Command("gum", "confirm", message)
-	cmd.Stdin = os.Stdin
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	return cmd.Run() == nil
-}
+	"hoopoo/pkg/ui"
+)
 
 func main() {
 	// Confirm installation
-	if !gumConfirm("Install Zed Editor?") {
+	if !ui.ConfirmInstall("Zed Editor") {
 		os.Exit(0)
 	}
 

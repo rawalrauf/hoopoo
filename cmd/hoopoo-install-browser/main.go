@@ -12,15 +12,8 @@ import (
 
 	"hoopoo/pkg/browser"
 	"hoopoo/pkg/system/paths"
+	"hoopoo/pkg/ui"
 )
-
-func gumConfirm(message string) bool {
-	cmd := exec.Command("gum", "confirm", message)
-	cmd.Stdin = os.Stdin
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	return cmd.Run() == nil
-}
 
 func setupPolicyDirectory(dir string) error {
 	cmd := exec.Command("sudo", "mkdir", "-p", dir)
@@ -142,7 +135,7 @@ func main() {
 	}
 
 	// Confirm installation
-	if !gumConfirm(fmt.Sprintf("Install %s?", browserInfo.Name)) {
+	if !ui.ConfirmInstall(browserInfo.Name) {
 		os.Exit(0)
 	}
 

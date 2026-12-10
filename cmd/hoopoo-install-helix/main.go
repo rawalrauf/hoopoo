@@ -7,19 +7,13 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-)
 
-func gumConfirm(message string) bool {
-	cmd := exec.Command("gum", "confirm", message)
-	cmd.Stdin = os.Stdin
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	return cmd.Run() == nil
-}
+	"hoopoo/pkg/ui"
+)
 
 func main() {
 	// Confirm installation
-	if !gumConfirm("Install Helix?") {
+	if !ui.ConfirmInstall("Helix") {
 		os.Exit(0)
 	}
 

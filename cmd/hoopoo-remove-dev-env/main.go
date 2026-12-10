@@ -13,15 +13,9 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
-)
 
-func gumConfirm(message string) bool {
-	cmd := exec.Command("gum", "confirm", message)
-	cmd.Stdin = os.Stdin
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	return cmd.Run() == nil
-}
+	"hoopoo/pkg/ui"
+)
 
 func isInstalled(lang string) bool {
 	switch lang {
@@ -139,7 +133,7 @@ func main() {
 	}
 
 	// Confirm removal
-	if !gumConfirm(fmt.Sprintf("Remove %s development environment?", displayName)) {
+	if !ui.ConfirmRemove(fmt.Sprintf("%s development environment", displayName)) {
 		os.Exit(0)
 	}
 
