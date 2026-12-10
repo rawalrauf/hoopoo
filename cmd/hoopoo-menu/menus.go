@@ -8,6 +8,7 @@ import (
   "strconv"
   "strings"
 
+  "hoopoo/pkg/browser"
   "hoopoo/pkg/flatpak"
   "hoopoo/pkg/hardware"
   "hoopoo/pkg/menu"
@@ -1021,10 +1022,12 @@ func RemoveMoreLanguagesMenu() []menu.MenuItem {
 }
 
 func hasRemovableBrowsers() bool {
-  browsers := []string{"google-chrome.desktop", "microsoft-edge.desktop", "brave-browser.desktop", 
-                       "brave-origin-beta.desktop", "firefox.desktop", "zen.desktop"}
-  for _, desktop := range browsers {
-    if desktopFileExists(desktop) {
+  // Check if any browser from SupportedBrowsers is installed (excluding chromium)
+  for key, info := range browser.SupportedBrowsers {
+    if key == "chromium" {
+      continue
+    }
+    if desktopFileExists(info.DesktopID) {
       return true
     }
   }
@@ -1032,26 +1035,25 @@ func hasRemovableBrowsers() bool {
 }
 
 func RemoveBrowserMenu() []menu.MenuItem {
-  browsers := []struct{ icon, label, cmd, desktop string }{
-    {"󰊯", "Chrome", "chrome", "google-chrome.desktop"},
-    {"󰇩", "Edge", "edge", "microsoft-edge.desktop"},
-    {"󰖟", "Brave", "brave", "brave-browser.desktop"},
-    {"󰖟", "Brave Origin", "brave-origin", "brave-origin-beta.desktop"},
-    {"󰈹", "Firefox", "firefox", "firefox.desktop"},
-    {"󰖟", "Zen", "zen", "zen.desktop"},
-  }
-
   var items []menu.MenuItem
-  for _, b := range browsers {
-    // Only show if installed (check desktop file exists)
-    if desktopFileExists(b.desktop) {
+  
+  // Loop through all supported browsers (like Default menu does)
+  for key, info := range browser.SupportedBrowsers {
+    // Skip chromium (protected, cannot remove)
+    if key == "chromium" {
+      continue
+    }
+    
+    // Only show if installed
+    if desktopFileExists(info.DesktopID) {
       items = append(items, menu.MenuItem{
-        Icon:   b.icon,
-        Label:  b.label,
-        Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove browser " + b.cmd}},
+        Icon:   info.Glyph,
+        Label:  info.Name,
+        Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove browser " + key}},
       })
     }
   }
+  
   return items
 }
 

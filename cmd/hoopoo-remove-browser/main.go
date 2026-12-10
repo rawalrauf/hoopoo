@@ -31,7 +31,6 @@ func setFallbackDefaultBrowser(browserDesktop string) {
 		return
 	}
 
-	// Always try chromium first (simple, like bash)
 	if exec.Command("which", "chromium").Run() == nil {
 		browser.SetDefault("chromium")
 	}
