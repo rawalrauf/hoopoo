@@ -843,12 +843,12 @@ func InstallMoreLanguagesMenu() []menu.MenuItem {
 func InstallEditorMenu() []menu.MenuItem {
   return []menu.MenuItem{
     {Icon: "", Label: "VSCode", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install vscode"}}},
-    {Icon: "", Label: "Cursor", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install with-confirm Cursor hoopoo pkg add cursor-bin && setsid cursor"}}},
+    {Icon: "", Label: "Cursor", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install with-confirm cursor-bin cursor"}}},
     {Icon: "", Label: "Zed", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install zed"}}},
-    {Icon: "", Label: "Sublime Text", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install with-confirm 'Sublime Text' hoopoo pkg add sublime-text-4 && setsid sublime_text"}}},
+    {Icon: "", Label: "Sublime Text", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install with-confirm sublime-text-4 sublime_text"}}},
     {Icon: "", Label: "Helix", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install helix"}}},
-    {Icon: "", Label: "Vim", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install with-confirm Vim hoopoo pkg add vim"}}},
-    {Icon: "", Label: "Emacs", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install with-confirm Emacs hoopoo pkg add emacs-wayland && systemctl --user enable --now emacs.service"}}},
+    {Icon: "", Label: "Vim", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install with-confirm vim"}}},
+    {Icon: "", Label: "Emacs", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install with-confirm emacs-wayland"}}},
   }
 }
 
@@ -886,9 +886,9 @@ func InstallAIMenu() []menu.MenuItem {
 
   return []menu.MenuItem{
     {Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo voxtype install"}}},
-    {Icon: "󱚤", Label: "LM Studio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install with-confirm 'LM Studio' hoopoo pkg add lmstudio-bin"}}},
-    {Icon: "󱚤", Label: "Ollama", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", fmt.Sprintf("hoopoo install with-confirm Ollama hoopoo pkg add %s", ollamaPkg)}}},
-    {Icon: "󱚤", Label: "Crush", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install with-confirm Crush hoopoo pkg add crush-bin"}}},
+    {Icon: "󱚤", Label: "LM Studio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install with-confirm lmstudio-bin"}}},
+    {Icon: "󱚤", Label: "Ollama", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", fmt.Sprintf("hoopoo install with-confirm %s", ollamaPkg)}}},
+    {Icon: "󱚤", Label: "Crush", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install with-confirm crush-bin"}}},
   }
 }
 

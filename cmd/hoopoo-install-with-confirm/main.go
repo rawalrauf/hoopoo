@@ -1,26 +1,31 @@
 package main
 
-// hoopoo:summary=Install helper that prompts for confirmation before running a command.
-// hoopoo:args=<item-name> <command...>
+// hoopoo:summary=Install a package with confirmation prompt.
+// hoopoo:args=<package-name> [launch-command]
+// hoopoo:examples=hoopoo install with-confirm lmstudio-bin | hoopoo install with-confirm cursor-bin cursor
 // hoopoo:hidden=true
 
 import (
 	"fmt"
 	"os"
 	"os/exec"
+	"strings"
 )
 
 func main() {
-	if len(os.Args) < 3 {
-		fmt.Fprintln(os.Stderr, "Usage: hoopoo install with-confirm <item-name> <command...>")
+	if len(os.Args) < 2 {
+		fmt.Fprintln(os.Stderr, "Usage: hoopoo install with-confirm <package-name> [launch-command]")
 		os.Exit(1)
 	}
 
-	itemName := os.Args[1]
-	command := os.Args[2:]
-
+	packageName := os.Args[1]
+	
+	// Derive display name from package name (remove -bin suffix, capitalize)
+	displayName := strings.TrimSuffix(packageName, "-bin")
+	displayName = strings.Title(displayName)
+	
 	// Ask for confirmation
-	confirmCmd := exec.Command("gum", "confirm", fmt.Sprintf("Install %s?", itemName))
+	confirmCmd := exec.Command("gum", "confirm", fmt.Sprintf("Install %s?", displayName))
 	confirmCmd.Stdin = os.Stdin
 	confirmCmd.Stdout = os.Stdout
 	confirmCmd.Stderr = os.Stderr
@@ -28,12 +33,21 @@ func main() {
 		os.Exit(0) // User cancelled
 	}
 
-	// Run the actual command
-	cmd := exec.Command(command[0], command[1:]...)
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	cmd.Stdin = os.Stdin
-	if err := cmd.Run(); err != nil {
+	// Install package
+	fmt.Printf("Installing %s...\n", displayName)
+	installCmd := exec.Command("hoopoo", "pkg", "add", packageName)
+	installCmd.Stdout = os.Stdout
+	installCmd.Stderr = os.Stderr
+	installCmd.Stdin = os.Stdin
+	if err := installCmd.Run(); err != nil {
 		os.Exit(1)
+	}
+
+	// Launch if launch command provided
+	if len(os.Args) > 2 {
+		launchCmd := os.Args[2]
+		fmt.Printf("\nLaunching %s...\n", displayName)
+		cmd := exec.Command("setsid", launchCmd)
+		cmd.Start()
 	}
 }
