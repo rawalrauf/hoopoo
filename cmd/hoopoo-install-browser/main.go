@@ -14,6 +14,14 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
+func gumConfirm(message string) bool {
+	cmd := exec.Command("gum", "confirm", message)
+	cmd.Stdin = os.Stdin
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	return cmd.Run() == nil
+}
+
 func setupPolicyDirectory(dir string) error {
 	cmd := exec.Command("sudo", "mkdir", "-p", dir)
 	cmd.Run()
@@ -131,6 +139,11 @@ func main() {
 	if !ok {
 		fmt.Fprintf(os.Stderr, "Unknown browser: %s\n", browserName)
 		os.Exit(1)
+	}
+
+	// Confirm installation
+	if !gumConfirm(fmt.Sprintf("Install %s?", browserInfo.Name)) {
+		os.Exit(0)
 	}
 
 	// Determine package name and installation flow
