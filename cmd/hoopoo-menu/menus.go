@@ -794,16 +794,16 @@ func InstallMenu() []menu.MenuItem {
 // InstallDevelopmentMenu - development environments
 func InstallDevelopmentMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "", Label: "JavaScript", Action: &menu.SubmenuAction{MenuFunc: InstallJavaScriptMenu}},
+    {Icon: "", Label: "JavaScript", Action: &menu.SubmenuAction{MenuFunc: InstallJavaScriptMenu}},
     {Icon: "󰛦", Label: "TypeScript", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env typescript"}}},
-    {Icon: "", Label: "Python", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env python"}}},
+    {Icon: "", Label: "Python", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env python"}}},
     {Icon: "󰬷", Label: "Java", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env java"}}},
-    {Icon: "", Label: "Go", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env go"}}},
-    {Icon: "", Label: "Rust", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env rust"}}},
-    {Icon: "", Label: "PHP", Action: &menu.SubmenuAction{MenuFunc: InstallPHPMenu}},
-    {Icon: "󱈙", Label: "Kotlin", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env kotlin"}}},
-    {Icon: "", Label: ".NET/C#", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env dotnet"}}},
-    {Icon: "", Label: "Docker Databases", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install docker dbs"}}},
+    {Icon: "", Label: "Go", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env go"}}},
+    {Icon: "", Label: "Clang/LLVM", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env clang"}}},
+    {Icon: "", Label: "Rust", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env rust"}}},
+    {Icon: "", Label: "PHP", Action: &menu.SubmenuAction{MenuFunc: InstallPHPMenu}},
+    {Icon: "", Label: ".NET/C#", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env dotnet"}}},
+    {Icon: "", Label: "Docker Databases", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install docker dbs"}}},
     {Icon: "󰗀", Label: "More Languages", Action: &menu.SubmenuAction{MenuFunc: InstallMoreLanguagesMenu}},
   }
 }
@@ -829,26 +829,27 @@ func InstallPHPMenu() []menu.MenuItem {
 // InstallMoreLanguagesMenu - niche/legacy languages
 func InstallMoreLanguagesMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "", Label: "Dart", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env dart"}}},
-    {Icon: "", Label: "Ruby", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env ruby"}}},
-    {Icon: "", Label: "Elixir", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env elixir"}}},
-    {Icon: "", Label: "Zig", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env zig"}}},
-    {Icon: "", Label: "Scala", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env scala"}}},
-    {Icon: "", Label: "Clojure", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env clojure"}}},
-    {Icon: "", Label: "OCaml", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env ocaml"}}},
+    {Icon: "󱈙", Label: "Kotlin", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env kotlin"}}},
+    {Icon: "", Label: "Ruby", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env ruby"}}},
+    {Icon: "", Label: "Dart", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env dart"}}},
+    {Icon: "", Label: "Elixir", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env elixir"}}},
+    {Icon: "", Label: "Zig", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env zig"}}},
+    {Icon: "", Label: "Scala", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env scala"}}},
+    {Icon: "", Label: "Clojure", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env clojure"}}},
+    {Icon: "", Label: "OCaml", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env ocaml"}}},
   }
 }
 
 // InstallEditorMenu - code editors
 func InstallEditorMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "", Label: "VSCode", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install vscode"}}},
-    {Icon: "", Label: "Cursor", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg install with confirm cursor-bin cursor"}}},
-    {Icon: "", Label: "Zed", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install zed"}}},
-    {Icon: "", Label: "Sublime Text", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg install with confirm sublime-text-4 sublime_text"}}},
-    {Icon: "", Label: "Helix", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install helix"}}},
-    {Icon: "", Label: "Vim", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg install with confirm vim"}}},
-    {Icon: "", Label: "Emacs", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg install with confirm emacs-wayland"}}},
+    {Icon: "", Label: "VSCode", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install vscode"}}},
+    {Icon: "", Label: "Cursor", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg install with confirm cursor-bin cursor"}}},
+    {Icon: "", Label: "Zed", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install zed"}}},
+    {Icon: "", Label: "Sublime Text", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg install with confirm sublime-text-4 sublime_text"}}},
+    {Icon: "", Label: "Helix", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install helix"}}},
+    {Icon: "", Label: "Vim", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg install with confirm vim"}}},
+    {Icon: "", Label: "Emacs", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg install with confirm emacs-wayland"}}},
   }
 }
 
@@ -885,7 +886,7 @@ func InstallAIMenu() []menu.MenuItem {
   }
 
   return []menu.MenuItem{
-    {Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo voxtype install"}}},
+    {Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo voxtype install"}}},
     {Icon: "󱚤", Label: "LM Studio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg install with confirm lmstudio-bin"}}},
     {Icon: "󱚤", Label: "Ollama", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", fmt.Sprintf("hoopoo pkg install with confirm %s", ollamaPkg)}}},
     {Icon: "󱚤", Label: "Crush", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo pkg install with confirm crush-bin"}}},
@@ -919,7 +920,6 @@ func RemoveMenu() []menu.MenuItem {
   }
 
   items = append(items,
-    menu.MenuItem{Icon: "󰏓", Label: "Preinstalls", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Preinstalls removal"}}},
     menu.MenuItem{Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Dictation removal (conditional)"}}},
     menu.MenuItem{Icon: "", Label: "Security", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Security removal (conditional)"}}},
   )
@@ -1004,7 +1004,7 @@ func RemoveMoreLanguagesMenu() []menu.MenuItem {
 func hasRemovableBrowsers() bool {
   // Only browsers with explicit removal logic (consistent with Install menu)
   supportedRemovals := []string{"chrome", "edge", "brave", "brave-origin", "firefox", "zen"}
-  
+
   for _, key := range supportedRemovals {
     if info, ok := browser.SupportedBrowsers[key]; ok {
       if desktopFileExists(info.DesktopID) {
@@ -1028,14 +1028,14 @@ func RemoveBrowserMenu() []menu.MenuItem {
     {"firefox", 5},
     {"zen", 6},
   }
-  
+
   var items []menu.MenuItem
   for _, supported := range supportedRemovals {
     info, ok := browser.SupportedBrowsers[supported.key]
     if !ok {
       continue
     }
-    
+
     // Only show if installed
     if desktopFileExists(info.DesktopID) {
       items = append(items, menu.MenuItem{
@@ -1045,7 +1045,7 @@ func RemoveBrowserMenu() []menu.MenuItem {
       })
     }
   }
-  
+
   return items
 }
 

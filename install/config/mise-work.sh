@@ -25,3 +25,6 @@ if [[ -n ${HOOPOO_CHROOT_INSTALL:-} ]]; then
 else
   mise use -g node@latest
 fi
+
+# Install Go globally
+mise use -g go@latest

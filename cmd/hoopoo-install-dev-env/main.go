@@ -2,8 +2,8 @@ package main
 
 // hoopoo:summary=Install a supported development environment.
 // hoopoo:name=dev-env
-// hoopoo:args=<ruby|node|bun|deno|go|laravel|symfony|php|python|elixir|rust|java|kotlin|zig|ocaml|dotnet|clojure|scala|typescript|dart> [--force]
-// hoopoo:examples=hoopoo install dev-env ruby | hoopoo install dev-env node
+// hoopoo:args=<ruby|node|bun|deno|go|laravel|symfony|php|python|elixir|rust|java|kotlin|zig|ocaml|dotnet|clojure|scala|typescript|dart|clang> [--force]
+// hoopoo:examples=hoopoo install dev-env ruby | hoopoo install dev-env node | hoopoo install dev-env clang
 // hoopoo:requires-sudo=true
 
 import (
@@ -120,6 +120,7 @@ func main() {
 		"scala":      "Scala",
 		"typescript": "TypeScript",
 		"dart":       "Dart",
+		"clang":      "Clang/LLVM",
 	}
 
 	displayName, ok := langNames[lang]
@@ -262,6 +263,10 @@ func main() {
 	case "dart":
 		fmt.Println("\nInstalling Dart...\n")
 		runCommand("mise", "use", "--global", "dart@latest")
+
+	case "clang":
+		fmt.Println("\nInstalling Clang/LLVM...\n")
+		runCommand("mise", "use", "--global", "clang@latest")
 
 	default:
 		fmt.Fprintf(os.Stderr, "Unknown language: %s\n", lang)
