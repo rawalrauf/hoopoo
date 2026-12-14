@@ -3,13 +3,10 @@
 package hooks
 
 import (
-  "os/exec"
-  "path/filepath"
-
-  "hoopoo/pkg/system/paths"
+	"os/exec"
 )
 
 func Run(hookName string, args ...string) error {
-  hookArgs := append([]string{"hook", hookName}, args...)
-  return exec.Command("hoopoo", hookArgs...).Run()
+	hookArgs := append([]string{"hook", hookName}, args...)
+	return exec.Command("hoopoo", hookArgs...).Run()
 }
