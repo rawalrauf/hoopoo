@@ -139,7 +139,6 @@ func main() {
 	switch lang {
 	case "ruby":
 		fmt.Println("\nInstalling Ruby...\n")
-		runCommand("hoopoo", "pkg", "add", "libyaml")
 		runCommand("mise", "settings", "add", "ruby.compile", "false")
 		runCommand("mise", "settings", "add", "idiomatic_version_file_enable_tools", "ruby")
 		runCommand("mise", "use", "--global", "ruby@latest")

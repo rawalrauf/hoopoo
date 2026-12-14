@@ -1,0 +1,10 @@
+// Screencasting indicator banners (Google Meet, Zoom, Teams, WhatsApp, Discord, etc.)
+// Positions small indicator windows in top-right corner
+// Does NOT match picker dialogs like "Share Screen"
+
+window-rule {
+  match title=r#"(?i)(is sharing your screen|screen sharing active|you are presenting|screencasting|broadcasting)"#
+  open-floating true
+  default-floating-position x=0 y=0 relative-to="top-right"
+  opacity 1.0
+}

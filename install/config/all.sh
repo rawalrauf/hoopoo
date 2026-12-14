@@ -22,7 +22,6 @@ run_logged $HOOPOO_INSTALL/config/localdb.sh
 run_logged $HOOPOO_INSTALL/config/walker-elephant.sh
 run_logged $HOOPOO_INSTALL/config/fast-shutdown.sh
 run_logged $HOOPOO_INSTALL/config/unmount-fuse.sh
-run_logged $HOOPOO_INSTALL/config/sudoless-asdcontrol.sh
 run_logged $HOOPOO_INSTALL/config/input-group.sh
 run_logged $HOOPOO_INSTALL/config/hoopoo-ai-skill.sh
 run_logged $HOOPOO_INSTALL/config/pi.sh

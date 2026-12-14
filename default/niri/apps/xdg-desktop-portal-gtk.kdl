@@ -1,5 +1,15 @@
+// GTK portal file picker
 window-rule {
   match app-id="xdg-desktop-portal-gtk"
+  open-floating true
+  default-column-width { fixed 875; }
+  default-window-height { fixed 610; }
+}
+
+// GNOME portal file picker (Nautilus)
+// Matches file/folder selection dialogs by title
+window-rule {
+  match app-id="org.gnome.Nautilus" title=r#"(?i)^(select|open|save|choose)"#
   open-floating true
   default-column-width { fixed 875; }
   default-window-height { fixed 610; }

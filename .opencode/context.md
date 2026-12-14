@@ -644,6 +644,20 @@ profile.d + environment.d; EDITOR/TERMINAL by environment.d + `pkg/system/env`;
 mise by `default/bash/init`. Old `~/.config/uwsm/env` is disabled
 (`.env.disabled`) and `~/.config/uwsm/default` is obsolete.
 
+### 7.8 Theme System (aether)
+
+**TODO:** Investigate aether integration during theme migration to Go.
+
+**aether** is a custom Hoopoo package that extracts colors from wallpapers and
+applies cohesive themes. During the theme system migration to Go, verify:
+- How aether is called (bash scripts? theme commands?)
+- Integration with `default/themed/*.tpl` templates
+- Whether it needs to be ported to Go or kept as external tool
+- Usage in theme switching workflow
+
+**Current:** aether installed in base, usage unclear.
+**Action:** Document and potentially port during theme migration.
+
 ---
 
 # Part III — Development
