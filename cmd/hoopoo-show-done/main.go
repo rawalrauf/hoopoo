@@ -37,29 +37,23 @@ func main() {
 			// Timeout or error means no more data
 			break
 		}
-		// Got data, keep draining
 	}
-	// Clear any deadline for the actual wait
+	// Clear deadline
 	tty.SetReadDeadline(time.Time{})
 
-	// Print message to tty
+	// Print message
 	if code == 0 {
 		fmt.Fprint(tty, "\n\033[32m● \033[0mDone! Press any key to close...")
 	} else {
 		fmt.Fprintf(tty, "\n\033[31m● \033[0mFailed (exit code %d)! Press any key to close...", code)
 	}
 
-	// Set terminal to raw mode (non-canonical, single-key input)
+	// Set terminal to raw mode (single-key input)
 	fd := int(tty.Fd())
-	oldState, err := term.MakeRaw(fd)
-	if err != nil {
-		// Fallback: if raw mode fails, just wait for Enter
-		fmt.Fprintln(tty)
-		os.Exit(0)
-	}
+	oldState, _ := term.MakeRaw(fd)
 	defer term.Restore(fd, oldState)
 
-	// Wait for single keypress (any key works in raw mode)
+	// Wait for single keypress
 	tty.Read(buf)
 
 	// Restore terminal before printing newline
