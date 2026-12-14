@@ -873,13 +873,16 @@ Compose Shortcuts.
 - Setup kept at exactly 10 items (no scroll in walker; max ~11 supported).
 - All Niri configs centralized under Advanced → Niri.
 
-### 14.4 Remove menu — TODO (all placeholders)
-Every item is currently `echo "TODO: ..."`:
-- Package, Web App, TUI, Development, Browser, Preinstalls,
-  Dictation (conditional), Security (conditional).
-- **Requirement:** port from the existing bash `remove` implementation and
-  **must** use the fzf-launch pattern used by pkg install. (A prior splash-screen
-  issue cost ~18 hours of debugging — avoid it.)
+### 14.4 Remove menu — IN PROGRESS (7/9 complete)
+- ✅ Package — Go port with fzf, red pointers/markers, preview `yay -Qi`, `sudo pacman -Rns`.
+- ✅ Flatpak — Go port, 12 metadata fields, conditional (only if flatpaks installed), rich descriptions.
+- ✅ Web App — Go port, gum choose multi-select, removes desktop file + icon + browser-specific files.
+- ✅ TUI — Go port, gum choose, searches space-separated format only.
+- ✅ Development — Go port, gum confirm, 21 languages (JavaScript/PHP/More submenus), conditional display, parallel detection.
+- ✅ Browser — Go port, gum confirm, 6 browsers (Chrome, Edge, Brave, Brave Origin, Firefox, Zen), conditional, chromium protected.
+- ✅ Preinstalls — **REMOVED** from menu (no bloat in minimal base).
+- ❌ Dictation — TODO (conditional, only if Voxtype installed).
+- ❌ Security — TODO (conditional, only if fingerprint/fido2 configured).
 
 ### 14.5 Update menu — TODO (placeholder)
 Single "Not implemented yet" item.
@@ -890,7 +893,7 @@ Appearance → Windows → Floating Layout (conditional icon showing current mod
 
 ## 15. TODO Summary
 
-1. **Remove menu** — implement all 8 items using the fzf-launch pattern (§14.4).
+1. **Remove menu** — finish remaining 2 items: Dictation, Security (§14.4).
 2. **Update menu** — implement (§14.5).
 3. Continue migrating remaining bash commands to Go and mark groups complete in §13.
 4. Keep §13/§14 counts and checkmarks current as work lands.
