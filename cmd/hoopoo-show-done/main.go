@@ -1,9 +1,10 @@
-// hoopoo:summary=Display a "Done!" or "Failed!" message and wait for user to press any key.
+// hoopoo:summary=Display a "Done!" or "Failed!" message and wait for user to press Enter.
 // hoopoo:args=[exit-code]
 
 package main
 
 import (
+  "bufio"
   "fmt"
   "os"
   "strconv"
@@ -26,7 +27,6 @@ func main() {
   defer tty.Close()
 
   // Drain queued tty bytes (gum 2.0 leaves query replies)
-  // Match bash: while read -rsn 1 -t 0.1 _ </dev/tty; do :; done
   buf := make([]byte, 1)
   for {
     // Try to read with 100ms timeout
@@ -43,14 +43,12 @@ func main() {
 
   // Print message to tty
   if code == 0 {
-    fmt.Fprint(tty, "\n\033[32m● \033[0mDone! Press any key to close...")
+    fmt.Fprint(tty, "\n\033[32m● \033[0mDone! Press Enter to close...")
   } else {
-    fmt.Fprintf(tty, "\n\033[31m● \033[0mFailed (exit code %d)! Press any key to close...", code)
+    fmt.Fprintf(tty, "\n\033[31m● \033[0mFailed (exit code %d)! Press Enter to close...", code)
   }
 
-  // Wait for single keypress
-  tty.Read(buf)
-
-  // Print newline
-  fmt.Fprintln(tty)
+  // Wait for Enter key (canonical mode - reads until newline)
+  reader := bufio.NewReader(tty)
+  reader.ReadString('\n')
 }
