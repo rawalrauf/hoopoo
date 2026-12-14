@@ -928,9 +928,10 @@ func RemoveMenu() []menu.MenuItem {
     })
   }
 
-  items = append(items,
-    menu.MenuItem{Icon: "", Label: "Security", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Security removal (conditional)"}}},
-  )
+  // Add Security only if fingerprint or FIDO2 is configured
+  if isSecurityConfigured() {
+    items = append(items, menu.MenuItem{Icon: "", Label: "Security", Action: &menu.SubmenuAction{MenuFunc: RemoveSecurityMenu}})
+  }
 
   return items
 }
@@ -1027,8 +1028,48 @@ func hasRemovableBrowsers() bool {
 }
 
 func isVoxtypeInstalled() bool {
-  _, err := exec.LookPath("voxtype")
-  return err == nil
+	_, err := exec.LookPath("voxtype")
+	return err == nil
+}
+
+func isFingerprintConfigured() bool {
+	// Check if fprintd package is installed
+	cmd := exec.Command("hoopoo", "pkg", "present", "fprintd")
+	return cmd.Run() == nil
+}
+
+func isFIDO2Configured() bool {
+	// Check if pam-u2f package is installed
+	cmd := exec.Command("hoopoo", "pkg", "present", "pam-u2f")
+	return cmd.Run() == nil
+}
+
+func isSecurityConfigured() bool {
+	return isFingerprintConfigured() || isFIDO2Configured()
+}
+
+func RemoveSecurityMenu() []menu.MenuItem {
+	var items []menu.MenuItem
+
+	// Add Fingerprint only if configured
+	if isFingerprintConfigured() {
+		items = append(items, menu.MenuItem{
+			Icon:   "󰟃",
+			Label:  "Fingerprint",
+			Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove security-fingerprint"}},
+		})
+	}
+
+	// Add FIDO2 only if configured
+	if isFIDO2Configured() {
+		items = append(items, menu.MenuItem{
+			Icon:   "󰌾",
+			Label:  "FIDO2",
+			Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove security-fido2"}},
+		})
+	}
+
+	return items
 }
 
 func RemoveBrowserMenu() []menu.MenuItem {
