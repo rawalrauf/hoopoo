@@ -919,8 +919,16 @@ func RemoveMenu() []menu.MenuItem {
     items = append(items, menu.MenuItem{Icon: "", Label: "Browser", Action: &menu.SubmenuAction{MenuFunc: RemoveBrowserMenu}})
   }
 
+  // Add Dictation only if Voxtype is installed
+  if isVoxtypeInstalled() {
+    items = append(items, menu.MenuItem{
+      Icon:   "",
+      Label:  "Dictation",
+      Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo voxtype remove"}},
+    })
+  }
+
   items = append(items,
-    menu.MenuItem{Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Dictation removal (conditional)"}}},
     menu.MenuItem{Icon: "", Label: "Security", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Security removal (conditional)"}}},
   )
 
@@ -1016,6 +1024,11 @@ func hasRemovableBrowsers() bool {
     }
   }
   return false
+}
+
+func isVoxtypeInstalled() bool {
+  _, err := exec.LookPath("voxtype")
+  return err == nil
 }
 
 func RemoveBrowserMenu() []menu.MenuItem {
