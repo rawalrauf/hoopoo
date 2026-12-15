@@ -1115,7 +1115,7 @@ func UpdateMenu() []menu.MenuItem {
 		{Icon: "󱘖", Label: "Firmware", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Firmware update (fwupd)"}}},
 		{Icon: "", Label: "Password", Action: &menu.SubmenuAction{MenuFunc: UpdatePasswordMenu}},
 		{Icon: "󰥔", Label: "Timezone", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Timezone selection"}}},
-		{Icon: "󱑆", Label: "Time", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"update", "time"}}},
+		{Icon: "󱑆", Label: "Time", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo update time"}}},
 	}
 }
 
