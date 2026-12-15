@@ -45,7 +45,7 @@ func main() {
 	if code == 0 {
 		fmt.Fprint(tty, "\n\033[32m● \033[0mDone! Press any key to close...")
 	} else {
-		fmt.Fprintf(tty, "\n\033[31m● \033[0mFailed (exit code %d)! Press any key to close...", code)
+		fmt.Fprint(tty, "\n\033[31m● \033[0mFailed! Press any key to close...")
 	}
 
 	// Set terminal to raw mode (single-key input)
