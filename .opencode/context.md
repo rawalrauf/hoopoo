@@ -218,9 +218,9 @@ Professional package structure with sub-packages grouped by domain:
 | `pkg/editor/` | Editor detection & default management. |
 | `pkg/system/paths/` | Path utilities (`UserConfig`, `State`, `Hoopoo`, `Runtime`). |
 | `pkg/system/pattern/` | Unified pattern matching (regex / wildcard / exact) for app-id and title filtering. |
-| `pkg/system/process/` | Process management (`IsRunning`, `Kill`, `KillForce`, `KillByPattern`, `Start`, `SendSignal` with RT-signal support). |
+| `pkg/system/process/` | Process management (`IsRunning`, `Kill`, `KillForce`, `KillByPattern`, `Start`, `SendSignal(signal, name)`, `SendSignalPattern(signal, pattern)`). RT signals: `SendSignal("RTMIN+7", "waybar")`. |
 | `pkg/system/hooks/` | Hook execution. |
-| `pkg/system/systemd/` | systemd service management. |
+| `pkg/system/systemd/` | systemd service management (`Stop`, `Restart`, `IsEnabled`, `IsActive`, `DaemonReload`, `Enable`, `EnableNow`, `ResetFailed`). |
 | `pkg/system/power/` | Power/session (`GetCurrentProfile`, `IsHibernationAvailable`). |
 | `pkg/system/channels/` | Update channel and git branch management. |
 | `pkg/system/env/` | Environment variable management (hybrid Get/Set with systemctl). |
@@ -1000,7 +1000,10 @@ Qt confirm is for GUI contexts, not terminal prompts.
 - **Niri:** `niri.GetWindows`, `GetFocusedOutputInfo`, `SetWindowSize`,
   `MoveFloatingWindow`, `DoScreenTransition`, `EventStream`.
 - **Process:** `process.IsRunning`, `Kill`, `KillForce`, `KillByPattern`,
-  `Start`, `SendSignal` (RT signals supported), `SendSignalPattern`.
+  `Start`, `SendSignal(signal, name)`, `SendSignalPattern(signal, pattern)`.
+  RT signals supported (e.g., `SendSignal("RTMIN+7", "waybar")`).
+- **Systemd:** `systemd.Stop`, `Restart`, `IsEnabled`, `IsActive`, `DaemonReload`,
+  `Enable`, `EnableNow`, `ResetFailed`.
 - **Patterns:** `pkg/system/pattern` — regex (`r^...$`), wildcard (`*`), exact;
   matches app-id and title.
 - **Environment:** `env.Get/Set/SetMultiple` (§7.7).
