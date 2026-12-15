@@ -1109,43 +1109,43 @@ func RemoveSecurityMenu() []menu.MenuItem {
 // UpdateMenu - placeholder
 func UpdateMenu() []menu.MenuItem {
 	return []menu.MenuItem{
-		{Icon: "", Label: "Hoopoo", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Full update (system + AUR + flatpak + hoopoo)"}}},
+		{Icon: "", Label: "Hoopoo", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo update"}}},
 		{Icon: "", Label: "Refresh Config", Action: &menu.SubmenuAction{MenuFunc: UpdateRefreshConfigMenu}},
 		{Icon: "󰑓", Label: "Restart", Action: &menu.SubmenuAction{MenuFunc: UpdateRestartMenu}},
 		{Icon: "󱘖", Label: "Firmware", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Firmware update (fwupd)"}}},
 		{Icon: "", Label: "Password", Action: &menu.SubmenuAction{MenuFunc: UpdatePasswordMenu}},
 		{Icon: "󰥔", Label: "Timezone", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Timezone selection"}}},
-		{Icon: "󱑆", Label: "Time", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Time update"}}},
+		{Icon: "󱑆", Label: "Time", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"update", "time"}}},
 	}
 }
 
 func UpdateRefreshConfigMenu() []menu.MenuItem {
 	return []menu.MenuItem{
-		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Refresh Niri config"}}},
-		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Refresh Swayidle config"}}},
-		{Icon: "", Label: "Hyprlock", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Refresh Hyprlock config"}}},
-		{Icon: "󱣴", Label: "Plymouth", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Refresh Plymouth config"}}},
-		{Icon: "", Label: "Swayosd", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Refresh Swayosd config"}}},
-		{Icon: "", Label: "Tmux", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Refresh Tmux config"}}},
-		{Icon: "󰌧", Label: "Walker", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Refresh Walker config"}}},
-		{Icon: "󰍜", Label: "Waybar", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Refresh Waybar config"}}},
+		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"refresh", "niri"}}},
+		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"refresh", "swayidle"}}},
+		{Icon: "", Label: "Hyprlock", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"refresh", "hyprlock"}}},
+		{Icon: "󱣴", Label: "Plymouth", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"refresh", "plymouth"}}},
+		{Icon: "", Label: "Swayosd", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"refresh", "swayosd"}}},
+		{Icon: "", Label: "Tmux", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"refresh", "tmux"}}},
+		{Icon: "󰌧", Label: "Walker", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"refresh", "walker"}}},
+		{Icon: "󰍜", Label: "Waybar", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"refresh", "waybar"}}},
 	}
 }
 
 func UpdateRestartMenu() []menu.MenuItem {
 	return []menu.MenuItem{
 		// Process restarts
-		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Niri"}}},
-		{Icon: "󰎟", Label: "Mako", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Mako"}}},
-		{Icon: "", Label: "Swayosd", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Swayosd"}}},
-		{Icon: "󰌧", Label: "Walker", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Walker"}}},
-		{Icon: "󰍜", Label: "Waybar", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Waybar"}}},
-		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Swayidle"}}},
+		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "niri"}}},
+		{Icon: "󰎟", Label: "Mako", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "mako"}}},
+		{Icon: "", Label: "Swayosd", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "swayosd"}}},
+		{Icon: "󰌧", Label: "Walker", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "walker"}}},
+		{Icon: "󰍜", Label: "Waybar", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "waybar"}}},
+		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "swayidle"}}},
 		// Hardware restarts
-		{Icon: "", Label: "Audio", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Audio (PipeWire)"}}},
-		{Icon: "󱚾", Label: "Wi-Fi", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Wi-Fi"}}},
-		{Icon: "󰂯", Label: "Bluetooth", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Bluetooth"}}},
-		{Icon: "󰟸", Label: "Trackpad", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Trackpad"}}},
+		{Icon: "", Label: "Audio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "bash -c 'echo Restarting PipeWire...; systemctl --user restart pipewire pipewire-pulse wireplumber'"}}},
+		{Icon: "󱚾", Label: "Wi-Fi", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "bash -c 'echo Restarting Wi-Fi...; sudo systemctl restart NetworkManager'"}}},
+		{Icon: "󰂯", Label: "Bluetooth", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "bash -c 'echo Restarting Bluetooth...; sudo systemctl restart bluetooth'"}}},
+		{Icon: "󰟸", Label: "Trackpad", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "bash -c 'echo Restarting trackpad drivers...; sudo rmmod hid_multitouch && sudo modprobe hid_multitouch'"}}},
 	}
 }
 
