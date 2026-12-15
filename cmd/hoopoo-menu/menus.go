@@ -271,7 +271,7 @@ func AppearanceMenu() []menu.MenuItem {
     {Icon: "󰟵", Label: "Unlock Screen", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "walker", "-m", "menus:hoopoounlocks", "--width", "800", "--minheight", "400"}}},
     {Icon: "", Label: "Background", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "walker", "-m", "menus:hoopooBackgroundSelector", "--width", "800", "--minheight", "400"}}},
     {Icon: "", Label: "Font", Action: &menu.SubmenuAction{MenuFunc: FontMenu}},
-    {Icon: "", Label: "Windows", Action: &menu.SubmenuAction{MenuFunc: WindowsMenu}},
+    {Icon: "󰕬", Label: "Windows", Action: &menu.SubmenuAction{MenuFunc: WindowsMenu}},
     {Icon: "󰍜", Label: "Top Bar", Action: &menu.SubmenuAction{MenuFunc: TopBarMenu}},
   }
 }
@@ -283,7 +283,7 @@ func WindowsMenu() []menu.MenuItem {
   if menu.IsFloatingEnabled() {
     items = append(items, menu.MenuItem{Icon: "󱂬", Label: menu.Checkmark("Floating Layout", true), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "window", "floating", "toggle"}}})
   } else {
-    items = append(items, menu.MenuItem{Icon: "", Label: menu.Checkmark("Scrolling Layout", true), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "window", "floating", "toggle"}}})
+    items = append(items, menu.MenuItem{Icon: "󰕬", Label: menu.Checkmark("Scrolling Layout", true), Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"niri", "window", "floating", "toggle"}}})
   }
 
   items = append(items,
@@ -794,16 +794,16 @@ func InstallMenu() []menu.MenuItem {
 // InstallDevelopmentMenu - development environments
 func InstallDevelopmentMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "", Label: "JavaScript", Action: &menu.SubmenuAction{MenuFunc: InstallJavaScriptMenu}},
+    {Icon: "", Label: "JavaScript", Action: &menu.SubmenuAction{MenuFunc: InstallJavaScriptMenu}},
     {Icon: "󰛦", Label: "TypeScript", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env typescript"}}},
-    {Icon: "", Label: "Python", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env python"}}},
+    {Icon: "", Label: "Python", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env python"}}},
     {Icon: "󰬷", Label: "Java", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env java"}}},
-    {Icon: "", Label: "Go", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env go"}}},
-    {Icon: "", Label: "Clang/LLVM", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env clang"}}},
-    {Icon: "", Label: "Rust", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env rust"}}},
-    {Icon: "", Label: "PHP", Action: &menu.SubmenuAction{MenuFunc: InstallPHPMenu}},
-    {Icon: "", Label: ".NET/C#", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env dotnet"}}},
-    {Icon: "", Label: "Docker Databases", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install docker dbs"}}},
+    {Icon: "", Label: "Go", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env go"}}},
+    {Icon: "", Label: "Clang/LLVM", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env clang"}}},
+    {Icon: "", Label: "Rust", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env rust"}}},
+    {Icon: "", Label: "PHP", Action: &menu.SubmenuAction{MenuFunc: InstallPHPMenu}},
+    {Icon: "", Label: ".NET/C#", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env dotnet"}}},
+    {Icon: "", Label: "Docker Databases", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install docker dbs"}}},
     {Icon: "󰗀", Label: "More Languages", Action: &menu.SubmenuAction{MenuFunc: InstallMoreLanguagesMenu}},
   }
 }
@@ -830,13 +830,13 @@ func InstallPHPMenu() []menu.MenuItem {
 func InstallMoreLanguagesMenu() []menu.MenuItem {
   return []menu.MenuItem{
     {Icon: "󱈙", Label: "Kotlin", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env kotlin"}}},
-    {Icon: "", Label: "Ruby", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env ruby"}}},
-    {Icon: "", Label: "Dart", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env dart"}}},
-    {Icon: "", Label: "Elixir", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env elixir"}}},
-    {Icon: "", Label: "Zig", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env zig"}}},
-    {Icon: "", Label: "Scala", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env scala"}}},
-    {Icon: "", Label: "Clojure", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env clojure"}}},
-    {Icon: "", Label: "OCaml", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env ocaml"}}},
+    {Icon: "󰴭", Label: "Ruby", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env ruby"}}},
+    {Icon: "", Label: "Dart", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env dart"}}},
+    {Icon: "", Label: "Elixir", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env elixir"}}},
+    {Icon: "", Label: "Zig", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env zig"}}},
+    {Icon: "", Label: "Scala", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env scala"}}},
+    {Icon: "", Label: "Clojure", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env clojure"}}},
+    {Icon: "", Label: "OCaml", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env ocaml"}}},
   }
 }
 
@@ -909,20 +909,20 @@ func RemoveMenu() []menu.MenuItem {
   }
 
   items = append(items,
-    menu.MenuItem{Icon: "", Label: "Web App", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo webapp remove"}}},
-    menu.MenuItem{Icon: "", Label: "TUI", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo tui remove"}}},
+    menu.MenuItem{Icon: "", Label: "Web App", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo webapp remove"}}},
+    menu.MenuItem{Icon: "", Label: "TUI", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo tui remove"}}},
     menu.MenuItem{Icon: "󰵮", Label: "Development", Action: &menu.SubmenuAction{MenuFunc: RemoveDevelopmentMenu}},
   )
 
   // Add Browser only if removable browsers are installed (not just chromium)
   if hasRemovableBrowsers() {
-    items = append(items, menu.MenuItem{Icon: "", Label: "Browser", Action: &menu.SubmenuAction{MenuFunc: RemoveBrowserMenu}})
+    items = append(items, menu.MenuItem{Icon: "", Label: "Browser", Action: &menu.SubmenuAction{MenuFunc: RemoveBrowserMenu}})
   }
 
   // Add Dictation only if Voxtype is installed
   if isVoxtypeInstalled() {
     items = append(items, menu.MenuItem{
-      Icon:   "",
+      Icon:   "",
       Label:  "Dictation",
       Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo voxtype remove"}},
     })
@@ -930,7 +930,7 @@ func RemoveMenu() []menu.MenuItem {
 
   // Add Security only if fingerprint or FIDO2 is configured
   if isSecurityConfigured() {
-    items = append(items, menu.MenuItem{Icon: "", Label: "Security", Action: &menu.SubmenuAction{MenuFunc: RemoveSecurityMenu}})
+    items = append(items, menu.MenuItem{Icon: "", Label: "Security", Action: &menu.SubmenuAction{MenuFunc: RemoveSecurityMenu}})
   }
 
   return items
@@ -961,18 +961,18 @@ func RemoveDevelopmentMenu() []menu.MenuItem {
 
   // Match Install menu structure exactly (conditional on installed)
   if installed["node"] || installed["bun"] || installed["deno"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "JavaScript", Action: &menu.SubmenuAction{MenuFunc: RemoveJavaScriptMenu}})
+    items = append(items, menu.MenuItem{Icon: "", Label: "JavaScript", Action: &menu.SubmenuAction{MenuFunc: RemoveJavaScriptMenu}})
   }
   if installed["typescript"] { items = append(items, buildDevMenuItem("󰛦", "TypeScript", "typescript")) }
-  if installed["python"] { items = append(items, buildDevMenuItem("", "Python", "python")) }
+  if installed["python"] { items = append(items, buildDevMenuItem("", "Python", "python")) }
   if installed["java"] { items = append(items, buildDevMenuItem("󰬷", "Java", "java")) }
-  if installed["go"] { items = append(items, buildDevMenuItem("", "Go", "go")) }
-  if installed["clang"] { items = append(items, buildDevMenuItem("", "Clang/LLVM", "clang")) }
-  if installed["rust"] { items = append(items, buildDevMenuItem("", "Rust", "rust")) }
+  if installed["go"] { items = append(items, buildDevMenuItem("", "Go", "go")) }
+  if installed["clang"] { items = append(items, buildDevMenuItem("", "Clang/LLVM", "clang")) }
+  if installed["rust"] { items = append(items, buildDevMenuItem("", "Rust", "rust")) }
   if installed["php"] || installed["laravel"] || installed["symfony"] {
-    items = append(items, menu.MenuItem{Icon: "", Label: "PHP", Action: &menu.SubmenuAction{MenuFunc: RemovePHPMenu}})
+    items = append(items, menu.MenuItem{Icon: "", Label: "PHP", Action: &menu.SubmenuAction{MenuFunc: RemovePHPMenu}})
   }
-  if installed["dotnet"] { items = append(items, buildDevMenuItem("", ".NET/C#", "dotnet")) }
+  if installed["dotnet"] { items = append(items, buildDevMenuItem("", ".NET/C#", "dotnet")) }
   if installed["kotlin"] || installed["dart"] || installed["ruby"] || installed["elixir"] || installed["zig"] || installed["scala"] || installed["clojure"] || installed["ocaml"] {
     items = append(items, menu.MenuItem{Icon: "󰗀", Label: "More Languages", Action: &menu.SubmenuAction{MenuFunc: RemoveMoreLanguagesMenu}})
   }
@@ -1003,13 +1003,13 @@ func RemoveMoreLanguagesMenu() []menu.MenuItem {
   var items []menu.MenuItem
   // Match Install menu order: Kotlin first, then others alphabetically
   if installed["kotlin"] { items = append(items, buildDevMenuItem("󱈙", "Kotlin", "kotlin")) }
-  if installed["ruby"] { items = append(items, buildDevMenuItem("", "Ruby", "ruby")) }
-  if installed["dart"] { items = append(items, buildDevMenuItem("", "Dart", "dart")) }
-  if installed["elixir"] { items = append(items, buildDevMenuItem("", "Elixir", "elixir")) }
-  if installed["zig"] { items = append(items, buildDevMenuItem("", "Zig", "zig")) }
-  if installed["scala"] { items = append(items, buildDevMenuItem("", "Scala", "scala")) }
-  if installed["clojure"] { items = append(items, buildDevMenuItem("", "Clojure", "clojure")) }
-  if installed["ocaml"] { items = append(items, buildDevMenuItem("", "OCaml", "ocaml")) }
+  if installed["ruby"] { items = append(items, buildDevMenuItem("󰴭", "Ruby", "ruby")) }
+  if installed["dart"] { items = append(items, buildDevMenuItem("", "Dart", "dart")) }
+  if installed["elixir"] { items = append(items, buildDevMenuItem("", "Elixir", "elixir")) }
+  if installed["zig"] { items = append(items, buildDevMenuItem("", "Zig", "zig")) }
+  if installed["scala"] { items = append(items, buildDevMenuItem("", "Scala", "scala")) }
+  if installed["clojure"] { items = append(items, buildDevMenuItem("", "Clojure", "clojure")) }
+  if installed["ocaml"] { items = append(items, buildDevMenuItem("", "OCaml", "ocaml")) }
   return items
 }
 
@@ -1025,51 +1025,6 @@ func hasRemovableBrowsers() bool {
     }
   }
   return false
-}
-
-func isVoxtypeInstalled() bool {
-	_, err := exec.LookPath("voxtype")
-	return err == nil
-}
-
-func isFingerprintConfigured() bool {
-	// Check if fprintd package is installed
-	cmd := exec.Command("hoopoo", "pkg", "present", "fprintd")
-	return cmd.Run() == nil
-}
-
-func isFIDO2Configured() bool {
-	// Check if pam-u2f package is installed
-	cmd := exec.Command("hoopoo", "pkg", "present", "pam-u2f")
-	return cmd.Run() == nil
-}
-
-func isSecurityConfigured() bool {
-	return isFingerprintConfigured() || isFIDO2Configured()
-}
-
-func RemoveSecurityMenu() []menu.MenuItem {
-	var items []menu.MenuItem
-
-	// Add Fingerprint only if configured
-	if isFingerprintConfigured() {
-		items = append(items, menu.MenuItem{
-			Icon:   "󰟃",
-			Label:  "Fingerprint",
-			Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove security-fingerprint"}},
-		})
-	}
-
-	// Add FIDO2 only if configured
-	if isFIDO2Configured() {
-		items = append(items, menu.MenuItem{
-			Icon:   "󰌾",
-			Label:  "FIDO2",
-			Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove security-fido2"}},
-		})
-	}
-
-	return items
 }
 
 func RemoveBrowserMenu() []menu.MenuItem {
@@ -1106,11 +1061,99 @@ func RemoveBrowserMenu() []menu.MenuItem {
   return items
 }
 
+func isVoxtypeInstalled() bool {
+	_, err := exec.LookPath("voxtype")
+	return err == nil
+}
+
+func isFingerprintConfigured() bool {
+	// Check if fprintd package is installed
+	cmd := exec.Command("hoopoo", "pkg", "present", "fprintd")
+	return cmd.Run() == nil
+}
+
+func isFIDO2Configured() bool {
+	// Check if pam-u2f package is installed
+	cmd := exec.Command("hoopoo", "pkg", "present", "pam-u2f")
+	return cmd.Run() == nil
+}
+
+func isSecurityConfigured() bool {
+	return isFingerprintConfigured() || isFIDO2Configured()
+}
+
+func RemoveSecurityMenu() []menu.MenuItem {
+	var items []menu.MenuItem
+
+	// Add Fingerprint only if configured
+	if isFingerprintConfigured() {
+		items = append(items, menu.MenuItem{
+			Icon:   "󰈷",
+			Label:  "Fingerprint",
+			Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove security-fingerprint"}},
+		})
+	}
+
+	// Add FIDO2 only if configured
+	if isFIDO2Configured() {
+		items = append(items, menu.MenuItem{
+			Icon:   "",
+			Label:  "FIDO2",
+			Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove security-fido2"}},
+		})
+	}
+
+	return items
+}
+
 // UpdateMenu - placeholder
 func UpdateMenu() []menu.MenuItem {
-  return []menu.MenuItem{
-    {Icon: "", Label: "TODO: Update menu", Action: &menu.CommandAction{Command: "echo", Args: []string{"Not implemented yet"}}},
-  }
+	return []menu.MenuItem{
+		{Icon: "", Label: "Hoopoo", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Full update (system + AUR + flatpak + hoopoo)"}}},
+		{Icon: "", Label: "Refresh Config", Action: &menu.SubmenuAction{MenuFunc: UpdateRefreshConfigMenu}},
+		{Icon: "󰑓", Label: "Restart", Action: &menu.SubmenuAction{MenuFunc: UpdateRestartMenu}},
+		{Icon: "󱘖", Label: "Firmware", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Firmware update (fwupd)"}}},
+		{Icon: "", Label: "Password", Action: &menu.SubmenuAction{MenuFunc: UpdatePasswordMenu}},
+		{Icon: "󰥔", Label: "Timezone", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Timezone selection"}}},
+		{Icon: "󱑆", Label: "Time", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Time update"}}},
+	}
+}
+
+func UpdateRefreshConfigMenu() []menu.MenuItem {
+	return []menu.MenuItem{
+		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Refresh Niri config"}}},
+		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Refresh Swayidle config"}}},
+		{Icon: "", Label: "Hyprlock", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Refresh Hyprlock config"}}},
+		{Icon: "󱣴", Label: "Plymouth", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Refresh Plymouth config"}}},
+		{Icon: "", Label: "Swayosd", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Refresh Swayosd config"}}},
+		{Icon: "", Label: "Tmux", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Refresh Tmux config"}}},
+		{Icon: "󰌧", Label: "Walker", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Refresh Walker config"}}},
+		{Icon: "󰍜", Label: "Waybar", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Refresh Waybar config"}}},
+	}
+}
+
+func UpdateRestartMenu() []menu.MenuItem {
+	return []menu.MenuItem{
+		// Process restarts
+		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Niri"}}},
+		{Icon: "󰎟", Label: "Mako", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Mako"}}},
+		{Icon: "", Label: "Swayosd", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Swayosd"}}},
+		{Icon: "󰌧", Label: "Walker", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Walker"}}},
+		{Icon: "󰍜", Label: "Waybar", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Waybar"}}},
+		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Swayidle"}}},
+		// Hardware restarts
+		{Icon: "", Label: "Audio", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Audio (PipeWire)"}}},
+		{Icon: "󱚾", Label: "Wi-Fi", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Wi-Fi"}}},
+		{Icon: "󰂯", Label: "Bluetooth", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Bluetooth"}}},
+		{Icon: "󰟸", Label: "Trackpad", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Restart Trackpad"}}},
+	}
+}
+
+func UpdatePasswordMenu() []menu.MenuItem {
+	return []menu.MenuItem{
+		{Icon: "", Label: "Drive Encryption", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Change drive encryption password"}}},
+		{Icon: "", Label: "User", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Change user password"}}},
+	}
 }
 
 // AboutMenu - placeholder
