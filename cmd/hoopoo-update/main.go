@@ -37,6 +37,17 @@ func main() {
 		}
 	}
 
+	// Start sudo keepalive (prompt password once, refresh every 60s)
+	sudoCmd := exec.Command("hoopoo", "sudo", "keepalive")
+	if err := sudoCmd.Start(); err != nil {
+		fmt.Fprintf(os.Stderr, "warning: failed to start sudo keepalive: %v\n", err)
+	}
+	defer func() {
+		if sudoCmd.Process != nil {
+			sudoCmd.Process.Kill()
+		}
+	}()
+
 	// Create snapshot (optional, ignore if snapper not installed)
 	cmd := exec.Command("hoopoo", "snapshot", "create")
 	cmd.Stdout = os.Stdout
