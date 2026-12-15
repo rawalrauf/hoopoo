@@ -1121,14 +1121,14 @@ func UpdateMenu() []menu.MenuItem {
 
 func UpdateRefreshConfigMenu() []menu.MenuItem {
 	return []menu.MenuItem{
-		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"refresh", "niri"}}},
-		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"refresh", "swayidle"}}},
-		{Icon: "", Label: "Hyprlock", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"refresh", "hyprlock"}}},
-		{Icon: "󱣴", Label: "Plymouth", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"refresh", "plymouth"}}},
-		{Icon: "", Label: "Swayosd", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"refresh", "swayosd"}}},
-		{Icon: "", Label: "Tmux", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"refresh", "tmux"}}},
-		{Icon: "󰌧", Label: "Walker", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"refresh", "walker"}}},
-		{Icon: "󰍜", Label: "Waybar", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"refresh", "waybar"}}},
+		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo refresh niri"}}},
+		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo refresh swayidle"}}},
+		{Icon: "", Label: "Hyprlock", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo refresh hyprlock"}}},
+		{Icon: "󱣴", Label: "Plymouth", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo refresh plymouth"}}},
+		{Icon: "", Label: "Swayosd", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo refresh swayosd"}}},
+		{Icon: "", Label: "Tmux", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo refresh tmux"}}},
+		{Icon: "󰌧", Label: "Walker", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo refresh walker"}}},
+		{Icon: "󰍜", Label: "Waybar", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo refresh waybar"}}},
 	}
 }
 
