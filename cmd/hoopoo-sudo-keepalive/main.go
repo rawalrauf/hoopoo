@@ -39,6 +39,7 @@ func main() {
 }
 
 func keepaliveSudo(done chan bool) {
+	parentPID := os.Getppid() // Remember initial parent PID
 	ticker := time.NewTicker(60 * time.Second)
 	defer ticker.Stop()
 
@@ -47,6 +48,11 @@ func keepaliveSudo(done chan bool) {
 		case <-done:
 			return
 		case <-ticker.C:
+			// Check if parent process still exists (orphan detection)
+			if os.Getppid() != parentPID {
+				// Parent died (PPID changed to 1 = init/systemd), exit cleanly
+				return
+			}
 			// Refresh sudo timestamp (non-interactive)
 			cmd := exec.Command("sudo", "-n", "true")
 			cmd.Run() // ignore errors
