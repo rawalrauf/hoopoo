@@ -41,7 +41,17 @@ func main() {
 		}
 	}
 
-	// Start sudo keepalive (prompt password once, refresh every 60s)
+	// Prompt for sudo password once (before starting background keepalive)
+	sudoAuthCmd := exec.Command("sudo", "-v")
+	sudoAuthCmd.Stdin = os.Stdin
+	sudoAuthCmd.Stdout = os.Stdout
+	sudoAuthCmd.Stderr = os.Stderr
+	if err := sudoAuthCmd.Run(); err != nil {
+		fmt.Fprintf(os.Stderr, "error: sudo authentication failed: %v\n", err)
+		os.Exit(1)
+	}
+
+	// Start sudo keepalive in background (refresh every 60s, no more prompts)
 	sudoCmd := exec.Command("hoopoo", "sudo", "keepalive")
 	if err := sudoCmd.Start(); err != nil {
 		fmt.Fprintf(os.Stderr, "warning: failed to start sudo keepalive: %v\n", err)
