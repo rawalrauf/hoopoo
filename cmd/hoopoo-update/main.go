@@ -32,7 +32,11 @@ func main() {
 
 	// Confirm update (unless -y)
 	if !skipConfirm {
-		if err := exec.Command("hoopoo", "update", "confirm").Run(); err != nil {
+		confirmCmd := exec.Command("hoopoo", "update", "confirm")
+		confirmCmd.Stdin = os.Stdin
+		confirmCmd.Stdout = os.Stdout
+		confirmCmd.Stderr = os.Stderr
+		if err := confirmCmd.Run(); err != nil {
 			os.Exit(1) // user cancelled
 		}
 	}
@@ -77,7 +81,7 @@ func main() {
 func reexecWithLogging() {
 	// Build script command with current binary and args
 	args := append([]string{"-qefc", os.Args[0]}, os.Args[1:]...)
-	
+
 	cmd := exec.Command("script", append(args, updateLog)...)
 	cmd.Env = append(os.Environ(), loggedEnvVar+"=1")
 	cmd.Stdin = os.Stdin
