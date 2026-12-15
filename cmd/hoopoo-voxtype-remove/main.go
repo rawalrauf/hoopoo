@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 
 	"hoopoo/pkg/system/paths"
-	"hoopoo/pkg/system/process"
+	"hoopoo/pkg/system/systemd"
 )
 
 func main() {
@@ -23,7 +23,7 @@ func main() {
 	fmt.Println("Removing Voxtype dictation...")
 
 	// Stop voxtype service
-	process.SendSignal("voxtype.service", "stop")
+	systemd.Stop("voxtype.service")
 
 	// Remove systemd service files
 	configDir := paths.UserConfig()
