@@ -866,12 +866,12 @@ func InstallTerminalMenu() []menu.MenuItem {
 // InstallBrowserMenu - web browsers
 func InstallBrowserMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "󰊯", Label: "Chrome", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser chrome"}}},
-    {Icon: "󰇩", Label: "Edge", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser edge"}}},
-    {Icon: "󰖟", Label: "Brave", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser brave"}}},
-    {Icon: "󰖟", Label: "Brave Origin", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser brave-origin"}}},
-    {Icon: "󰈹", Label: "Firefox", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser firefox"}}},
-    {Icon: "󰖟", Label: "Zen", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install browser zen"}}},
+    {Icon: "󰊯", Label: "Chrome", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install Chrome && hoopoo install browser chrome"}}},
+    {Icon: "󰇩", Label: "Edge", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install Edge && hoopoo install browser edge"}}},
+    {Icon: "󰖟", Label: "Brave", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install Brave && hoopoo install browser brave"}}},
+    {Icon: "󰖟", Label: "Brave Origin", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Brave Origin' && hoopoo install browser brave-origin"}}},
+    {Icon: "󰈹", Label: "Firefox", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install Firefox && hoopoo install browser firefox"}}},
+    {Icon: "󰖟", Label: "Zen", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install Zen && hoopoo install browser zen"}}},
   }
 }
 
