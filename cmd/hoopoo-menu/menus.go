@@ -1110,7 +1110,7 @@ func RemoveSecurityMenu() []menu.MenuItem {
 func UpdateMenu() []menu.MenuItem {
 	return []menu.MenuItem{
 		{Icon: "", Label: "Hoopoo", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo update"}}},
-		{Icon: "", Label: "Config", Action: &menu.SubmenuAction{MenuFunc: UpdateRefreshConfigMenu}},
+		{Icon: "", Label: "Config", Action: &menu.SubmenuAction{MenuFunc: UpdateConfigMenu}},
 		{Icon: "󰑓", Label: "Restart", Action: &menu.SubmenuAction{MenuFunc: UpdateRestartMenu}},
 		{Icon: "󱘖", Label: "Firmware", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Firmware update (fwupd)"}}},
 		{Icon: "", Label: "Password", Action: &menu.SubmenuAction{MenuFunc: UpdatePasswordMenu}},
@@ -1119,7 +1119,7 @@ func UpdateMenu() []menu.MenuItem {
 	}
 }
 
-func UpdateRefreshConfigMenu() []menu.MenuItem {
+func UpdateConfigMenu() []menu.MenuItem {
 	return []menu.MenuItem{
 		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Niri config with Hoopoo defaults' && hoopoo refresh niri"}}},
 		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Swayidle config with Hoopoo defaults' && hoopoo refresh swayidle"}}},
