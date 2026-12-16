@@ -951,7 +951,7 @@ func buildDevMenuItem(icon, label, lang string) menu.MenuItem {
   return menu.MenuItem{
     Icon:   icon,
     Label:  label,
-    Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove dev-env " + lang}},
+    Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", fmt.Sprintf("hoopoo terminal confirm Remove '%s development environment' && hoopoo remove dev-env %s", label, lang)}},
   }
 }
 

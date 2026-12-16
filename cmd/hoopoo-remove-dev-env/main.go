@@ -15,14 +15,6 @@ import (
 	"sync"
 )
 
-func gumConfirm(message string) bool {
-	cmd := exec.Command("gum", "confirm", message)
-	cmd.Stdin = os.Stdin
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	return cmd.Run() == nil
-}
-
 func isInstalled(lang string) bool {
 	switch lang {
 	case "node", "bun", "deno", "python", "java", "kotlin", "dart", "ruby", "elixir", "zig", "scala", "clojure", "dotnet", "go":
@@ -141,11 +133,6 @@ func main() {
 	displayName := displayNames[env]
 	if displayName == "" {
 		displayName = env
-	}
-
-	// Confirm removal
-	if !gumConfirm(fmt.Sprintf("Remove %s development environment?", displayName)) {
-		os.Exit(0)
 	}
 
 	switch env {
