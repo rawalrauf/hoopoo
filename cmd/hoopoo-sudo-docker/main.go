@@ -14,10 +14,8 @@ import (
 )
 
 func main() {
-	dockerSocket := os.Getenv("HOOPOO_DOCKER_SOCKET")
-	if dockerSocket == "" {
-		dockerSocket = "/var/run/docker.sock"
-	}
+	// Docker socket is always at this location
+	dockerSocket := "/var/run/docker.sock"
 
 	if len(os.Args) > 1 && os.Args[1] == "--configured" {
 		// Check if user is in docker group (will not need sudo after next login)
