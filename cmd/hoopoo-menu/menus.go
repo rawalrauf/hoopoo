@@ -53,6 +53,7 @@ func MainMenu() []menu.MenuItem {
     {Icon: "󰉉", Label: "Install", Action: &menu.SubmenuAction{MenuFunc: InstallMenu}},
     {Icon: "󰭌", Label: "Remove", Action: &menu.SubmenuAction{MenuFunc: RemoveMenu}},
     {Icon: "", Label: "Update", Action: &menu.SubmenuAction{MenuFunc: UpdateMenu}},
+    {Icon: "󰑓", Label: "Restart", Action: &menu.SubmenuAction{MenuFunc: RestartMenu}},
     {Icon: "", Label: "About", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "about"}}},
     {Icon: "", Label: "System", Action: &menu.SubmenuAction{MenuFunc: SystemMenu}},
   }
@@ -1111,7 +1112,6 @@ func UpdateMenu() []menu.MenuItem {
 	return []menu.MenuItem{
 		{Icon: "", Label: "Hoopoo", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo update"}}},
 		{Icon: "", Label: "Config", Action: &menu.SubmenuAction{MenuFunc: UpdateConfigMenu}},
-		{Icon: "󰑓", Label: "Restart", Action: &menu.SubmenuAction{MenuFunc: UpdateRestartMenu}},
 		{Icon: "󱘖", Label: "Firmware", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Firmware update (fwupd)"}}},
 		{Icon: "", Label: "Password", Action: &menu.SubmenuAction{MenuFunc: UpdatePasswordMenu}},
 		{Icon: "󰥔", Label: "Timezone", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Timezone selection"}}},
@@ -1132,16 +1132,26 @@ func UpdateConfigMenu() []menu.MenuItem {
 	}
 }
 
-func UpdateRestartMenu() []menu.MenuItem {
+func RestartMenu() []menu.MenuItem {
 	return []menu.MenuItem{
-		// Process restarts
+		{Icon: "󰑐", Label: "Process", Action: &menu.SubmenuAction{MenuFunc: RestartProcessMenu}},
+		{Icon: "󰇅", Label: "Hardware", Action: &menu.SubmenuAction{MenuFunc: RestartHardwareMenu}},
+	}
+}
+
+func RestartProcessMenu() []menu.MenuItem {
+	return []menu.MenuItem{
 		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "niri"}}},
 		{Icon: "󰎟", Label: "Mako", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "mako"}}},
 		{Icon: "", Label: "Swayosd", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "swayosd"}}},
 		{Icon: "󰌧", Label: "Walker", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "walker"}}},
 		{Icon: "󰍜", Label: "Waybar", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "waybar"}}},
 		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "swayidle"}}},
-		// Hardware restarts
+	}
+}
+
+func RestartHardwareMenu() []menu.MenuItem {
+	return []menu.MenuItem{
 		{Icon: "", Label: "Audio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "bash -c 'echo Restarting PipeWire...; systemctl --user restart pipewire pipewire-pulse wireplumber'"}}},
 		{Icon: "󱚾", Label: "Wi-Fi", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "bash -c 'echo Restarting Wi-Fi...; sudo systemctl restart NetworkManager'"}}},
 		{Icon: "󰂯", Label: "Bluetooth", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "bash -c 'echo Restarting Bluetooth...; sudo systemctl restart bluetooth'"}}},
