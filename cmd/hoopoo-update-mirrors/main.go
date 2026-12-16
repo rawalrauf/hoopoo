@@ -13,7 +13,7 @@ func main() {
 	fmt.Println("Selecting fastest mirrors...")
 
 	cmd := exec.Command(
-		"reflector",
+		"sudo", "reflector",
 		"--age", "24",
 		"--protocol", "https",
 		"--sort", "score",
@@ -31,7 +31,7 @@ func main() {
 	fmt.Println("✓ Mirror list updated")
 	fmt.Println("Syncing package databases...")
 
-	syncCmd := exec.Command("pacman", "-Sy")
+	syncCmd := exec.Command("sudo", "pacman", "-Sy")
 	syncCmd.Stdout = os.Stdout
 	syncCmd.Stderr = os.Stderr
 
