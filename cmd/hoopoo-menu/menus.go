@@ -1133,12 +1133,6 @@ func UpdateConfigMenu() []menu.MenuItem {
 	}
 }
 
-func RestartMenu() []menu.MenuItem {
-	return []menu.MenuItem{
-		{Icon: "󰑐", Label: "Process", Action: &menu.SubmenuAction{MenuFunc: UpdateProcessMenu}},
-		{Icon: "󰇅", Label: "Hardware", Action: &menu.SubmenuAction{MenuFunc: UpdateHardwareMenu}},
-	}
-}
 
 func UpdateProcessMenu() []menu.MenuItem {
 	return []menu.MenuItem{
