@@ -8,8 +8,56 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
+
+	"hoopoo/pkg/system/paths"
 )
+
+func createDockerDesktopFile() error {
+	desktopDir := paths.UserApplications()
+	iconsDir := filepath.Join(os.Getenv("HOME"), ".local/share/icons/hicolor/512x512@2/apps")
+	hoopooIconsDir := filepath.Join(paths.Hoopoo(), "applications/icons")
+
+	if err := os.MkdirAll(desktopDir, 0755); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(iconsDir, 0755); err != nil {
+		return err
+	}
+
+	iconSrc := filepath.Join(hoopooIconsDir, "org.hoopoo.docker.tile.png")
+	iconDst := filepath.Join(iconsDir, "org.hoopoo.docker.tile.png")
+	
+	iconData, err := os.ReadFile(iconSrc)
+	if err != nil {
+		return fmt.Errorf("failed to read icon: %v", err)
+	}
+	if err := os.WriteFile(iconDst, iconData, 0644); err != nil {
+		return fmt.Errorf("failed to copy icon: %v", err)
+	}
+
+	desktopFile := filepath.Join(desktopDir, "org.hoopoo.docker.tile.desktop")
+	content := `[Desktop Entry]
+Version=1.0
+Name=Docker
+Comment=Docker
+Exec=hoopoo launch tui --app-id=org.hoopoo.docker.tile --title="Docker" hoopoo launch docker-tui
+Terminal=false
+Type=Application
+Icon=org.hoopoo.docker.tile
+StartupNotify=true
+`
+
+	if err := os.WriteFile(desktopFile, []byte(content), 0644); err != nil {
+		return fmt.Errorf("failed to write desktop file: %v", err)
+	}
+
+	exec.Command("gtk-update-icon-cache", "-f", "-t", filepath.Join(os.Getenv("HOME"), ".local/share/icons/hicolor")).Run()
+	exec.Command("update-desktop-database", desktopDir).Run()
+
+	return nil
+}
 
 func main() {
 	options := []string{"MySQL", "PostgreSQL", "Redis", "MongoDB", "MariaDB", "MSSQL"}
@@ -117,6 +165,11 @@ func main() {
 		cmd.Stderr = os.Stderr
 		if err := cmd.Run(); err != nil {
 			fmt.Fprintf(os.Stderr, "Failed to install %s: %v\n", db, err)
+			os.Exit(1)
 		}
+	}
+
+	if err := createDockerDesktopFile(); err != nil {
+		fmt.Fprintf(os.Stderr, "Warning: failed to create Docker desktop file: %v\n", err)
 	}
 }
