@@ -2,5 +2,5 @@
 Version=1.0
 Name=Vim
 Type=Application
-Icon=vim
+Icon=gvim
 NoDisplay=true

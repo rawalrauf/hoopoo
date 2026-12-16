@@ -107,7 +107,7 @@ func main() {
 		updatedWindows, err := niri.GetWindows()
 		if err != nil {
 			exec.Command("hoopoo", "niri", "toggle", "clear", toggleFile).Run()
-			exec.Command("hoopoo", "notification", "send", "-g", "", "Scrolling layout enabled").Run()
+			exec.Command("hoopoo", "notification", "send", "-g", "󰕬", "Scrolling layout enabled").Run()
 			return
 		}
 
@@ -141,7 +141,7 @@ func main() {
 		}
 
 		exec.Command("hoopoo", "niri", "toggle", "clear", toggleFile).Run()
-		exec.Command("hoopoo", "notification", "send", "-g", "", "Scrolling layout enabled").Run()
+		exec.Command("hoopoo", "notification", "send", "-g", "󰕬", "Scrolling layout enabled").Run()
 	} else {
 		// Toggling ON (scrolling → floating)
 		// Before enabling floating, ensure transparency is disabled, for performence issues

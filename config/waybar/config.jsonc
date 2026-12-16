@@ -127,7 +127,7 @@
   },
   "network": {
     "on-click":"hoopoo-launch-wifi",
-    "on-click-right": "hoopoo-launch-floating-terminal-with-presentation speed-test -v",
+    "on-click-right": "hoopoo launch floating terminal with presentation 'sleep 0.2; echo 'Running internet speed test...'; speed-test -v'",
     "format-wifi": "󰖩 {signalStrength}%",
     "format-ethernet": "󰈀 100%",
     "tooltip-format": "{essid} - {ifname} via {gwaddr}",

@@ -86,7 +86,7 @@ func updateArchKeyring() {
 	cmd := exec.Command("sudo", "pacman", "-Sy", "--noconfirm", "archlinux-keyring")
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
-	
+
 	if err := cmd.Run(); err != nil {
 		fmt.Fprintf(os.Stderr, "error updating archlinux-keyring: %v\n", err)
 		os.Exit(1)
