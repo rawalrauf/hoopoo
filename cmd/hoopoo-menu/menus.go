@@ -1113,7 +1113,7 @@ func UpdateMenu() []menu.MenuItem {
 		{Icon: "", Label: "Config", Action: &menu.SubmenuAction{MenuFunc: UpdateConfigMenu}},
 		{Icon: "󰑐", Label: "Process", Action: &menu.SubmenuAction{MenuFunc: UpdateProcessMenu}},
 		{Icon: "󰇅", Label: "Hardware", Action: &menu.SubmenuAction{MenuFunc: UpdateHardwareMenu}},
-		{Icon: "󱘖", Label: "Firmware", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Firmware update (fwupd)"}}},
+		{Icon: "󱘖", Label: "Firmware", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo update firmware"}}},
 		{Icon: "", Label: "Password", Action: &menu.SubmenuAction{MenuFunc: UpdatePasswordMenu}},
 		{Icon: "󰥔", Label: "Timezone", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Timezone selection"}}},
 		{Icon: "󱑆", Label: "Time", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo update time"}}},
