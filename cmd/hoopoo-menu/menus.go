@@ -795,14 +795,14 @@ func InstallMenu() []menu.MenuItem {
 func InstallDevelopmentMenu() []menu.MenuItem {
   return []menu.MenuItem{
     {Icon: "", Label: "JavaScript", Action: &menu.SubmenuAction{MenuFunc: InstallJavaScriptMenu}},
-    {Icon: "󰛦", Label: "TypeScript", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env typescript"}}},
-    {Icon: "", Label: "Python", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env python"}}},
-    {Icon: "󰬷", Label: "Java", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env java"}}},
-    {Icon: "", Label: "Go", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env go"}}},
-    {Icon: "", Label: "Clang/LLVM", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env clang"}}},
-    {Icon: "", Label: "Rust", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env rust"}}},
+    {Icon: "󰛦", Label: "TypeScript", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'TypeScript development environment' && hoopoo install dev-env typescript"}}},
+    {Icon: "", Label: "Python", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Python development environment' && hoopoo install dev-env python"}}},
+    {Icon: "󰬷", Label: "Java", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Java development environment' && hoopoo install dev-env java"}}},
+    {Icon: "", Label: "Go", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Go development environment' && hoopoo install dev-env go"}}},
+    {Icon: "", Label: "Clang/LLVM", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Clang/LLVM development environment' && hoopoo install dev-env clang"}}},
+    {Icon: "", Label: "Rust", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Rust development environment' && hoopoo install dev-env rust"}}},
     {Icon: "", Label: "PHP", Action: &menu.SubmenuAction{MenuFunc: InstallPHPMenu}},
-    {Icon: "", Label: ".NET/C#", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env dotnet"}}},
+    {Icon: "", Label: ".NET/C#", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install '.NET development environment' && hoopoo install dev-env dotnet"}}},
     {Icon: "", Label: "Docker Databases", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install docker dbs"}}},
     {Icon: "󰗀", Label: "More Languages", Action: &menu.SubmenuAction{MenuFunc: InstallMoreLanguagesMenu}},
   }
@@ -811,32 +811,32 @@ func InstallDevelopmentMenu() []menu.MenuItem {
 // InstallJavaScriptMenu - JavaScript runtimes
 func InstallJavaScriptMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "", Label: "Node.js", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env node"}}},
-    {Icon: "", Label: "Bun", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env bun"}}},
-    {Icon: "", Label: "Deno", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env deno"}}},
+    {Icon: "", Label: "Node.js", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Node.js development environment' && hoopoo install dev-env node"}}},
+    {Icon: "", Label: "Bun", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Bun development environment' && hoopoo install dev-env bun"}}},
+    {Icon: "", Label: "Deno", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Deno development environment' && hoopoo install dev-env deno"}}},
   }
 }
 
 // InstallPHPMenu - PHP and frameworks
 func InstallPHPMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "", Label: "PHP", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env php"}}},
-    {Icon: "", Label: "Laravel", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env laravel"}}},
-    {Icon: "", Label: "Symfony", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env symfony"}}},
+    {Icon: "", Label: "PHP", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'PHP development environment' && hoopoo install dev-env php"}}},
+    {Icon: "", Label: "Laravel", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'PHP and Laravel development environment' && hoopoo install dev-env laravel"}}},
+    {Icon: "", Label: "Symfony", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'PHP and Symfony development environment' && hoopoo install dev-env symfony"}}},
   }
 }
 
 // InstallMoreLanguagesMenu - niche/legacy languages
 func InstallMoreLanguagesMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "󱈙", Label: "Kotlin", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env kotlin"}}},
-    {Icon: "󰴭", Label: "Ruby", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env ruby"}}},
-    {Icon: "", Label: "Dart", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env dart"}}},
-    {Icon: "", Label: "Elixir", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env elixir"}}},
-    {Icon: "", Label: "Zig", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env zig"}}},
-    {Icon: "", Label: "Scala", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env scala"}}},
-    {Icon: "", Label: "Clojure", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env clojure"}}},
-    {Icon: "", Label: "OCaml", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install dev-env ocaml"}}},
+    {Icon: "󱈙", Label: "Kotlin", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Kotlin development environment' && hoopoo install dev-env kotlin"}}},
+    {Icon: "󰴭", Label: "Ruby", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Ruby development environment' && hoopoo install dev-env ruby"}}},
+    {Icon: "", Label: "Dart", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Dart development environment' && hoopoo install dev-env dart"}}},
+    {Icon: "", Label: "Elixir", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Elixir development environment' && hoopoo install dev-env elixir"}}},
+    {Icon: "", Label: "Zig", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Zig development environment' && hoopoo install dev-env zig"}}},
+    {Icon: "", Label: "Scala", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Scala development environment' && hoopoo install dev-env scala"}}},
+    {Icon: "", Label: "Clojure", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Clojure development environment' && hoopoo install dev-env clojure"}}},
+    {Icon: "", Label: "OCaml", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'OCaml development environment' && hoopoo install dev-env ocaml"}}},
   }
 }
 

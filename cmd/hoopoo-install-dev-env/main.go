@@ -2,7 +2,7 @@ package main
 
 // hoopoo:summary=Install a supported development environment.
 // hoopoo:name=dev-env
-// hoopoo:args=<ruby|node|bun|deno|go|laravel|symfony|php|python|elixir|rust|java|kotlin|zig|ocaml|dotnet|clojure|scala|typescript|dart|clang> [--force]
+// hoopoo:args=<ruby|node|bun|deno|go|laravel|symfony|php|python|elixir|rust|java|kotlin|zig|ocaml|dotnet|clojure|scala|typescript|dart|clang>
 // hoopoo:examples=hoopoo install dev-env ruby | hoopoo install dev-env node | hoopoo install dev-env clang
 // hoopoo:requires-sudo=true
 
@@ -13,14 +13,6 @@ import (
 	"path/filepath"
 	"strings"
 )
-
-func gumConfirm(message string) bool {
-	cmd := exec.Command("gum", "confirm", message)
-	cmd.Stdin = os.Stdin
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	return cmd.Run() == nil
-}
 
 func runCommand(name string, args ...string) error {
 	cmd := exec.Command(name, args...)
@@ -84,21 +76,13 @@ func installNode() error {
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "Usage: hoopoo install dev-env <ruby|node|bun|deno|go|laravel|symfony|php|python|elixir|rust|java|kotlin|zig|ocaml|dotnet|clojure|scala|typescript|dart> [--force]")
+		fmt.Fprintln(os.Stderr, "Usage: hoopoo install dev-env <ruby|node|bun|deno|go|laravel|symfony|php|python|elixir|rust|java|kotlin|zig|ocaml|dotnet|clojure|scala|typescript|dart>")
 		os.Exit(1)
 	}
 
-	force := false
 	lang := os.Args[1]
 
-	// Check for --force flag
-	for _, arg := range os.Args[2:] {
-		if arg == "--force" {
-			force = true
-		}
-	}
-
-	// Map language names to friendly display names
+	// Validate language
 	langNames := map[string]string{
 		"ruby":       "Ruby",
 		"node":       "Node.js",
@@ -123,17 +107,11 @@ func main() {
 		"clang":      "Clang/LLVM",
 	}
 
-	displayName, ok := langNames[lang]
+	// Validate language
+	_, ok := langNames[lang]
 	if !ok {
 		fmt.Fprintf(os.Stderr, "Unknown language: %s\n", lang)
 		os.Exit(1)
-	}
-
-	// Confirm installation unless --force is used
-	if !force {
-		if !gumConfirm(fmt.Sprintf("Install %s development environment?", displayName)) {
-			os.Exit(0)
-		}
 	}
 
 	switch lang {
