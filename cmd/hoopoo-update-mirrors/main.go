@@ -55,12 +55,21 @@ func addCountryMirrors(country string) bool {
 	}
 
 	mirrorlist := string(out) + "\n" + worldwideMirrors()
-	os.WriteFile("/etc/pacman.d/mirrorlist", []byte(mirrorlist), 0644)
-	return true
+	
+	writeCmd := exec.Command("sudo", "tee", "/etc/pacman.d/mirrorlist")
+	writeCmd.Stdin = strings.NewReader(mirrorlist)
+	writeCmd.Stdout = nil
+	writeCmd.Stderr = os.Stderr
+	
+	return writeCmd.Run() == nil
 }
 
 func writeWorldwideMirrors() {
-	os.WriteFile("/etc/pacman.d/mirrorlist", []byte(worldwideMirrors()), 0644)
+	cmd := exec.Command("sudo", "tee", "/etc/pacman.d/mirrorlist")
+	cmd.Stdin = strings.NewReader(worldwideMirrors())
+	cmd.Stdout = nil
+	cmd.Stderr = os.Stderr
+	cmd.Run()
 }
 
 func worldwideMirrors() string {
@@ -77,6 +86,9 @@ Server = https://mirror.rackspace.com/archlinux/$repo/os/$arch
 
 func syncDatabases() {
 	fmt.Println("Syncing databases...")
-	exec.Command("sudo", "pacman", "-Sy").Run()
+	cmd := exec.Command("sudo", "pacman", "-Sy")
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	cmd.Run()
 	fmt.Println("✓ Databases synced")
 }
