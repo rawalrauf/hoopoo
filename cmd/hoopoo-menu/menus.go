@@ -1147,10 +1147,10 @@ func UpdateProcessMenu() []menu.MenuItem {
 
 func UpdateHardwareMenu() []menu.MenuItem {
 	return []menu.MenuItem{
-		{Icon: "", Label: "Audio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "bash -c 'echo Restarting PipeWire...; systemctl --user restart pipewire pipewire-pulse wireplumber'"}}},
-		{Icon: "󱚾", Label: "Wi-Fi", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "bash -c 'echo Restarting Wi-Fi...; sudo systemctl restart NetworkManager'"}}},
-		{Icon: "󰂯", Label: "Bluetooth", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "bash -c 'echo Restarting Bluetooth...; sudo systemctl restart bluetooth'"}}},
-		{Icon: "󰟸", Label: "Trackpad", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "bash -c 'echo Restarting trackpad drivers...; sudo rmmod hid_multitouch && sudo modprobe hid_multitouch'"}}},
+		{Icon: "", Label: "Audio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart pipewire"}}},
+		{Icon: "󱚾", Label: "Wi-Fi", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart wifi"}}},
+		{Icon: "󰂯", Label: "Bluetooth", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart bluetooth"}}},
+		{Icon: "󰟸", Label: "Trackpad", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart trackpad"}}},
 	}
 }
 
