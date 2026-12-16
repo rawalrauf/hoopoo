@@ -30,13 +30,16 @@ func main() {
 }
 
 func getCountry() string {
-	out, _ := exec.Command("timedatectl", "show", "--property=Timezone", "--value").Output()
-	tz := strings.TrimSpace(string(out))
-	parts := strings.Split(tz, "/")
-	if len(parts) < 2 {
+	cmd := exec.Command("curl", "-s", "--connect-timeout", "3", "--max-time", "5", "https://ifconfig.co/country")
+	out, err := cmd.Output()
+	if err != nil {
 		return ""
 	}
-	return strings.ReplaceAll(parts[1], "_", " ")
+	country := strings.TrimSpace(string(out))
+	if country == "" || len(country) > 50 {
+		return ""
+	}
+	return country
 }
 
 func addCountryMirrors(country string) bool {
