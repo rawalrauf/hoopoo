@@ -20,4 +20,6 @@ func main() {
 		fmt.Fprintf(os.Stderr, "error restarting time sync: %v\n", err)
 		os.Exit(1)
 	}
+
+	fmt.Println("Time updated successfully")
 }
