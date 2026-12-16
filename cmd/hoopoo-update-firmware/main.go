@@ -14,7 +14,7 @@ func main() {
 
 	if commandMissing("fwupdmgr") {
 		fmt.Println("Installing fwupd...")
-		exec.Command("hoopoo", "pkg", "install", "fwupd").Run()
+		exec.Command("hoopoo", "pkg", "add", "fwupd").Run()
 	}
 
 	installEFIBinary()
