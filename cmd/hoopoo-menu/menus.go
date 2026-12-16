@@ -1110,7 +1110,7 @@ func RemoveSecurityMenu() []menu.MenuItem {
 func UpdateMenu() []menu.MenuItem {
 	return []menu.MenuItem{
 		{Icon: "", Label: "Hoopoo", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo update"}}},
-		{Icon: "", Label: "Refresh Config", Action: &menu.SubmenuAction{MenuFunc: UpdateRefreshConfigMenu}},
+		{Icon: "", Label: "Config", Action: &menu.SubmenuAction{MenuFunc: UpdateRefreshConfigMenu}},
 		{Icon: "󰑓", Label: "Restart", Action: &menu.SubmenuAction{MenuFunc: UpdateRestartMenu}},
 		{Icon: "󱘖", Label: "Firmware", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Firmware update (fwupd)"}}},
 		{Icon: "", Label: "Password", Action: &menu.SubmenuAction{MenuFunc: UpdatePasswordMenu}},
@@ -1121,14 +1121,14 @@ func UpdateMenu() []menu.MenuItem {
 
 func UpdateRefreshConfigMenu() []menu.MenuItem {
 	return []menu.MenuItem{
-		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Refresh 'Niri config' && hoopoo refresh niri"}}},
-		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Refresh 'Swayidle config' && hoopoo refresh swayidle"}}},
-		{Icon: "", Label: "Hyprlock", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Refresh 'Hyprlock config' && hoopoo refresh hyprlock"}}},
-		{Icon: "󱣴", Label: "Plymouth", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Refresh 'Plymouth config' && hoopoo refresh plymouth"}}},
-		{Icon: "", Label: "Swayosd", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Refresh 'Swayosd config' && hoopoo refresh swayosd"}}},
-		{Icon: "", Label: "Tmux", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Refresh 'Tmux config' && hoopoo refresh tmux"}}},
-		{Icon: "󰌧", Label: "Walker", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Refresh 'Walker config' && hoopoo refresh walker"}}},
-		{Icon: "󰍜", Label: "Waybar", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Refresh 'Waybar config' && hoopoo refresh waybar"}}},
+		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Niri config with Hoopoo defaults' && hoopoo refresh niri"}}},
+		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Swayidle config with Hoopoo defaults' && hoopoo refresh swayidle"}}},
+		{Icon: "", Label: "Hyprlock", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Hyprlock config with Hoopoo defaults' && hoopoo refresh hyprlock"}}},
+		{Icon: "󱣴", Label: "Plymouth", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Plymouth config with Hoopoo defaults' && hoopoo refresh plymouth"}}},
+		{Icon: "", Label: "Swayosd", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Swayosd config with Hoopoo defaults' && hoopoo refresh swayosd"}}},
+		{Icon: "", Label: "Tmux", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Tmux config with Hoopoo defaults' && hoopoo refresh tmux"}}},
+		{Icon: "󰌧", Label: "Walker", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Walker config with Hoopoo defaults' && hoopoo refresh walker"}}},
+		{Icon: "󰍜", Label: "Waybar", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Waybar config with Hoopoo defaults' && hoopoo refresh waybar"}}},
 	}
 }
 
