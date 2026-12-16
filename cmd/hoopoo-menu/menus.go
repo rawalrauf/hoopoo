@@ -856,10 +856,10 @@ func InstallEditorMenu() []menu.MenuItem {
 // InstallTerminalMenu - terminal emulators
 func InstallTerminalMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "", Label: "Alacritty", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install terminal alacritty"}}},
-    {Icon: "", Label: "Foot", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install terminal foot"}}},
-    {Icon: "", Label: "Ghostty", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install terminal ghostty"}}},
-    {Icon: "", Label: "Kitty", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo install terminal kitty"}}},
+    {Icon: "", Label: "Alacritty", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install Alacritty && hoopoo install terminal alacritty"}}},
+    {Icon: "", Label: "Foot", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install Foot && hoopoo install terminal foot"}}},
+    {Icon: "", Label: "Ghostty", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install Ghostty && hoopoo install terminal ghostty"}}},
+    {Icon: "", Label: "Kitty", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install Kitty && hoopoo install terminal kitty"}}},
   }
 }
 

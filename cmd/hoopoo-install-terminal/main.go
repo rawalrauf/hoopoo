@@ -14,14 +14,6 @@ import (
 	"hoopoo/pkg/terminal"
 )
 
-func gumConfirm(message string) bool {
-	cmd := exec.Command("gum", "confirm", message)
-	cmd.Stdin = os.Stdin
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	return cmd.Run() == nil
-}
-
 func main() {
 	if len(os.Args) < 2 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo install terminal <alacritty|foot|ghostty|kitty>")
@@ -35,11 +27,6 @@ func main() {
 	if !ok {
 		fmt.Fprintf(os.Stderr, "Unknown terminal: %s\n", terminalName)
 		os.Exit(1)
-	}
-
-	// Confirm installation
-	if !gumConfirm(fmt.Sprintf("Install %s?", terminalInfo.Name)) {
-		os.Exit(0)
 	}
 
 	fmt.Printf("Installing %s...\n", terminalInfo.Name)
