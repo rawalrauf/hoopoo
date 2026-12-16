@@ -14,7 +14,11 @@ func main() {
 
 	if commandMissing("fwupdmgr") {
 		fmt.Println("Installing fwupd...")
-		exec.Command("hoopoo", "pkg", "add", "fwupd").Run()
+		cmd := exec.Command("hoopoo", "pkg", "add", "fwupd")
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		cmd.Stdin = os.Stdin
+		cmd.Run()
 	}
 
 	installEFIBinary()
@@ -46,6 +50,8 @@ func installEFIBinary() {
 		if _, err := os.Stat(efiBinary); err == nil {
 			fmt.Println("Installing fwupd EFI binary...")
 			cmd := exec.Command("sudo", "install", "-D", efiBinary, "/boot/EFI/arch/fwupdx64.efi")
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
 			cmd.Run()
 		}
 	}
