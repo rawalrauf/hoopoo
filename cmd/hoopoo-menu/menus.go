@@ -1136,12 +1136,12 @@ func UpdateConfigMenu() []menu.MenuItem {
 
 func UpdateProcessMenu() []menu.MenuItem {
 	return []menu.MenuItem{
-		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "niri"}}},
-		{Icon: "󰎟", Label: "Mako", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "mako"}}},
-		{Icon: "", Label: "Swayosd", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "swayosd"}}},
-		{Icon: "󰌧", Label: "Walker", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "walker"}}},
-		{Icon: "󰍜", Label: "Waybar", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "waybar"}}},
-		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "swayidle"}}},
+		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart niri"}}},
+		{Icon: "󰎟", Label: "Mako", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart mako"}}},
+		{Icon: "", Label: "Swayosd", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart swayosd"}}},
+		{Icon: "󰌧", Label: "Walker", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart walker"}}},
+		{Icon: "󰍜", Label: "Waybar", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart waybar"}}},
+		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart swayidle"}}},
 	}
 }
 
