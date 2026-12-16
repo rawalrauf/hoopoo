@@ -11,28 +11,12 @@ import (
 	"strings"
 )
 
-func gumConfirm(message string) bool {
-	cmd := exec.Command("gum", "confirm", message)
-	cmd.Stdin = os.Stdin
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	return cmd.Run() == nil
-}
-
 func main() {
 	options := []string{"MySQL", "PostgreSQL", "Redis", "MongoDB", "MariaDB", "MSSQL"}
 	var choices []string
-	force := false
 
-	// Parse arguments for --force flag
-	args := []string{}
-	for _, arg := range os.Args[1:] {
-		if arg == "--force" {
-			force = true
-		} else {
-			args = append(args, arg)
-		}
-	}
+	// Parse arguments
+	args := os.Args[1:]
 
 	if len(args) < 1 {
 		// Interactive mode with gum
@@ -51,14 +35,6 @@ func main() {
 			os.Exit(0)
 		}
 		choices = strings.Split(choicesStr, "\n")
-
-		// Confirm installation in interactive mode (unless --force)
-		if !force {
-			dbList := strings.Join(choices, ", ")
-			if !gumConfirm(fmt.Sprintf("Install %s?", dbList)) {
-				os.Exit(0)
-			}
-		}
 	} else {
 		// Non-interactive mode
 		choices = args
