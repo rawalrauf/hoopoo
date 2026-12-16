@@ -21,6 +21,7 @@ func main() {
 		command []string
 	}{
 		{"Update keyring", []string{"hoopoo", "update", "keyring"}},
+		{"Update mirror list", []string{"hoopoo", "update", "mirrors"}},
 		{"Reset waybar update icon", []string{"hoopoo", "update", "available", "reset"}},
 		{"Update system packages", []string{"hoopoo", "update", "system", "pkgs"}},
 		{"Run migrations", []string{"hoopoo", "migrate"}},

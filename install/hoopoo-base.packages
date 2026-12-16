@@ -91,6 +91,7 @@ plymouth
 polkit-gnome
 power-profiles-daemon
 python-gobject
+reflector
 python-terminaltexteffects
 qt6-base
 qt6-declarative
