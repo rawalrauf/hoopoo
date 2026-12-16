@@ -16,14 +16,6 @@ import (
 	"hoopoo/pkg/browser"
 )
 
-func gumConfirm(message string) bool {
-	cmd := exec.Command("gum", "confirm", message)
-	cmd.Stdin = os.Stdin
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	return cmd.Run() == nil
-}
-
 func setFallbackDefaultBrowser(browserDesktop string) {
 	// Get current default browser
 	currentBrowser, err := browser.GetDefault()
@@ -49,11 +41,6 @@ func main() {
 	if !ok {
 		fmt.Fprintf(os.Stderr, "Unknown browser: %s\n", browserArg)
 		os.Exit(1)
-	}
-
-	// Confirm removal
-	if !gumConfirm(fmt.Sprintf("Remove %s?", browserInfo.Name)) {
-		os.Exit(0)
 	}
 
 	home := os.Getenv("HOME")

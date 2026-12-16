@@ -1053,7 +1053,7 @@ func RemoveBrowserMenu() []menu.MenuItem {
       items = append(items, menu.MenuItem{
         Icon:   info.Glyph,
         Label:  info.Name,
-        Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo remove browser " + supported.key}},
+        Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", fmt.Sprintf("hoopoo terminal confirm Remove '%s' && hoopoo remove browser %s", info.Name, supported.key)}},
       })
     }
   }
