@@ -16,6 +16,85 @@
 
 ---
 
+# 🎯 ABSOLUTE PRIORITY: CLEAN CODE
+
+**This is the #1 rule that overrides everything else.**
+
+## Code Must Be Self-Documenting
+
+- **Write descriptive code, not comments**
+- Variable names, function names, and structure should explain intent
+- Comments are a code smell — refactor instead
+- If you need a comment to explain what code does, the code is wrong
+
+## Rules
+
+1. **NO comments explaining what code does**
+   ```go
+   // ❌ WRONG
+   // Check if file exists
+   if _, err := os.Stat(path); err == nil {
+   
+   // ✅ RIGHT
+   fileExists := os.Stat(path) == nil
+   if fileExists {
+   ```
+
+2. **NO comments for obvious operations**
+   ```go
+   // ❌ WRONG
+   // Start sudo keepalive in background
+   sudoCmd := exec.Command("hoopoo", "sudo", "keepalive")
+   if err := sudoCmd.Start(); err != nil {
+       // Show warning if keepalive fails
+       fmt.Fprintf(os.Stderr, "warning: %v\n", err)
+   }
+   
+   // ✅ RIGHT
+   sudoCmd := exec.Command("hoopoo", "sudo", "keepalive")
+   if err := sudoCmd.Start(); err != nil {
+       fmt.Fprintf(os.Stderr, "warning: failed to start sudo keepalive: %v\n", err)
+   }
+   ```
+
+3. **ONLY comment when absolutely necessary:**
+   - WHY something non-obvious is done (not WHAT)
+   - Security/safety considerations
+   - Workarounds for external bugs
+   - Complex algorithms that can't be simplified
+
+   ```go
+   // ✅ ACCEPTABLE (explains WHY)
+   // pkexec sanitizes environment, so preserve TERM for TUI rendering
+   cmd := exec.Command("pkexec", "/usr/bin/env", "TERM="+term, "lazydocker")
+   ```
+
+4. **Keep functions small and focused**
+   - One function = one responsibility
+   - If it needs comments to explain sections, split it
+   - Descriptive function names replace comments
+
+5. **Use descriptive names**
+   ```go
+   // ❌ WRONG
+   // Get package list
+   cmd := exec.Command("yay", "-Qqe")
+   
+   // ✅ RIGHT
+   listExplicitPackagesCmd := exec.Command("yay", "-Qqe")
+   // OR keep short if context is obvious:
+   cmd := exec.Command("yay", "-Qqe")  // No comment needed in a function called listExplicitPackages()
+   ```
+
+## Enforcement
+
+- Code reviews must reject excessive comments
+- If you write a comment, ask: "Can I make the code clearer instead?"
+- Comments about WHAT = refactor needed
+- Comments about WHY = acceptable when truly necessary
+
+---
+
 ## Contents
 
 - **Part I — Overview**
@@ -821,9 +900,15 @@ A command port is complete when:
 | `default-*` | browser, terminal, editor |
 | `hibernation-*` | available, setup, remove |
 | `setup-*` | dns, security-fingerprint, security-fido2 |
-| `voxtype-install` | install/configure Voxtype dictation (gum confirm) |
+| `voxtype-*` | install, remove |
+| `update-*` | 13 (main, confirm, git, perform, time, keyring, available-reset, system-pkgs, aur-pkgs, flatpak-pkgs, orphan-pkgs, analyze-logs, restart) |
+| `pkg-*` | install, remove, aur-install, flatpak-install, flatpak-remove |
+| `install-*` | browser, terminal, dev-env, docker-dbs, helix, vscode, zed, chromium-ytdlp |
+| `remove-*` | browser, dev-env, security-fido2, security-fingerprint |
+| `sudo-*` | reset, keepalive, docker, passwordless |
+| `launch-*` | docker-tui (hidden) |
 
-**Total:** 134 Go commands migrated.
+**Total:** ~160 Go commands migrated.
 
 ## 14. Menu Status
 
@@ -873,30 +958,46 @@ Compose Shortcuts.
 - Setup kept at exactly 10 items (no scroll in walker; max ~11 supported).
 - All Niri configs centralized under Advanced → Niri.
 
-### 14.4 Remove menu — IN PROGRESS (7/9 complete)
+### 14.4 Remove menu — COMPLETE
 - ✅ Package — Go port with fzf, red pointers/markers, preview `yay -Qi`, `sudo pacman -Rns`.
 - ✅ Flatpak — Go port, 12 metadata fields, conditional (only if flatpaks installed), rich descriptions.
 - ✅ Web App — Go port, gum choose multi-select, removes desktop file + icon + browser-specific files.
 - ✅ TUI — Go port, gum choose, searches space-separated format only.
-- ✅ Development — Go port, gum confirm, 21 languages (JavaScript/PHP/More submenus), conditional display, parallel detection.
-- ✅ Browser — Go port, gum confirm, 6 browsers (Chrome, Edge, Brave, Brave Origin, Firefox, Zen), conditional, chromium protected.
-- ✅ Preinstalls — **REMOVED** from menu (no bloat in minimal base).
-- ❌ Dictation — TODO (conditional, only if Voxtype installed).
-- ❌ Security — TODO (conditional, only if fingerprint/fido2 configured).
+- ✅ Development — Go port, 19 languages (JavaScript/PHP/More submenus), conditional display, parallel detection, dynamic confirmation.
+- ✅ Browser — Go port, 6 browsers (Chrome, Edge, Brave, Brave Origin, Firefox, Zen), conditional, chromium protected, dynamic confirmation.
+- ✅ Dictation (voxtype-remove) — Go port, conditional (only if Voxtype installed).
+- ✅ Security — fingerprint/fido2 removal via dedicated commands.
 
-### 14.5 Update menu — TODO (placeholder)
-Single "Not implemented yet" item.
+**Confirmation System:** All install/remove/reset operations use `hoopoo-terminal-confirm` for unified UX:
+- Menu: `hoopoo terminal confirm <Action> '<Subject>' && hoopoo <command>`
+- CLI: Direct command execution (no confirmation, scriptable)
+- 78+ menu items migrated to this pattern
+
+### 14.5 Update menu — IN PROGRESS
+- ✅ Hoopoo (floating terminal) - `hoopoo update`
+- ✅ Refresh Config (submenu: 8 items) - niri, swayidle, hyprlock, plymouth, swayosd, tmux, walker, waybar
+- ✅ Restart (submenu: 10 items) - 6 process + 4 hardware restarts
+- ✅ Time (floating terminal) - `hoopoo update time`
+- ❌ Packages — TODO
+- ❌ Logs — TODO  
+- ❌ Check for Updates — TODO
 
 ### 14.6 Floating Window System — COMPLETE
 See [§7.6](#76-floating-window-system) for the design. Menu entry:
 Appearance → Windows → Floating Layout (conditional icon showing current mode).
 
+### 14.7 Docker Integration — COMPLETE
+- ✅ `hoopoo-install-docker-dbs` - Install MySQL, PostgreSQL, Redis, MongoDB, MariaDB, MSSQL in containers
+- ✅ `hoopoo-launch-docker-tui` - Lazydocker TUI with security-aware elevation
+- ✅ `hoopoo-sudo-docker` - Helper to detect if Docker needs sudo (checks socket writability + group membership)
+- Pattern: User not in docker group → pkexec elevation → polkit password prompt
+- Security-first: docker group = root-equivalent, so gate access behind polkit by default
+
 ## 15. TODO Summary
 
-1. **Remove menu** — finish remaining 2 items: Dictation, Security (§14.4).
-2. **Update menu** — implement (§14.5).
-3. Continue migrating remaining bash commands to Go and mark groups complete in §13.
-4. Keep §13/§14 counts and checkmarks current as work lands.
+1. **Update menu** — finish remaining items: Packages, Logs, Check for Updates (§14.5).
+2. Continue migrating remaining bash commands to Go and mark groups complete in §13.
+3. Keep §13/§14 counts and checkmarks current as work lands.
 
 ---
 
@@ -939,7 +1040,37 @@ already matches the target; packages use underscores, dirs keep dashes.
 
 ## 17. Critical Rules & Pitfalls
 
-### 17.1 Never block on pkill
+### 17.1 Sudo keepalive pattern
+
+**SAFE PATTERN (for long operations):**
+```go
+sudoCmd := exec.Command("hoopoo", "sudo", "keepalive")
+if err := sudoCmd.Start(); err != nil {  // Start() not Run()!
+  fmt.Fprintf(os.Stderr, "warning: failed to start sudo keepalive: %v\n", err)
+}
+defer func() {
+  if sudoCmd.Process != nil {
+    sudoCmd.Process.Kill()  // cleanup on exit
+  }
+}()
+```
+
+**WRONG PATTERN (creates zombies):**
+```go
+// ❌ NEVER DO THIS
+exec.Command("hoopoo", "sudo", "keepalive").Run()  // blocks forever!
+```
+
+**When to use:**
+- ✅ Long operations (updates, AUR compilation)
+- ❌ Fast operations (remove package, install package via pacman)
+
+**Safety features:**
+- Use `Start()` not `Run()` (non-blocking)
+- Always `defer Kill()` for cleanup
+- Keepalive has parent-death detection (auto-exits if parent dies)
+
+### 17.2 Never block on pkill
 
 ```bash
 # ✅ returns immediately
@@ -958,7 +1089,7 @@ pkill -f "pattern" && sleep 1
 Always use `|| true` or a conditional guard so a non-existent process can't
 block execution.
 
-### 17.2 Never suppress build output
+### 17.3 Never suppress build output
 
 ```bash
 # ✅ see everything
@@ -973,7 +1104,7 @@ make qt 2>&1
 C++ compilation reports errors poorly-placed; **always review the full build log.
 No `2>&1`, no piping, no filtering.**
 
-### 17.3 Terminal prompts use gum, not Qt
+### 17.4 Terminal prompts use gum, not Qt
 
 Inside a (floating) terminal, use `gum confirm` with stdin/stdout/stderr wired
 up — exactly like the dev-env installers:
