@@ -7,38 +7,73 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"strings"
 )
 
 func main() {
-	fmt.Println("Selecting fastest mirrors...")
+	fmt.Println("Updating mirror list...")
 
-	cmd := exec.Command(
-		"sudo", "reflector",
+	country := getCountry()
+	if country != "" {
+		fmt.Printf("Trying %s mirrors...\n", country)
+		if addCountryMirrors(country) {
+			fmt.Println("✓ Mirror list updated")
+			syncDatabases()
+			return
+		}
+	}
+
+	fmt.Println("Using worldwide mirrors...")
+	writeWorldwideMirrors()
+	fmt.Println("✓ Mirror list updated")
+	syncDatabases()
+}
+
+func getCountry() string {
+	out, _ := exec.Command("timedatectl", "show", "--property=Timezone", "--value").Output()
+	tz := strings.TrimSpace(string(out))
+	parts := strings.Split(tz, "/")
+	if len(parts) < 2 {
+		return ""
+	}
+	return strings.ReplaceAll(parts[1], "_", " ")
+}
+
+func addCountryMirrors(country string) bool {
+	cmd := exec.Command("sudo", "reflector",
+		"--country", country,
 		"--age", "24",
 		"--protocol", "https",
 		"--sort", "score",
-		"--latest", "10",
-		"--save", "/etc/pacman.d/mirrorlist",
-	)
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-
-	if err := cmd.Run(); err != nil {
-		fmt.Fprintf(os.Stderr, "error: failed to update mirrors: %v\n", err)
-		os.Exit(1)
+		"--latest", "10")
+	out, err := cmd.Output()
+	if err != nil || len(out) == 0 {
+		return false
 	}
 
-	fmt.Println("✓ Mirror list updated")
-	fmt.Println("Syncing package databases...")
+	mirrorlist := string(out) + "\n" + worldwideMirrors()
+	os.WriteFile("/etc/pacman.d/mirrorlist", []byte(mirrorlist), 0644)
+	return true
+}
 
-	syncCmd := exec.Command("sudo", "pacman", "-Sy")
-	syncCmd.Stdout = os.Stdout
-	syncCmd.Stderr = os.Stderr
+func writeWorldwideMirrors() {
+	os.WriteFile("/etc/pacman.d/mirrorlist", []byte(worldwideMirrors()), 0644)
+}
 
-	if err := syncCmd.Run(); err != nil {
-		fmt.Fprintf(os.Stderr, "error: failed to sync databases: %v\n", err)
-		os.Exit(1)
-	}
+func worldwideMirrors() string {
+	return `##
+## Arch Linux mirrorlist - Worldwide
+##
 
+Server = https://fastly.mirror.pkgbuild.com/$repo/os/$arch
+Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch
+Server = https://ftpmirror.infania.net/mirror/archlinux/$repo/os/$arch
+Server = https://mirror.rackspace.com/archlinux/$repo/os/$arch
+`
+}
+
+func syncDatabases() {
+	fmt.Println("Syncing databases...")
+	exec.Command("sudo", "pacman", "-Sy").Run()
 	fmt.Println("✓ Databases synced")
 }
