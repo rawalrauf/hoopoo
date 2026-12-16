@@ -53,7 +53,6 @@ func MainMenu() []menu.MenuItem {
     {Icon: "󰉉", Label: "Install", Action: &menu.SubmenuAction{MenuFunc: InstallMenu}},
     {Icon: "󰭌", Label: "Remove", Action: &menu.SubmenuAction{MenuFunc: RemoveMenu}},
     {Icon: "", Label: "Update", Action: &menu.SubmenuAction{MenuFunc: UpdateMenu}},
-    {Icon: "󰑓", Label: "Restart", Action: &menu.SubmenuAction{MenuFunc: RestartMenu}},
     {Icon: "", Label: "About", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "about"}}},
     {Icon: "", Label: "System", Action: &menu.SubmenuAction{MenuFunc: SystemMenu}},
   }
@@ -1112,6 +1111,8 @@ func UpdateMenu() []menu.MenuItem {
 	return []menu.MenuItem{
 		{Icon: "", Label: "Hoopoo", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo update"}}},
 		{Icon: "", Label: "Config", Action: &menu.SubmenuAction{MenuFunc: UpdateConfigMenu}},
+		{Icon: "󰑐", Label: "Process", Action: &menu.SubmenuAction{MenuFunc: UpdateProcessMenu}},
+		{Icon: "󰇅", Label: "Hardware", Action: &menu.SubmenuAction{MenuFunc: UpdateHardwareMenu}},
 		{Icon: "󱘖", Label: "Firmware", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Firmware update (fwupd)"}}},
 		{Icon: "", Label: "Password", Action: &menu.SubmenuAction{MenuFunc: UpdatePasswordMenu}},
 		{Icon: "󰥔", Label: "Timezone", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Timezone selection"}}},
@@ -1134,12 +1135,12 @@ func UpdateConfigMenu() []menu.MenuItem {
 
 func RestartMenu() []menu.MenuItem {
 	return []menu.MenuItem{
-		{Icon: "󰑐", Label: "Process", Action: &menu.SubmenuAction{MenuFunc: RestartProcessMenu}},
-		{Icon: "󰇅", Label: "Hardware", Action: &menu.SubmenuAction{MenuFunc: RestartHardwareMenu}},
+		{Icon: "󰑐", Label: "Process", Action: &menu.SubmenuAction{MenuFunc: UpdateProcessMenu}},
+		{Icon: "󰇅", Label: "Hardware", Action: &menu.SubmenuAction{MenuFunc: UpdateHardwareMenu}},
 	}
 }
 
-func RestartProcessMenu() []menu.MenuItem {
+func UpdateProcessMenu() []menu.MenuItem {
 	return []menu.MenuItem{
 		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "niri"}}},
 		{Icon: "󰎟", Label: "Mako", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"restart", "mako"}}},
@@ -1150,7 +1151,7 @@ func RestartProcessMenu() []menu.MenuItem {
 	}
 }
 
-func RestartHardwareMenu() []menu.MenuItem {
+func UpdateHardwareMenu() []menu.MenuItem {
 	return []menu.MenuItem{
 		{Icon: "", Label: "Audio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "bash -c 'echo Restarting PipeWire...; systemctl --user restart pipewire pipewire-pulse wireplumber'"}}},
 		{Icon: "󱚾", Label: "Wi-Fi", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "bash -c 'echo Restarting Wi-Fi...; sudo systemctl restart NetworkManager'"}}},
