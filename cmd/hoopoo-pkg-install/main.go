@@ -57,9 +57,6 @@ func main() {
     os.Exit(0)
   }
 
-  // Keep sudo alive
-  exec.Command("hoopoo", "sudo", "keepalive").Run()
-
   // Install packages
   packages := strings.Split(pkgNames, "\n")
   args := append([]string{"pacman", "-S", "--noconfirm"}, packages...)

@@ -59,8 +59,16 @@ func main() {
     os.Exit(0)
   }
 
-  // Keep sudo alive
-  exec.Command("hoopoo", "sudo", "keepalive").Run()
+  // Start sudo keepalive in background (AUR compilation can be slow)
+  sudoCmd := exec.Command("hoopoo", "sudo", "keepalive")
+  if err := sudoCmd.Start(); err != nil {
+    fmt.Fprintf(os.Stderr, "warning: failed to start sudo keepalive: %v\n", err)
+  }
+  defer func() {
+    if sudoCmd.Process != nil {
+      sudoCmd.Process.Kill()
+    }
+  }()
 
   // Add aur/ prefix and install
   packages := strings.Split(pkgNames, "\n")
