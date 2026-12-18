@@ -35,7 +35,7 @@ func main() {
 }
 
 func getEncryptedDrives() []string {
-	cmd := exec.Command("blkid", "-t", "TYPE=crypto_LUKS", "-o", "device")
+	cmd := exec.Command("sh", "-c", "lsblk -nlo NAME,FSTYPE | grep crypto_LUKS | awk '{print \"/dev/\"$1}'")
 	out, err := cmd.Output()
 	if err != nil {
 		return nil
