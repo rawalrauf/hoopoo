@@ -61,15 +61,26 @@ func getDrivesWithInfo(drives []string) []string {
 }
 
 func getDriveInfo(drive string) string {
+	rootDriveCmd := exec.Command("lsblk", "-no", "PKNAME", drive)
+	rootDriveOut, _ := rootDriveCmd.Output()
+	rootDriveName := strings.Split(strings.TrimSpace(string(rootDriveOut)), "\n")[0]
+	
+	var rootDrive string
+	if rootDriveName != "" {
+		rootDrive = "/dev/" + rootDriveName
+	} else {
+		rootDrive = drive
+	}
+
 	sizeCmd := exec.Command("lsblk", "-dno", "SIZE", drive)
 	sizeOut, _ := sizeCmd.Output()
 	size := strings.TrimSpace(string(sizeOut))
 
-	vendorCmd := exec.Command("lsblk", "-dno", "VENDOR", drive)
+	vendorCmd := exec.Command("lsblk", "-dno", "VENDOR", rootDrive)
 	vendorOut, _ := vendorCmd.Output()
 	vendor := strings.TrimSpace(string(vendorOut))
 
-	modelCmd := exec.Command("lsblk", "-dno", "MODEL", drive)
+	modelCmd := exec.Command("lsblk", "-dno", "MODEL", rootDrive)
 	modelOut, _ := modelCmd.Output()
 	model := strings.TrimSpace(string(modelOut))
 
