@@ -18,12 +18,8 @@ func main() {
 		os.Exit(1)
 	}
 
-	var drive string
-	if len(drives) == 1 {
-		drive = drives[0]
-	} else {
-		drive = selectDrive(drives)
-	}
+	drivesWithInfo := getDrivesWithInfo(drives)
+	drive := selectDrive(drivesWithInfo)
 
 	if drive == "" {
 		fmt.Println("No drive selected.")
@@ -55,13 +51,51 @@ func getEncryptedDrives() []string {
 	return drives
 }
 
-func selectDrive(drives []string) string {
-	items := strings.Join(drives, "\n")
-	cmd := exec.Command("gum", "choose", "--header", "Select drive")
+func getDrivesWithInfo(drives []string) []string {
+	var drivesWithInfo []string
+	for _, drive := range drives {
+		info := getDriveInfo(drive)
+		drivesWithInfo = append(drivesWithInfo, info)
+	}
+	return drivesWithInfo
+}
+
+func getDriveInfo(drive string) string {
+	sizeCmd := exec.Command("lsblk", "-dno", "SIZE", drive)
+	sizeOut, _ := sizeCmd.Output()
+	size := strings.TrimSpace(string(sizeOut))
+
+	modelCmd := exec.Command("lsblk", "-dno", "MODEL", drive)
+	modelOut, _ := modelCmd.Output()
+	model := strings.TrimSpace(string(modelOut))
+
+	display := drive
+	if size != "" {
+		display += fmt.Sprintf(" (%s)", size)
+	}
+	if model != "" {
+		display += fmt.Sprintf(" - %s", model)
+	}
+
+	return display
+}
+
+func selectDrive(drivesWithInfo []string) string {
+	items := strings.Join(drivesWithInfo, "\n")
+	cmd := exec.Command("gum", "choose", "--header", "Select encrypted drive")
 	cmd.Stdin = strings.NewReader(items)
+	cmd.Stdout = nil
+	cmd.Stderr = os.Stderr
+	
 	out, err := cmd.Output()
 	if err != nil {
 		return ""
 	}
-	return strings.TrimSpace(string(out))
+	
+	selected := strings.TrimSpace(string(out))
+	parts := strings.Fields(selected)
+	if len(parts) > 0 {
+		return parts[0]
+	}
+	return ""
 }
