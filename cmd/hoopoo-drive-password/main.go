@@ -65,16 +65,33 @@ func getDriveInfo(drive string) string {
 	sizeOut, _ := sizeCmd.Output()
 	size := strings.TrimSpace(string(sizeOut))
 
+	vendorCmd := exec.Command("lsblk", "-dno", "VENDOR", drive)
+	vendorOut, _ := vendorCmd.Output()
+	vendor := strings.TrimSpace(string(vendorOut))
+
 	modelCmd := exec.Command("lsblk", "-dno", "MODEL", drive)
 	modelOut, _ := modelCmd.Output()
 	model := strings.TrimSpace(string(modelOut))
+
+	var label string
+	if vendor != "" && model != "" {
+		if strings.Contains(model, vendor) {
+			label = model
+		} else {
+			label = vendor + " " + model
+		}
+	} else if model != "" {
+		label = model
+	} else if vendor != "" {
+		label = vendor
+	}
 
 	display := drive
 	if size != "" {
 		display += fmt.Sprintf(" (%s)", size)
 	}
-	if model != "" {
-		display += fmt.Sprintf(" - %s", model)
+	if label != "" {
+		display += fmt.Sprintf(" - %s", label)
 	}
 
 	return display
