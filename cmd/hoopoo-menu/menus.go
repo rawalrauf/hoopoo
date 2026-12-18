@@ -1156,8 +1156,8 @@ func UpdateHardwareMenu() []menu.MenuItem {
 
 func UpdatePasswordMenu() []menu.MenuItem {
 	return []menu.MenuItem{
-		{Icon: "", Label: "Drive Encryption", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Change drive encryption password"}}},
-		{Icon: "", Label: "User", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Change user password"}}},
+		{Icon: "", Label: "Drive Encryption", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo drive password"}}},
+		{Icon: "", Label: "User", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "passwd"}}},
 	}
 }
 
