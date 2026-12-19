@@ -1,0 +1,24 @@
+package main
+
+import (
+	"os/exec"
+	"syscall"
+	"time"
+)
+
+// hoopoo:summary=Shut down after closing application windows.
+// hoopoo:examples=hoopoo shutdown | hoopoo system shutdown
+// hoopoo:aliases=hoopoo shutdown
+
+func main() {
+	exec.Command("hoopoo", "state", "clear", "re*-required").Run()
+
+	cmd := exec.Command("bash", "-c", "sleep 2 && systemctl poweroff --no-wall")
+	cmd.SysProcAttr = &syscall.SysProcAttr{
+		Setsid: true,
+	}
+	cmd.Start()
+
+	exec.Command("hoopoo", "niri", "window", "close", "all").Run()
+	time.Sleep(1 * time.Second)
+}

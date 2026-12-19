@@ -22,11 +22,11 @@ func main() {
     "-c",
     "tput civis; fastfetch; read -n 1 -s; tput cnorm",
   )
-  
+
   cmd.Stdin = os.Stdin
   cmd.Stdout = os.Stdout
   cmd.Stderr = os.Stderr
   cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
-  
+
   cmd.Run()
 }

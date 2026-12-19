@@ -12,26 +12,41 @@ import (
 
 func main() {
 	drives := getEncryptedDrives()
-	
+
 	if len(drives) == 0 {
 		fmt.Println("No encrypted drives available.")
 		os.Exit(1)
 	}
 
-	drivesWithInfo := getDrivesWithInfo(drives)
-	drive := selectDrive(drivesWithInfo)
+	// Use hoopoo-drive-select to get user selection
+	cmd := exec.Command("hoopoo", "drive", "select")
+	cmd.Args = append(cmd.Args, drives...)
+	cmd.Stderr = os.Stderr
 
+	out, err := cmd.Output()
+	if err != nil {
+		fmt.Println("No drive selected.")
+		os.Exit(0)
+	}
+
+	drive := strings.TrimSpace(string(out))
 	if drive == "" {
 		fmt.Println("No drive selected.")
 		os.Exit(0)
 	}
 
 	fmt.Printf("Changing encryption password for %s\n", drive)
-	cmd := exec.Command("sudo", "cryptsetup", "luksChangeKey", "--pbkdf", "argon2id", "--iter-time", "2000", drive)
-	cmd.Stdin = os.Stdin
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	cmd.Run()
+	cryptCmd := exec.Command("sudo", "cryptsetup", "luksChangeKey", "--pbkdf", "argon2id", "--iter-time", "2000", drive)
+	cryptCmd.Stdin = os.Stdin
+	cryptCmd.Stdout = os.Stdout
+	cryptCmd.Stderr = os.Stderr
+
+	if err := cryptCmd.Run(); err != nil {
+		fmt.Fprintln(os.Stderr, "Failed to change encryption password")
+		os.Exit(1)
+	}
+
+	fmt.Printf("\nEncryption password updated successfully for %s\n", drive)
 }
 
 func getEncryptedDrives() []string {
@@ -49,81 +64,4 @@ func getEncryptedDrives() []string {
 		}
 	}
 	return drives
-}
-
-func getDrivesWithInfo(drives []string) []string {
-	var drivesWithInfo []string
-	for _, drive := range drives {
-		info := getDriveInfo(drive)
-		drivesWithInfo = append(drivesWithInfo, info)
-	}
-	return drivesWithInfo
-}
-
-func getDriveInfo(drive string) string {
-	rootDriveCmd := exec.Command("lsblk", "-no", "PKNAME", drive)
-	rootDriveOut, _ := rootDriveCmd.Output()
-	rootDriveName := strings.Split(strings.TrimSpace(string(rootDriveOut)), "\n")[0]
-	
-	var rootDrive string
-	if rootDriveName != "" {
-		rootDrive = "/dev/" + rootDriveName
-	} else {
-		rootDrive = drive
-	}
-
-	sizeCmd := exec.Command("lsblk", "-dno", "SIZE", drive)
-	sizeOut, _ := sizeCmd.Output()
-	size := strings.TrimSpace(string(sizeOut))
-
-	vendorCmd := exec.Command("lsblk", "-dno", "VENDOR", rootDrive)
-	vendorOut, _ := vendorCmd.Output()
-	vendor := strings.TrimSpace(string(vendorOut))
-
-	modelCmd := exec.Command("lsblk", "-dno", "MODEL", rootDrive)
-	modelOut, _ := modelCmd.Output()
-	model := strings.TrimSpace(string(modelOut))
-
-	var label string
-	if vendor != "" && model != "" {
-		if strings.Contains(model, vendor) {
-			label = model
-		} else {
-			label = vendor + " " + model
-		}
-	} else if model != "" {
-		label = model
-	} else if vendor != "" {
-		label = vendor
-	}
-
-	display := drive
-	if size != "" {
-		display += fmt.Sprintf(" (%s)", size)
-	}
-	if label != "" {
-		display += fmt.Sprintf(" - %s", label)
-	}
-
-	return display
-}
-
-func selectDrive(drivesWithInfo []string) string {
-	items := strings.Join(drivesWithInfo, "\n")
-	cmd := exec.Command("gum", "choose", "--header", "Select encrypted drive")
-	cmd.Stdin = strings.NewReader(items)
-	cmd.Stdout = nil
-	cmd.Stderr = os.Stderr
-	
-	out, err := cmd.Output()
-	if err != nil {
-		return ""
-	}
-	
-	selected := strings.TrimSpace(string(out))
-	parts := strings.Fields(selected)
-	if len(parts) > 0 {
-		return parts[0]
-	}
-	return ""
 }

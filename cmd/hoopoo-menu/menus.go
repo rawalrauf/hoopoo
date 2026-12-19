@@ -1109,25 +1109,25 @@ func RemoveSecurityMenu() []menu.MenuItem {
 // UpdateMenu - placeholder
 func UpdateMenu() []menu.MenuItem {
 	return []menu.MenuItem{
-		{Icon: "", Label: "Hoopoo", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo update"}}},
-		{Icon: "", Label: "Config", Action: &menu.SubmenuAction{MenuFunc: UpdateConfigMenu}},
-		{Icon: "󰑐", Label: "Process", Action: &menu.SubmenuAction{MenuFunc: UpdateProcessMenu}},
+		{Icon: "", Label: "Hoopoo", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo update"}}},
+		{Icon: "", Label: "Config", Action: &menu.SubmenuAction{MenuFunc: UpdateConfigMenu}},
+		{Icon: "", Label: "Process", Action: &menu.SubmenuAction{MenuFunc: UpdateProcessMenu}},
 		{Icon: "󰇅", Label: "Hardware", Action: &menu.SubmenuAction{MenuFunc: UpdateHardwareMenu}},
-		{Icon: "󱘖", Label: "Firmware", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo update firmware"}}},
-		{Icon: "", Label: "Password", Action: &menu.SubmenuAction{MenuFunc: UpdatePasswordMenu}},
-		{Icon: "󰥔", Label: "Timezone", Action: &menu.CommandAction{Command: "echo", Args: []string{"TODO: Timezone selection"}}},
-		{Icon: "󱑆", Label: "Time", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo update time"}}},
+		{Icon: "", Label: "Firmware", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo update firmware"}}},
+		{Icon: "", Label: "Password", Action: &menu.SubmenuAction{MenuFunc: UpdatePasswordMenu}},
+		{Icon: "", Label: "Timezone", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo tz select"}}},
+		{Icon: "", Label: "Time", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo update time"}}},
 	}
 }
 
 func UpdateConfigMenu() []menu.MenuItem {
 	return []menu.MenuItem{
-		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Niri config with Hoopoo defaults' && hoopoo refresh niri"}}},
-		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Swayidle config with Hoopoo defaults' && hoopoo refresh swayidle"}}},
-		{Icon: "", Label: "Hyprlock", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Hyprlock config with Hoopoo defaults' && hoopoo refresh hyprlock"}}},
+		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Niri config with Hoopoo defaults' && hoopoo refresh niri"}}},
+		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Swayidle config with Hoopoo defaults' && hoopoo refresh swayidle"}}},
+		{Icon: "", Label: "Hyprlock", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Hyprlock config with Hoopoo defaults' && hoopoo refresh hyprlock"}}},
 		{Icon: "󱣴", Label: "Plymouth", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Plymouth config with Hoopoo defaults' && hoopoo refresh plymouth"}}},
-		{Icon: "", Label: "Swayosd", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Swayosd config with Hoopoo defaults' && hoopoo refresh swayosd"}}},
-		{Icon: "", Label: "Tmux", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Tmux config with Hoopoo defaults' && hoopoo refresh tmux"}}},
+		{Icon: "", Label: "Swayosd", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Swayosd config with Hoopoo defaults' && hoopoo refresh swayosd"}}},
+		{Icon: "", Label: "Tmux", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Tmux config with Hoopoo defaults' && hoopoo refresh tmux"}}},
 		{Icon: "󰌧", Label: "Walker", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Walker config with Hoopoo defaults' && hoopoo refresh walker"}}},
 		{Icon: "󰍜", Label: "Waybar", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Update 'Waybar config with Hoopoo defaults' && hoopoo refresh waybar"}}},
 	}
@@ -1136,18 +1136,18 @@ func UpdateConfigMenu() []menu.MenuItem {
 
 func UpdateProcessMenu() []menu.MenuItem {
 	return []menu.MenuItem{
-		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart niri"}}},
+		{Icon: "", Label: "Niri", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart niri"}}},
 		{Icon: "󰎟", Label: "Mako", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart mako"}}},
-		{Icon: "", Label: "Swayosd", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart swayosd"}}},
+		{Icon: "", Label: "Swayosd", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart swayosd"}}},
 		{Icon: "󰌧", Label: "Walker", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart walker"}}},
 		{Icon: "󰍜", Label: "Waybar", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart waybar"}}},
-		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart swayidle"}}},
+		{Icon: "", Label: "Swayidle", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart swayidle"}}},
 	}
 }
 
 func UpdateHardwareMenu() []menu.MenuItem {
 	return []menu.MenuItem{
-		{Icon: "", Label: "Audio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart pipewire"}}},
+		{Icon: "", Label: "Audio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart pipewire"}}},
 		{Icon: "󱚾", Label: "Wi-Fi", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart wifi"}}},
 		{Icon: "󰂯", Label: "Bluetooth", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart bluetooth"}}},
 		{Icon: "󰟸", Label: "Trackpad", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo restart trackpad"}}},
@@ -1156,13 +1156,11 @@ func UpdateHardwareMenu() []menu.MenuItem {
 
 func UpdatePasswordMenu() []menu.MenuItem {
 	return []menu.MenuItem{
-		{Icon: "", Label: "Drive Encryption", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo drive password"}}},
-		{Icon: "", Label: "User", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Change 'user password' && passwd"}}},
+		{Icon: "", Label: "Drive Encryption", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo drive password"}}},
+		{Icon: "", Label: "User", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Change 'user password' && passwd"}}},
 	}
 }
 
-// AboutMenu - placeholder
-// AboutMenu - about Hoopoo
 // SystemMenu - placeholder
 func SystemMenu() []menu.MenuItem {
   items := []menu.MenuItem{

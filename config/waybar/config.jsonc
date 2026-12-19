@@ -184,8 +184,7 @@
       "transcribing": "󰔟"
     },
     "tooltip": true,
-    "on-click-right": "hoopoo-voxtype-config",
-    "on-click": "hoopoo-voxtype-model"
+    "on-click": "voxtype record toggle"
   },
   "bluetooth": {
     "format": " {status}",
