@@ -886,7 +886,7 @@ func InstallAIMenu() []menu.MenuItem {
   }
 
   return []menu.MenuItem{
-    {Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Voxtype + AI model (~150MB)' && hoopoo voxtype install"}}},
+    {Icon: "", Label: "Dictation", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'Voxtype + AI model (~650MB)' && hoopoo voxtype install"}}},
     {Icon: "󱚤", Label: "LM Studio", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install 'LM Studio' && hoopoo pkg add lmstudio-bin"}}},
     {Icon: "󱚤", Label: "Ollama", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", fmt.Sprintf("hoopoo terminal confirm Install Ollama && hoopoo pkg add %s", ollamaPkg)}}},
     {Icon: "󱚤", Label: "Crush", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "floating", "terminal", "with", "presentation", "hoopoo terminal confirm Install Crush && hoopoo pkg add crush-bin"}}},

@@ -25,7 +25,7 @@ func main() {
 
 	fmt.Println("Using worldwide mirrors...")
 	writeWorldwideMirrors()
-	fmt.Println("✓ Mirror list updated")
+	fmt.Println("Mirror list updated")
 	syncDatabases()
 }
 
@@ -55,12 +55,12 @@ func addCountryMirrors(country string) bool {
 	}
 
 	mirrorlist := string(out) + "\n" + worldwideMirrors()
-	
+
 	writeCmd := exec.Command("sudo", "tee", "/etc/pacman.d/mirrorlist")
 	writeCmd.Stdin = strings.NewReader(mirrorlist)
 	writeCmd.Stdout = nil
 	writeCmd.Stderr = os.Stderr
-	
+
 	return writeCmd.Run() == nil
 }
 
@@ -73,9 +73,7 @@ func writeWorldwideMirrors() {
 }
 
 func worldwideMirrors() string {
-	return `##
-## Arch Linux mirrorlist - Worldwide
-##
+	return `## Arch Linux mirrorlist - Worldwide
 
 Server = https://fastly.mirror.pkgbuild.com/$repo/os/$arch
 Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch
@@ -90,5 +88,5 @@ func syncDatabases() {
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	cmd.Run()
-	fmt.Println("✓ Databases synced")
+	fmt.Println("Databases synced")
 }

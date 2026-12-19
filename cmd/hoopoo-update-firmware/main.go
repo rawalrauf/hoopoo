@@ -45,7 +45,7 @@ func commandMissing(cmd string) bool {
 func installEFIBinary() {
 	efiDir := "/sys/firmware/efi"
 	efiBinary := "/usr/lib/fwupd/efi/fwupdx64.efi"
-	
+
 	if _, err := os.Stat(efiDir); err == nil {
 		if _, err := os.Stat(efiBinary); err == nil {
 			fmt.Println("Installing fwupd EFI binary...")

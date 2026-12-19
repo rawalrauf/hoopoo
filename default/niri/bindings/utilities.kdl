@@ -49,6 +49,5 @@ binds {
     Mod+Alt+Escape         allow-inhibiting=false hotkey-overlay-title="Toggle Keyboard Shortcuts Inhibitor" { toggle-keyboard-shortcuts-inhibit; }
 
     // Voxtype dictation (only active if voxtype is installed)
-    Mod+Alt+X          hotkey-overlay-title="Toggle Dictation" { spawn-sh "hoopoo-cmd-present voxtype && voxtype record toggle || notify-send -u low 'Dictation not installed' 'Install via Menu → Install → AI → Dictation'"; }
-    F9                 hotkey-overlay-title="Push to Talk (Dictation)" { spawn-sh "hoopoo-cmd-present voxtype && voxtype record start || notify-send -u low 'Dictation not installed' 'Install via Menu → Install → AI → Dictation'"; }
+    Mod+Alt+D          hotkey-overlay-title="Toggle Dictation" { spawn-sh "hoopoo-cmd-present voxtype && voxtype record toggle || notify-send -u low 'Dictation not installed' 'Install via Menu → Install → AI → Dictation'"; }
 }

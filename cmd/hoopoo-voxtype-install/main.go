@@ -44,10 +44,12 @@ func main() {
 	cmd = exec.Command("hoopoo", "hw", "vulkan")
 	if err := cmd.Run(); err == nil {
 		fmt.Println("Enabling GPU acceleration...")
-		cmd = exec.Command("voxtype", "setup", "gpu", "--enable")
+		cmd = exec.Command("sudo", "voxtype", "setup", "gpu", "--enable")
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = os.Stderr
-		cmd.Run() // Ignore errors
+		if err := cmd.Run(); err != nil {
+			fmt.Fprintln(os.Stderr, "Warning: Failed to enable GPU acceleration")
+		}
 	}
 
 	// Setup systemd service
@@ -64,7 +66,7 @@ func main() {
 	cmd = exec.Command("hoopoo", "notification", "send",
 		"-g", "",
 		"Voxtype Dictation Ready",
-		"Hold F9 to dictate (or toggle with Super + Ctrl + X).",
+		"Use (Super + Alt + D) keybind to dictate.",
 		"--timeout=10000")
 	cmd.Run()
 }
