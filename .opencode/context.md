@@ -570,13 +570,26 @@ scrollable message, optional progress bar (countdown or percentage), independent
 auto-close timer, Enter=Apply / Escape=window-close=Cancel, Apply focused by
 default, theme colors, Niri floats the window via window rules.
 
-**Current:** `hoopoo-qt confirm`.
+**Current commands:** 
+- `hoopoo-qt confirm` - confirmation dialogs with optional progress/countdown
+- `hoopoo-qt hibernation` - fullscreen Plymouth-style overlay during hibernation
+
 **Planned:** `hoopoo-qt input`, `hoopoo-qt notify`, audio/network/bluetooth
 panels, settings GUI.
 
 > **Note:** long-running operation progress (downloads, transcodes, copy,
 > install) is handled by the notification + waybar system (§7.2), **not** a Qt
 > overlay. An earlier Qt progress-overlay attempt was removed.
+
+**Hibernation overlay details:**
+- Reads background color from `/usr/share/sddm/themes/hoopoo/Main.qml` (syncs with SDDM/Plymouth)
+- Reads logo from `/usr/share/sddm/themes/hoopoo/logo.png`
+- Scale-aware: divides logo dimensions (800×150) by display scale for consistent visual size
+- Timing: overlay shown 0.5s before hibernation, killed 1.5s after launch (during freeze)
+- Brief flash on resume unavoidable (Linux frozen process restore behavior)
+- No portal warnings: `qputenv` before `QGuiApplication` creation
+- Robust JSON parsing: `QJsonDocument` for Niri output (`logical.scale`)
+- LayerShellQt with `setExclusiveZone(-1)` appears above waybar
 
 ### 7.5 Waybar Taskbar CFFI Module
 
@@ -736,6 +749,57 @@ applies cohesive themes. During the theme system migration to Go, verify:
 
 **Current:** aether installed in base, usage unclear.
 **Action:** Document and potentially port during theme migration.
+
+### 7.9 System Power & Session Management
+
+Complete power/session control system integrated with Niri, swayidle, and hyprlock.
+
+**Commands:**
+- `hoopoo system hibernate` - hibernation with Qt overlay (§7.4)
+- `hoopoo system sleep` - before-sleep hook (turns off keyboard backlight, locks screen)
+- `hoopoo system lock` - lock screen with KeePassXC integration
+- `hoopoo system wake` - after-resume hook (restores brightness)
+- `hoopoo system logout` - close all windows, quit Niri (no uwsm dependency)
+- `hoopoo system reboot` - reboot system
+- `hoopoo system shutdown` - shutdown system
+
+**Lock Modes:**
+- **Normal mode** (manual lock / idle timeout): Launches hyprlock in subshell, auto-restores brightness after unlock
+- **LOCK_ONLY mode** (before suspend): Launches hyprlock in background, no auto-restore (swayidle handles it)
+
+**Environment variable isolation:**
+```go
+// Pass HOOPOO_LOCK_ONLY=true to subprocess only (doesn't pollute parent)
+cmd := exec.Command("hoopoo", "system", "lock")
+cmd.Env = append(os.Environ(), "HOOPOO_LOCK_ONLY=true")
+cmd.Run()
+```
+
+**Hibernation flag system:**
+- `hoopoo system hibernate` creates `/tmp/hoopoo-hibernating` flag before calling systemctl
+- `hoopoo system sleep` (swayidle before-sleep hook) checks flag:
+  - Flag exists → remove it, skip hyprlock (hibernation saves unlocked session state)
+  - Flag absent → lock with HOOPOO_LOCK_ONLY=true (normal suspend)
+
+**Brightness management:**
+- `hoopoo brightness display` - device detection (amdgpu_bl* > intel_backlight > acpi_video*), monitor power control, smart steps (1% below 5%, 5% above), SwayOSD integration
+- `hoopoo brightness keyboard` - keyboard backlight with state save/restore
+
+**Swayidle integration:**
+```bash
+# Lock after 2.5 minutes
+timeout 150 'hoopoo system lock'
+
+# Display off after 5 minutes
+timeout 300 'hoopoo brightness keyboard off && hoopoo brightness display off' 
+resume 'hoopoo system wake'
+
+# Before suspend/hibernate
+before-sleep 'hoopoo system sleep'
+after-resume 'sleep 1 && hoopoo system wake'
+```
+
+**SDDM theme sync:** Hibernation overlay reads background color and logo from SDDM (`/usr/share/sddm/themes/hoopoo/Main.qml`) for perfect visual consistency across Plymouth (boot), SDDM (login), and hibernation overlay.
 
 ---
 
@@ -907,8 +971,10 @@ A command port is complete when:
 | `remove-*` | browser, dev-env, security-fido2, security-fingerprint |
 | `sudo-*` | reset, keepalive, docker, passwordless |
 | `launch-*` | docker-tui (hidden) |
+| `system-*` | hibernate, sleep, lock, wake, logout, reboot, shutdown |
+| `brightness-*` | display, keyboard |
 
-**Total:** ~160 Go commands migrated.
+**Total:** ~170 Go commands migrated.
 
 ## 14. Menu Status
 
@@ -998,6 +1064,13 @@ Appearance → Windows → Floating Layout (conditional icon showing current mod
 1. **Update menu** — finish remaining items: Packages, Logs, Check for Updates (§14.5).
 2. Continue migrating remaining bash commands to Go and mark groups complete in §13.
 3. Keep §13/§14 counts and checkmarks current as work lands.
+
+**Recently completed:**
+- ✅ All system power/session commands (hibernate, sleep, lock, wake, logout, reboot, shutdown)
+- ✅ Brightness control (display with smart steps, keyboard with state save/restore)
+- ✅ Qt hibernation overlay with SDDM theme sync
+- ✅ Removed uwsm dependency from logout (pure Niri integration)
+- ✅ Environment variable isolation for HOOPOO_LOCK_ONLY flag
 
 ---
 
