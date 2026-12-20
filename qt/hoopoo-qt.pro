@@ -12,13 +12,15 @@ SOURCES += main.cpp \
            shared/common/theme.cpp \
            shared/components/overlay/overlay.cpp \
            dialogs/confirm/confirm.cpp \
-           overlays/webcam/webcam.cpp
+           overlays/webcam/webcam.cpp \
+           overlays/hibernation/hibernation.cpp
 
 HEADERS += commands.h \
            shared/common/theme.h \
            shared/components/overlay/overlay.h \
            dialogs/confirm/confirm.h \
-           overlays/webcam/webcam.h
+           overlays/webcam/webcam.h \
+           overlays/hibernation/hibernation.h
 
 RESOURCES += resources.qrc
 

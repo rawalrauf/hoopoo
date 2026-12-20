@@ -10,8 +10,6 @@ import (
 	"os/exec"
 	"strings"
 	"time"
-
-	"hoopoo/pkg/system/paths"
 )
 
 func main() {
@@ -124,12 +122,6 @@ func main() {
 	cmd := exec.Command("sudo", "tee", mkinitcpioConf)
 	cmd.Stdin = strings.NewReader("HOOKS+=(resume)\n")
 	cmd.Run()
-
-	// Ensure keyboard backlight doesn't prevent sleep
-	hoopooPath := paths.Hoopoo()
-	exec.Command("sudo", "cp", "-p",
-		hoopooPath+"/default/systemd/system-sleep/keyboard-backlight",
-		"/usr/lib/systemd/system-sleep/").Run()
 
 	// Add resume= kernel parameters
 	if !fileExists(resumeDropIn) {

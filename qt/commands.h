@@ -11,6 +11,7 @@ struct Command {
 // Command handlers (implemented in their respective directories)
 extern int runConfirmDialog(int argc, char* argv[]);
 extern int runWebcam(int argc, char* argv[]);
+extern int runHibernation(int argc, char* argv[]);
 
 // Command table (defined in commands.cpp)
 extern const Command COMMANDS[];

@@ -1,0 +1,31 @@
+// hoopoo:summary=Hibernate the system without triggering hyprlock
+// hoopoo:group=system
+// hoopoo:name=hibernate
+// hoopoo:examples=hoopoo system hibernate
+
+package main
+
+import (
+	"os"
+	"os/exec"
+	"strconv"
+	"syscall"
+	"time"
+)
+
+func main() {
+	os.WriteFile("/tmp/hoopoo-hibernating", []byte{}, 0644)
+
+	overlayCmd := exec.Command("hoopoo-qt", "hibernation")
+	overlayCmd.Start()
+
+	if overlayCmd.Process != nil {
+		cleanupCmd := exec.Command("sh", "-c", "sleep 2 && kill "+strconv.Itoa(overlayCmd.Process.Pid))
+		cleanupCmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+		cleanupCmd.Start()
+	}
+
+	time.Sleep(500 * time.Millisecond)
+
+	exec.Command("systemctl", "hibernate").Run()
+}

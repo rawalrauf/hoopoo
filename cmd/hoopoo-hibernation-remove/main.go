@@ -81,6 +81,10 @@ func main() {
 	exec.Command("sudo", "rm", "-f", "/etc/limine-entry-tool.d/resume.conf").Run()
 	exec.Command("sudo", "rm", "-f", "/etc/limine-entry-tool.d/rtc-alarm.conf").Run()
 
+	// Remove resume parameters from /etc/default/limine
+	fmt.Println("Removing resume parameters from /etc/default/limine")
+	exec.Command("sudo", "sed", "-i", "/resume=/d", "/etc/default/limine").Run()
+
 	fmt.Println("Regenerating initramfs...")
 	cmd := exec.Command("sudo", "limine-mkinitcpio")
 	cmd.Stdout = os.Stdout
