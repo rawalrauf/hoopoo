@@ -1164,7 +1164,7 @@ func UpdatePasswordMenu() []menu.MenuItem {
 // SystemMenu - placeholder
 func SystemMenu() []menu.MenuItem {
   items := []menu.MenuItem{
-    {Icon: "", Label: "Lock", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"system", "lock"}}},
+    {Icon: "", Label: "Lock", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"system", "lock"}}},
   }
 
   // Add Suspend only if not disabled
