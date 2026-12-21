@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"syscall"
 	"time"
+
+	"hoopoo/pkg/niri"
 )
 
 func main() {
@@ -25,7 +27,12 @@ func main() {
 		cleanupCmd.Start()
 	}
 
-	time.Sleep(500 * time.Millisecond)
+	for i := 0; i < 40; i++ {
+		if niri.LayerExists("hoopoo-hibernation-overlay") {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
 
 	exec.Command("systemctl", "hibernate").Run()
 }
