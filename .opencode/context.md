@@ -973,8 +973,9 @@ A command port is complete when:
 | `launch-*` | docker-tui (hidden) |
 | `system-*` | hibernate, sleep, lock, wake, logout, reboot, shutdown |
 | `brightness-*` | display, keyboard |
+| `pkg-*` | present, missing, add, aur-add, drop, aur-accessible |
 
-**Total:** ~170 Go commands migrated.
+**Total:** ~176 Go commands migrated.
 
 ## 14. Menu Status
 
@@ -1068,9 +1069,10 @@ Appearance → Windows → Floating Layout (conditional icon showing current mod
 **Recently completed:**
 - ✅ All system power/session commands (hibernate, sleep, lock, wake, logout, reboot, shutdown)
 - ✅ Brightness control (display with smart steps, keyboard with state save/restore)
-- ✅ Qt hibernation overlay with SDDM theme sync
+- ✅ Qt hibernation overlay with SDDM theme sync and robust layer detection
 - ✅ Removed uwsm dependency from logout (pure Niri integration)
 - ✅ Environment variable isolation for HOOPOO_LOCK_ONLY flag
+- ✅ All 6 package helper commands (present, missing, add, aur-add, drop, aur-accessible)
 
 ---
 
