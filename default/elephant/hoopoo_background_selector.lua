@@ -71,12 +71,12 @@ function GetEntries()
   end
 
   table.insert(entries, {
-    Text = " 𝗔𝗱𝗱 𝗕𝗮𝗰𝗸𝗴𝗿𝗼𝘂𝗻𝗱 ",
+    Text = " 𝗔𝗱𝗱 𝗕𝗮𝗰𝗸𝗴𝗿𝗼𝘂𝗻𝗱 ",
     Value = "install",
     Actions = {
       activate = "hoopoo theme bg install",
     },
-    Preview = home .. "/.local/share/icons/hicolor/512x512@2/apps/imv.png",
+    Preview = home .. "/.local/share/icons/hicolor/512x512@2/apps/install-bg.png",
     PreviewType = "file",
   })
 
