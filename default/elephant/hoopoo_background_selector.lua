@@ -46,8 +46,9 @@ function GetEntries()
 
   for _, wallpaper_dir in ipairs(dirs) do
     local handle = io.popen(
-      "find -L " .. ShellEscape(wallpaper_dir)
-        .. " -maxdepth 1 -type f \\( -name '*.jpg' -o -name '*.jpeg' -o -name '*.png' -o -name '*.gif' -o -name '*.bmp' -o -name '*.webp' \\) 2>/dev/null | sort"
+      "find -L "
+        .. ShellEscape(wallpaper_dir)
+        .. " -maxdepth 1 -type f \\( -name '*.jpg' -o -name '*.jpeg' -o -name '*.png' -o -name '*.gif' -o -name '*.bmp' -o -name '*.webp' -o -name '*.avif' \\) 2>/dev/null | sort"
     )
     if handle then
       for background in handle:lines() do
@@ -68,6 +69,16 @@ function GetEntries()
       handle:close()
     end
   end
+
+  table.insert(entries, {
+    Text = " 𝗔𝗱𝗱 𝗕𝗮𝗰𝗸𝗴𝗿𝗼𝘂𝗻𝗱 ",
+    Value = "install",
+    Actions = {
+      activate = "hoopoo theme bg install",
+    },
+    Preview = home .. "/.local/share/icons/hicolor/512x512@2/apps/imv.png",
+    PreviewType = "file",
+  })
 
   return entries
 end
