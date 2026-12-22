@@ -13,8 +13,8 @@ ApplicationWindow {
         Image {
             anchors.centerIn: parent
             source: logoPath
-            width: 800 / displayScale
-            height: 150 / displayScale
+            width: sourceSize.width > 0 ? Math.min(sourceSize.width / displayScale, parent.width * 0.8) : 800 / displayScale
+            height: sourceSize.width > 0 ? Math.round(width * sourceSize.height / sourceSize.width) : 150 / displayScale
             fillMode: Image.PreserveAspectFit
             smooth: true
             antialiasing: true
