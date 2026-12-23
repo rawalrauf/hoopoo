@@ -34,11 +34,19 @@ bool configureWindow(QQuickWindow* window, const Config& config) {
     }
     layerWindow->setLayer(layerEnum);
 
-    // Set keyboard interactivity
-    LayerShellQt::Window::KeyboardInteractivity kbdInteractivity = 
-        config.keyboardInteractivity 
-        ? LayerShellQt::Window::KeyboardInteractivityOnDemand 
-        : LayerShellQt::Window::KeyboardInteractivityNone;
+    LayerShellQt::Window::KeyboardInteractivity kbdInteractivity;
+    switch (config.keyboard) {
+        case Keyboard::OnDemand:
+            kbdInteractivity = LayerShellQt::Window::KeyboardInteractivityOnDemand;
+            break;
+        case Keyboard::Exclusive:
+            kbdInteractivity = LayerShellQt::Window::KeyboardInteractivityExclusive;
+            break;
+        case Keyboard::None:
+        default:
+            kbdInteractivity = LayerShellQt::Window::KeyboardInteractivityNone;
+            break;
+    }
     layerWindow->setKeyboardInteractivity(kbdInteractivity);
 
     // Set anchors and margins based on position

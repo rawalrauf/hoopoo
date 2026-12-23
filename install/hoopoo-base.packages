@@ -96,6 +96,7 @@ python-terminaltexteffects
 qt6-base
 qt6-declarative
 qt6-multimedia
+qt6-imageformats
 qt6-wayland
 layer-shell-qt
 ripgrep

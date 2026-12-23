@@ -3,5 +3,6 @@
         <file>dialogs/confirm/Confirm.qml</file>
         <file>overlays/webcam/Webcam.qml</file>
         <file>overlays/hibernation/Hibernation.qml</file>
+        <file>shared/components/switcher/Switcher.qml</file>
     </qresource>
 </RCC>

@@ -154,7 +154,6 @@ int runWebcam(int argc, char *argv[]) {
     config.marginY = y;
     config.scope = "hoopoo-webcam-overlay";
     config.layer = Overlay::Layer::Overlay;
-    config.keyboardInteractivity = false;
     
     if (!Overlay::configure(rootObject, config)) {
         std::cerr << "Error: Failed to configure overlay\n";

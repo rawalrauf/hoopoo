@@ -23,13 +23,19 @@ enum class Layer {
     Overlay
 };
 
+enum class Keyboard {
+    None,
+    OnDemand,
+    Exclusive
+};
+
 struct Config {
     Position position = Position::BottomRight;
     int marginX = 40;
     int marginY = 40;
     QString scope = "hoopoo-overlay";
     Layer layer = Layer::Overlay;
-    bool keyboardInteractivity = false;
+    Keyboard keyboard = Keyboard::None;
 };
 
 // Configure layer-shell for a QML root object (extracts QQuickWindow automatically)
