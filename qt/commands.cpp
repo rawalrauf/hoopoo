@@ -3,6 +3,7 @@
 #include "overlays/webcam/webcam.h"
 #include "overlays/hibernation/hibernation.h"
 #include "overlays/switchbg/switchbg.h"
+#include "overlays/switchtheme/switchtheme.h"
 
 // Command table - add new commands here
 // Each entry: {command-name, handler-function, description}
@@ -11,6 +12,7 @@ const Command COMMANDS[] = {
   {"webcam", runWebcam, "Webcam overlay for screen recording"},
   {"hibernation", runHibernation, "Show hibernation overlay"},
   {"switchbg", runSwitchBg, "Switch background"},
+  {"switchtheme", runSwitchTheme, "Switch theme"},
   
   // Add future commands here:
   // {"input", runInputDialog, "Show text input dialog"},

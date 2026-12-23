@@ -24,7 +24,7 @@ ApplicationWindow {
     property color color8: themeColor8
 
     readonly property color panelColor: Qt.lighter(bgColor, 1.10)
-    readonly property color sidebarColor: Qt.darker(bgColor, 1.04)
+    readonly property color sidebarColor: Qt.rgba(fgColor.r, fgColor.g, fgColor.b, 0.05)
     readonly property color borderColor: Qt.rgba(fgColor.r, fgColor.g, fgColor.b, 0.16)
     readonly property color windowBorderColor: Qt.rgba(color8.r, color8.g, color8.b, 0.85)
     readonly property color accentMuted: Qt.rgba(accentColor.r, accentColor.g, accentColor.b, 0.82)
@@ -269,9 +269,9 @@ ApplicationWindow {
                             Rectangle {
                                 id: rowDot
                                 visible: index === root.currentIndex
-                                width: 8
-                                height: 8
-                                radius: 4
+                                width: 12
+                                height: 12
+                                radius: 6
                                 anchors.right: parent.right
                                 anchors.rightMargin: 16
                                 anchors.verticalCenter: parent.verticalCenter
@@ -303,7 +303,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.leftMargin: 22
                     Layout.rightMargin: 22
-                    Layout.bottomMargin: 10
+                    Layout.bottomMargin: 5
                     Layout.preferredHeight: 2
                     color: root.borderColor
                     visible: addLabel !== ""

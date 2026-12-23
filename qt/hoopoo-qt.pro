@@ -15,7 +15,8 @@ SOURCES += main.cpp \
            dialogs/confirm/confirm.cpp \
            overlays/webcam/webcam.cpp \
            overlays/hibernation/hibernation.cpp \
-           overlays/switchbg/switchbg.cpp
+           overlays/switchbg/switchbg.cpp \
+           overlays/switchtheme/switchtheme.cpp
 
 HEADERS += commands.h \
            shared/common/theme.h \
@@ -24,7 +25,8 @@ HEADERS += commands.h \
            dialogs/confirm/confirm.h \
            overlays/webcam/webcam.h \
            overlays/hibernation/hibernation.h \
-           overlays/switchbg/switchbg.h
+           overlays/switchbg/switchbg.h \
+           overlays/switchtheme/switchtheme.h
 
 RESOURCES += resources.qrc
 
