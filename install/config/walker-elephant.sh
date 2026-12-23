@@ -23,9 +23,3 @@ Description = Restarting Walker services after system update
 When = PostTransaction
 Exec = $HOOPOO_PATH/bin/hoopoo-restart-walker
 EOF
-
-# Link the visual theme menu config
-mkdir -p ~/.config/elephant/menus
-ln -snf $HOOPOO_PATH/default/elephant/hoopoo_themes.lua ~/.config/elephant/menus/hoopoo_themes.lua
-ln -snf $HOOPOO_PATH/default/elephant/hoopoo_background_selector.lua ~/.config/elephant/menus/hoopoo_background_selector.lua
-ln -snf $HOOPOO_PATH/default/elephant/hoopoo_unlocks.lua ~/.config/elephant/menus/hoopoo_unlocks.lua

@@ -4,16 +4,13 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import QtQuick.Shapes
 
-ApplicationWindow {
+Window {
     id: root
     visible: false
     width: panelWidth
     height: panelHeight
     color: "transparent"
     title: "Hoopoo"
-
-    font.family: themeFontFamily
-    font.pixelSize: 16
 
     property color bgColor: themeBackground
     property color fgColor: themeForeground
@@ -74,11 +71,12 @@ ApplicationWindow {
         currentSwatches = []
         var id = activeId()
         if (id !== "") {
+            var count = filteredItems.length
+            var nextIndex = (currentIndex + 1) % count
+            var previousIndex = (currentIndex - 1 + count) % count
             controller.requestSwatches(id)
-            var nextIndex = currentIndex + 1
-            if (nextIndex < filteredItems.length) {
-                controller.requestSwatches(filteredItems[nextIndex].id)
-            }
+            controller.requestSwatches(filteredItems[nextIndex].id)
+            controller.requestSwatches(filteredItems[previousIndex].id)
         }
     }
 
@@ -99,7 +97,7 @@ ApplicationWindow {
 
     function moveSelection(delta) {
         if (filteredItems.length === 0) return
-        currentIndex = Math.max(0, Math.min(filteredItems.length - 1, currentIndex + delta))
+        currentIndex = (currentIndex + delta + filteredItems.length) % filteredItems.length
     }
 
     function activateIndex(index) {

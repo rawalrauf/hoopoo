@@ -53,20 +53,6 @@ func main() {
     cmd.Run()
   }
 
-  // Link all elephant menus
-  elephantMenusDir := filepath.Join(userConfig, "elephant/menus")
-  os.MkdirAll(elephantMenusDir, 0755)
-  
-  menuPattern := filepath.Join(hoopooPath, "default/elephant/*.lua")
-  menus, _ := filepath.Glob(menuPattern)
-  
-  for _, menu := range menus {
-    menuName := filepath.Base(menu)
-    linkPath := filepath.Join(elephantMenusDir, menuName)
-    os.Remove(linkPath) // Remove old link if exists
-    os.Symlink(menu, linkPath)
-  }
-
   // Restart walker service
   cmd := exec.Command("hoopoo", "restart", "walker")
   cmd.Stdin = os.Stdin

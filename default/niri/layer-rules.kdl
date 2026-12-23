@@ -15,3 +15,15 @@ overview {
         off
     }
 }
+
+layer-rule {
+    match namespace="hoopoo-switchtheme-overlay"
+    match namespace="hoopoo-switchbg-overlay"
+    match namespace="hoopoo-switchunlock-overlay"
+    opacity 0.90
+    geometry-corner-radius 12
+    background-effect {
+        blur true
+        xray true
+    }
+}
