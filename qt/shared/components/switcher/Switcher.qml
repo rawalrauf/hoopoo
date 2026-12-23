@@ -27,6 +27,7 @@ ApplicationWindow {
     readonly property color sidebarColor: Qt.darker(bgColor, 1.04)
     readonly property color borderColor: Qt.rgba(fgColor.r, fgColor.g, fgColor.b, 0.16)
     readonly property color windowBorderColor: Qt.rgba(color8.r, color8.g, color8.b, 0.85)
+    readonly property color accentMuted: Qt.rgba(accentColor.r, accentColor.g, accentColor.b, 0.82)
     readonly property color mutedColor: Qt.rgba(fgColor.r, fgColor.g, fgColor.b, 0.55)
     readonly property color hintColor: Qt.rgba(fgColor.r, fgColor.g, fgColor.b, 0.42)
     readonly property int cornerRadius: 24
@@ -39,11 +40,36 @@ ApplicationWindow {
     property var currentItem: currentIndex >= 0 && currentIndex < filteredItems.length
                               ? filteredItems[currentIndex]
                               : null
+    property var currentSwatches: []
+
+    onCurrentIndexChanged: updateSwatches()
 
     Component.onCompleted: {
         allItems = JSON.parse(itemsJson)
         rebuildFiltered()
         searchField.forceActiveFocus()
+    }
+
+    Connections {
+        target: controller
+        function onSwatchesReady(id, swatches) {
+            if (root.activeId() === id) {
+                root.currentSwatches = swatches
+            }
+        }
+    }
+
+    function activeId() {
+        if (currentIndex < 0 || currentIndex >= filteredItems.length) return ""
+        return filteredItems[currentIndex].id
+    }
+
+    function updateSwatches() {
+        currentSwatches = []
+        var id = activeId()
+        if (id !== "") {
+            controller.requestSwatches(id)
+        }
     }
 
     function rebuildFiltered() {
@@ -58,6 +84,7 @@ ApplicationWindow {
         }
         filteredItems = result
         currentIndex = result.length > 0 ? 0 : -1
+        updateSwatches()
     }
 
     function moveSelection(delta) {
@@ -77,12 +104,6 @@ ApplicationWindow {
     Shortcut {
         sequence: "Escape"
         onActivated: controller.cancel()
-    }
-
-    Shortcut {
-        sequence: "Ctrl+A"
-        enabled: addLabel !== ""
-        onActivated: controller.add()
     }
 
     Rectangle {
@@ -110,7 +131,7 @@ ApplicationWindow {
                 x: root.sidebarWidth
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
-                width: 1
+                width: 2
                 color: root.borderColor
             }
 
@@ -129,7 +150,7 @@ ApplicationWindow {
                     Layout.preferredHeight: 48
                     radius: 12
                     color: Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.05)
-                    border.color: searchField.activeFocus ? root.accentColor : root.borderColor
+                    border.color: searchField.activeFocus ? root.accentMuted : root.borderColor
                     border.width: 2
 
                     Behavior on border.color {
@@ -181,8 +202,8 @@ ApplicationWindow {
                             selectedTextColor: root.bgColor
                             background: null
                             font.family: themeFontFamily
-                            font.pixelSize: 16
-                            font.weight: Font.Medium
+                            font.pixelSize: 17
+                            font.weight: Font.DemiBold
                             verticalAlignment: TextInput.AlignVCenter
                             selectByMouse: true
 
@@ -223,17 +244,13 @@ ApplicationWindow {
 
                         delegate: Rectangle {
                             width: itemList.width
-                            height: 52
+                            height: 56
                             radius: 12
                             color: index === root.currentIndex
-                                ? root.accentColor
+                                ? root.accentMuted
                                 : rowMouse.containsMouse
                                     ? Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.07)
                                     : "transparent"
-
-                            Behavior on color {
-                                ColorAnimation { duration: 100 }
-                            }
 
                             Text {
                                 anchors.left: parent.left
@@ -243,10 +260,10 @@ ApplicationWindow {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: modelData.title
                                 elide: Text.ElideRight
-                                color: index === root.currentIndex ? root.selectionFg : root.fgColor
+                                color: root.fgColor
                                 font.family: themeFontFamily
-                                font.pixelSize: 16
-                                font.weight: index === root.currentIndex ? Font.Bold : Font.Medium
+                                font.pixelSize: 18
+                                font.weight: Font.Bold
                             }
 
                             Rectangle {
@@ -277,8 +294,8 @@ ApplicationWindow {
                         text: root.allItems.length === 0 ? "Nothing here yet" : "No results"
                         color: root.mutedColor
                         font.family: themeFontFamily
-                        font.pixelSize: 15
-                        font.weight: Font.Medium
+                        font.pixelSize: 16
+                        font.weight: Font.DemiBold
                     }
                 }
 
@@ -286,7 +303,8 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.leftMargin: 22
                     Layout.rightMargin: 22
-                    Layout.preferredHeight: 1
+                    Layout.bottomMargin: 10
+                    Layout.preferredHeight: 2
                     color: root.borderColor
                     visible: addLabel !== ""
                 }
@@ -295,38 +313,38 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.leftMargin: 22
                     Layout.rightMargin: 22
-                    Layout.preferredHeight: 48
+                    Layout.preferredHeight: 54
                     visible: addLabel !== ""
-                    radius: 12
+                    radius: 14
                     color: addMouse.pressed
                         ? Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.10)
                         : addMouse.containsMouse
                             ? Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.07)
                             : "transparent"
                     border.color: root.borderColor
-                    border.width: 1
+                    border.width: 2
 
                     Row {
                         anchors.centerIn: parent
-                        spacing: 9
+                        spacing: 10
 
                         Item {
-                            width: 16
-                            height: 16
+                            width: 18
+                            height: 18
                             anchors.verticalCenter: parent.verticalCenter
 
                             Rectangle {
                                 anchors.centerIn: parent
-                                width: 15
-                                height: 2
+                                width: 17
+                                height: 2.5
                                 radius: 1
                                 color: root.fgColor
                             }
 
                             Rectangle {
                                 anchors.centerIn: parent
-                                width: 2
-                                height: 15
+                                width: 2.5
+                                height: 17
                                 radius: 1
                                 color: root.fgColor
                             }
@@ -336,8 +354,8 @@ ApplicationWindow {
                             text: addLabel
                             color: root.fgColor
                             font.family: themeFontFamily
-                            font.pixelSize: 15
-                            font.weight: Font.DemiBold
+                            font.pixelSize: 17
+                            font.weight: Font.Bold
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
@@ -356,78 +374,47 @@ ApplicationWindow {
                     Layout.rightMargin: 22
                     Layout.bottomMargin: 20
                     horizontalAlignment: Text.AlignHCenter
-                    text: "↑↓ Navigate  ·  Enter Select" + (addLabel !== "" ? "  ·  Ctrl+A Add" : "")
+                    text: " Navigate    Enter Select"
                     color: root.hintColor
                     font.family: themeFontFamily
-                    font.pixelSize: 12
-                    font.weight: Font.Medium
+                    font.pixelSize: 16
+                    font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
             }
 
             ColumnLayout {
                 anchors.left: parent.left
-                anchors.leftMargin: root.sidebarWidth + 23
+                anchors.leftMargin: root.sidebarWidth + 32
                 anchors.right: parent.right
-                anchors.rightMargin: 22
+                anchors.rightMargin: 32
                 anchors.top: parent.top
-                anchors.topMargin: 22
+                anchors.topMargin: 32
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: 22
-                spacing: 14
+                anchors.bottomMargin: 32
+                spacing: 20
 
-                Rectangle {
+                Item {
+                    id: previewFrame
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    radius: 16
-                    color: Qt.darker(root.bgColor, 1.35)
 
-                    Item {
+                    Image {
+                        id: previewImage
                         anchors.fill: parent
-                        anchors.margins: 8
+                        source: root.currentItem ? root.currentItem.preview : ""
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        smooth: true
+                        visible: false
+                    }
 
-                        Image {
-                            id: previewImage
-                            anchors.fill: parent
-                            source: root.currentItem ? root.currentItem.preview : ""
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            smooth: true
-                            visible: false
-                        }
-
-                        MultiEffect {
-                            anchors.fill: previewImage
-                            source: previewImage
-                            maskEnabled: true
-                            maskSource: previewMask
-                            maskThresholdMin: 0.5
-                        }
-
-                        Item {
-                            id: previewMask
-                            anchors.fill: parent
-                            visible: false
-                            layer.enabled: true
-
-                            Rectangle {
-                                anchors.fill: parent
-                                radius: 10
-                                color: "white"
-                            }
-                        }
-
-                        Text {
-                            anchors.centerIn: parent
-                            visible: previewImage.status === Image.Error
-                                || previewImage.status === Image.Null
-                                || !root.currentItem
-                            text: root.currentItem ? "No preview" : ""
-                            color: root.mutedColor
-                            font.family: themeFontFamily
-                            font.pixelSize: 15
-                            font.weight: Font.Medium
-                        }
+                    MultiEffect {
+                        anchors.fill: previewImage
+                        source: previewImage
+                        maskEnabled: true
+                        maskSource: previewMask
+                        maskThresholdMin: 0.5
                     }
 
                     Rectangle {
@@ -437,6 +424,31 @@ ApplicationWindow {
                         border.color: root.windowBorderColor
                         border.width: 2
                     }
+
+                    Item {
+                        id: previewMask
+                        anchors.fill: parent
+                        visible: false
+                        layer.enabled: true
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 20
+                            color: "white"
+                        }
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        visible: previewImage.status === Image.Error
+                            || previewImage.status === Image.Null
+                            || !root.currentItem
+                        text: root.currentItem ? "No preview" : ""
+                        color: root.mutedColor
+                        font.family: themeFontFamily
+                        font.pixelSize: 16
+                        font.weight: Font.DemiBold
+                    }
                 }
 
                 Rectangle {
@@ -445,7 +457,7 @@ ApplicationWindow {
                     radius: 14
                     color: Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.05)
                     border.color: root.borderColor
-                    border.width: 1
+                    border.width: 2
 
                     RowLayout {
                         anchors.fill: parent
@@ -481,16 +493,16 @@ ApplicationWindow {
                                 color: Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.88)
                                 font.family: themeFontFamily
                                 font.pixelSize: 14
-                                font.weight: Font.Medium
+                                font.weight: Font.DemiBold
                             }
                         }
 
                         Row {
                             spacing: 7
-                            visible: root.currentItem && root.currentItem.swatches.length > 0
+                            visible: root.currentSwatches.length > 0
 
                             Repeater {
-                                model: root.currentItem ? root.currentItem.swatches : []
+                                model: root.currentSwatches
                                 delegate: Rectangle {
                                     width: 16
                                     height: 16
@@ -519,7 +531,7 @@ ApplicationWindow {
                                 color: Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.72)
                                 font.family: themeFontFamily
                                 font.pixelSize: 14
-                                font.weight: Font.Medium
+                                font.weight: Font.DemiBold
                             }
                         }
                     }

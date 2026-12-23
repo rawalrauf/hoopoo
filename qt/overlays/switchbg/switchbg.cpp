@@ -156,7 +156,7 @@ QJsonArray scanBackgrounds() {
             item["title"] = formatBackgroundName(file.fileName());
             item["detail"] = "";
             item["badge"] = badge;
-            item["swatches"] = extractSwatches(file.absoluteFilePath());
+            item["swatches"] = QJsonArray();
             item["status"] = applied ? QString("Applied · %1").arg(sizeText) : sizeText;
             item["statusActive"] = applied;
             item["preview"] = QUrl::fromLocalFile(file.absoluteFilePath()).toString();
@@ -189,6 +189,9 @@ int runSwitchBg(int argc, char *argv[]) {
     };
     options.onAdd = [] {
         QProcess::startDetached("hoopoo", {"theme", "bg", "install"});
+    };
+    options.swatchesFor = [](const QString &id) {
+        return extractSwatches(id);
     };
 
     return Switcher::run(options);

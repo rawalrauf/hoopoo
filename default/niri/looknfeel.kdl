@@ -27,12 +27,13 @@ layout {
         //  active-color "#7fc8ff"
     }
     shadow {
-        off
-        softness 30
+        on
+        softness 20
         spread 5
         offset x=0 y=5
-        draw-behind-window true
-        color "#0007"
+        draw-behind-window false
+        color "#00000064"
+        // inactive-color "#00000064"
     }
 }
 

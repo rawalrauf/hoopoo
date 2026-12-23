@@ -2,20 +2,44 @@
 #include <QCoreApplication>
 #include <QGuiApplication>
 #include <QJsonDocument>
+#include <QMetaObject>
+#include <QPointer>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QRunnable>
 #include <QScreen>
+#include <QThreadPool>
 #include <iostream>
 #include <utility>
 #include "shared/common/theme.h"
 #include "shared/components/overlay/overlay.h"
 
-SwitcherController::SwitcherController(std::function<void(const QString &)> onActivate,
-                                       std::function<void()> onAdd,
+namespace {
+
+class SwatchesTask : public QRunnable {
+public:
+    explicit SwatchesTask(std::function<void()> work) : m_work(std::move(work)) {}
+
+    void run() override {
+        m_work();
+    }
+
+private:
+    std::function<void()> m_work;
+};
+
+}
+
+SwitcherController::SwitcherController(ActivateFn onActivate,
+                                       AddFn onAdd,
+                                       SwatchesFn swatchesFor,
                                        QObject *parent)
-    : QObject(parent), m_onActivate(std::move(onActivate)), m_onAdd(std::move(onAdd)) {}
+    : QObject(parent),
+      m_onActivate(std::move(onActivate)),
+      m_onAdd(std::move(onAdd)),
+      m_swatchesFor(std::move(swatchesFor)) {}
 
 void SwitcherController::activate(const QString &id) {
     if (m_onActivate) {
@@ -35,6 +59,41 @@ void SwitcherController::cancel() {
     QCoreApplication::quit();
 }
 
+void SwitcherController::requestSwatches(const QString &id) {
+    if (id.isEmpty() || !m_swatchesFor) {
+        return;
+    }
+    if (m_swatchesCache.contains(id)) {
+        emit swatchesReady(id, m_swatchesCache.value(id));
+        return;
+    }
+    if (m_pendingSwatches.contains(id)) {
+        return;
+    }
+    m_pendingSwatches.insert(id);
+
+    SwatchesFn loadSwatches = m_swatchesFor;
+    QPointer<SwitcherController> self(this);
+    QThreadPool::globalInstance()->start(new SwatchesTask([self, loadSwatches, id]() {
+        const QJsonArray jsonSwatches = loadSwatches(id);
+        QVariantList swatches;
+        for (const QJsonValue &value : jsonSwatches) {
+            swatches.append(value.toString());
+        }
+        if (!self) {
+            return;
+        }
+        QMetaObject::invokeMethod(self, [self, id, swatches]() {
+            if (!self) {
+                return;
+            }
+            self->m_pendingSwatches.remove(id);
+            self->m_swatchesCache.insert(id, swatches);
+            emit self->swatchesReady(id, swatches);
+        }, Qt::QueuedConnection);
+    }));
+}
+
 namespace Switcher {
 
 int run(const Options &options) {
@@ -45,7 +104,7 @@ int run(const Options &options) {
     const int panelWidth = qMin(1220, int(available.width() * 0.80));
     const int panelHeight = qMin(640, int(available.height() * 0.74));
 
-    SwitcherController controller(options.onActivate, options.onAdd);
+    SwitcherController controller(options.onActivate, options.onAdd, options.swatchesFor);
 
     QQmlApplicationEngine engine;
     QQmlContext *context = engine.rootContext();

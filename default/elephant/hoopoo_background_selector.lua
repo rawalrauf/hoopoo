@@ -71,7 +71,7 @@ function GetEntries()
   end
 
   table.insert(entries, {
-    Text = " 𝗔𝗱𝗱 𝗕𝗮𝗰𝗸𝗴𝗿𝗼𝘂𝗻𝗱 ",
+    Text = "Add Background",
     Value = "install",
     Actions = {
       activate = "hoopoo theme bg install",
