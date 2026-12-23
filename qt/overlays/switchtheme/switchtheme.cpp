@@ -115,7 +115,7 @@ QJsonArray scanThemes() {
     QSet<QString> seen;
     QJsonArray items;
 
-    auto addThemesFromDir = [&](const QString &themeDir) {
+    auto addThemesFromDir = [&](const QString &themeDir, bool custom) {
         const QDir dir(themeDir);
         if (!dir.exists()) {
             return;
@@ -144,7 +144,7 @@ QJsonArray scanThemes() {
             item["id"] = name;
             item["title"] = formatDisplayName(name);
             item["detail"] = "";
-            item["badge"] = "";
+            item["badge"] = custom ? "Custom" : "Default";
             item["swatches"] = QJsonArray();
             item["status"] = applied ? "Applied" : "Installed";
             item["statusActive"] = applied;
@@ -153,8 +153,8 @@ QJsonArray scanThemes() {
         }
     };
 
-    addThemesFromDir(userThemeDir());
-    addThemesFromDir(defaultThemeDir());
+    addThemesFromDir(userThemeDir(), true);
+    addThemesFromDir(defaultThemeDir(), false);
 
     return items;
 }
@@ -176,11 +176,15 @@ int runSwitchTheme(int argc, char *argv[]) {
     options.items = scanThemes();
     options.searchPlaceholder = "Search themes...";
     options.addLabel = "Install Theme";
+    options.secondaryTooltip = "Manage Custom Themes";
     options.onActivate = [](const QString &theme) {
         QProcess::startDetached("hoopoo", {"theme", "set", theme});
     };
     options.onAdd = [] {
         QProcess::startDetached("hoopoo", {"launch", "floating", "terminal", "with", "presentation", "hoopoo theme install"});
+    };
+    options.onSecondary = [] {
+        QProcess::startDetached("hoopoo", {"launch", "floating", "terminal", "with", "presentation", "hoopoo theme manage"});
     };
     options.swatchesFor = [](const QString &id) {
         return themeSwatchesForId(id);

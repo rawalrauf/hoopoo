@@ -34,11 +34,13 @@ private:
 
 SwitcherController::SwitcherController(ActivateFn onActivate,
                                        AddFn onAdd,
+                                       SecondaryFn onSecondary,
                                        SwatchesFn swatchesFor,
                                        QObject *parent)
     : QObject(parent),
       m_onActivate(std::move(onActivate)),
       m_onAdd(std::move(onAdd)),
+      m_onSecondary(std::move(onSecondary)),
       m_swatchesFor(std::move(swatchesFor)) {}
 
 void SwitcherController::activate(const QString &id) {
@@ -51,6 +53,13 @@ void SwitcherController::activate(const QString &id) {
 void SwitcherController::add() {
     if (m_onAdd) {
         m_onAdd();
+    }
+    QCoreApplication::quit();
+}
+
+void SwitcherController::secondary() {
+    if (m_onSecondary) {
+        m_onSecondary();
     }
     QCoreApplication::quit();
 }
@@ -104,7 +113,7 @@ int run(const Options &options) {
     const int panelWidth = qMin(1220, int(available.width() * 0.80));
     const int panelHeight = qMin(640, int(available.height() * 0.74));
 
-    SwitcherController controller(options.onActivate, options.onAdd, options.swatchesFor);
+    SwitcherController controller(options.onActivate, options.onAdd, options.onSecondary, options.swatchesFor);
 
     QQmlApplicationEngine engine;
     QQmlContext *context = engine.rootContext();
@@ -112,6 +121,8 @@ int run(const Options &options) {
     context->setContextProperty("itemsJson", QString::fromUtf8(QJsonDocument(options.items).toJson(QJsonDocument::Compact)));
     context->setContextProperty("searchPlaceholder", options.searchPlaceholder);
     context->setContextProperty("addLabel", options.addLabel);
+    context->setContextProperty("hasSecondaryAction", static_cast<bool>(options.onSecondary));
+    context->setContextProperty("secondaryTooltip", options.secondaryTooltip);
     context->setContextProperty("panelWidth", panelWidth);
     context->setContextProperty("panelHeight", panelHeight);
     context->setContextProperty("themeFontFamily", Theme::fontFamily());

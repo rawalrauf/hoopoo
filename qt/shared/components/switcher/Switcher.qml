@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Effects
+import QtQuick.Shapes
 
 ApplicationWindow {
     id: root
@@ -30,6 +31,11 @@ ApplicationWindow {
     readonly property color accentMuted: Qt.rgba(accentColor.r, accentColor.g, accentColor.b, 0.82)
     readonly property color mutedColor: Qt.rgba(fgColor.r, fgColor.g, fgColor.b, 0.55)
     readonly property color hintColor: Qt.rgba(fgColor.r, fgColor.g, fgColor.b, 0.42)
+    readonly property color tooltipColor: Qt.rgba(
+        panelColor.r * 0.865 + fgColor.r * 0.135,
+        panelColor.g * 0.865 + fgColor.g * 0.135,
+        panelColor.b * 0.865 + fgColor.b * 0.135,
+        1)
     readonly property int cornerRadius: 24
     readonly property int sidebarWidth: Math.max(300, Math.round(width * 0.30))
 
@@ -304,7 +310,7 @@ ApplicationWindow {
                     Layout.leftMargin: 22
                     Layout.rightMargin: 22
                     Layout.bottomMargin: 5
-                    Layout.preferredHeight: 2
+                    Layout.preferredHeight: 3
                     color: root.borderColor
                     visible: addLabel !== ""
                 }
@@ -324,47 +330,135 @@ ApplicationWindow {
                     border.color: root.borderColor
                     border.width: 2
 
-                    Row {
-                        anchors.centerIn: parent
-                        spacing: 10
+                    Item {
+                        id: primaryArea
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        anchors.right: hasSecondaryAction ? divider.left : parent.right
 
-                        Item {
-                            width: 18
-                            height: 18
-                            anchors.verticalCenter: parent.verticalCenter
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 10
 
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: 17
-                                height: 2.5
-                                radius: 1
+                            Text {
+                                text: "󰜄"
                                 color: root.fgColor
+                                font.family: themeFontFamily
+                                font.pixelSize: 20
+                                anchors.verticalCenter: parent.verticalCenter
                             }
 
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: 2.5
-                                height: 17
-                                radius: 1
+                            Text {
+                                text: addLabel
                                 color: root.fgColor
+                                font.family: themeFontFamily
+                                font.pixelSize: 17
+                                font.weight: Font.Bold
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                        }
+
+                        MouseArea {
+                            id: addMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: controller.add()
+                        }
+                    }
+
+                    Rectangle {
+                        id: divider
+                        visible: hasSecondaryAction
+                        anchors.right: secondaryArea.left
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        anchors.topMargin: 2
+                        anchors.bottomMargin: 2
+                        width: 2
+                        color: root.borderColor
+                    }
+
+                    Item {
+                        id: secondaryArea
+                        visible: hasSecondaryAction
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        width: 60
+
+                        Shape {
+                            anchors.fill: parent
+                            visible: secondaryMouse.containsMouse || secondaryMouse.pressed
+                            antialiasing: true
+
+                            ShapePath {
+                                fillColor: secondaryMouse.pressed
+                                    ? Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.10)
+                                    : Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.07)
+                                strokeWidth: 0
+                                startX: 0
+                                startY: 0
+
+                                PathLine { x: secondaryArea.width - 14; y: 0 }
+                                PathQuad {
+                                    x: secondaryArea.width
+                                    y: 14
+                                    controlX: secondaryArea.width
+                                    controlY: 0
+                                }
+                                PathLine {
+                                    x: secondaryArea.width
+                                    y: secondaryArea.height - 14
+                                }
+                                PathQuad {
+                                    x: secondaryArea.width - 14
+                                    y: secondaryArea.height
+                                    controlX: secondaryArea.width
+                                    controlY: secondaryArea.height
+                                }
+                                PathLine { x: 0; y: secondaryArea.height }
+                                PathLine { x: 0; y: 0 }
                             }
                         }
 
                         Text {
-                            text: addLabel
+                            anchors.centerIn: parent
+                            text: "󰒓"
                             color: root.fgColor
                             font.family: themeFontFamily
-                            font.pixelSize: 17
-                            font.weight: Font.Bold
-                            anchors.verticalCenter: parent.verticalCenter
+                            font.pixelSize: 20
                         }
-                    }
 
-                    MouseArea {
-                        id: addMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: controller.add()
+                        MouseArea {
+                            id: secondaryMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: controller.secondary()
+                        }
+
+                        ToolTip {
+                            id: secondaryTip
+                            visible: secondaryMouse.containsMouse
+                            delay: 500
+                            text: secondaryTooltip
+                            padding: 8
+
+                            background: Rectangle {
+                                color: root.tooltipColor
+                                border.color: root.borderColor
+                                border.width: 1
+                                radius: 8
+                            }
+
+                            contentItem: Text {
+                                text: secondaryTip.text
+                                color: Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.88)
+                                font.family: themeFontFamily
+                                font.pixelSize: 14
+                                font.weight: Font.DemiBold
+                            }
+                        }
                     }
                 }
 
