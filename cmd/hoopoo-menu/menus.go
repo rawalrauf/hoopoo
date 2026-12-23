@@ -268,7 +268,7 @@ func HardwareMenu() []menu.MenuItem {
 func AppearanceMenu() []menu.MenuItem {
   return []menu.MenuItem{
     {Icon: "󰸌", Label: "Theme", Action: &menu.CommandAction{Command: "hoopoo-qt", Args: []string{"switchtheme"}}},
-    {Icon: "󰟵", Label: "Unlock Screen", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"launch", "walker", "-m", "menus:hoopoounlocks", "--width", "800", "--minheight", "400"}}},
+    {Icon: "󰟵", Label: "Unlock Screen", Action: &menu.CommandAction{Command: "hoopoo-qt", Args: []string{"switchunlock"}}},
     {Icon: "", Label: "Background", Action: &menu.CommandAction{Command: "hoopoo-qt", Args: []string{"switchbg"}}},
     {Icon: "", Label: "Font", Action: &menu.SubmenuAction{MenuFunc: FontMenu}},
     {Icon: "󰕬", Label: "Windows", Action: &menu.SubmenuAction{MenuFunc: WindowsMenu}},

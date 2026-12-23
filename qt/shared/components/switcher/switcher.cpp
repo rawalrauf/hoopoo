@@ -144,7 +144,7 @@ int run(const Options &options) {
     QObject *rootObject = engine.rootObjects().first();
     Overlay::Config config;
     config.position = Overlay::Position::Center;
-    config.scope = "hoopoo-switcher";
+    config.scope = options.scope;
     config.layer = Overlay::Layer::Overlay;
     config.keyboard = Overlay::Keyboard::Exclusive;
 

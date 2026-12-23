@@ -36,7 +36,7 @@ ApplicationWindow {
         panelColor.g * 0.865 + fgColor.g * 0.135,
         panelColor.b * 0.865 + fgColor.b * 0.135,
         1)
-    readonly property int cornerRadius: 24
+    readonly property int cornerRadius: 12
     readonly property int sidebarWidth: Math.max(300, Math.round(width * 0.30))
 
     property var allItems: []
@@ -75,6 +75,10 @@ ApplicationWindow {
         var id = activeId()
         if (id !== "") {
             controller.requestSwatches(id)
+            var nextIndex = currentIndex + 1
+            if (nextIndex < filteredItems.length) {
+                controller.requestSwatches(filteredItems[nextIndex].id)
+            }
         }
     }
 
@@ -154,7 +158,7 @@ ApplicationWindow {
                     Layout.rightMargin: 22
                     Layout.topMargin: 22
                     Layout.preferredHeight: 48
-                    radius: 12
+                    radius: 10
                     color: Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.05)
                     border.color: searchField.activeFocus ? root.accentMuted : root.borderColor
                     border.width: 2
@@ -227,6 +231,14 @@ ApplicationWindow {
                     }
                 }
 
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 22
+                    Layout.rightMargin: 22
+                    Layout.preferredHeight: 2
+                    color: root.borderColor
+                }
+
                 Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -250,8 +262,8 @@ ApplicationWindow {
 
                         delegate: Rectangle {
                             width: itemList.width
-                            height: 56
-                            radius: 12
+                            height: 44
+                            radius: 8
                             color: index === root.currentIndex
                                 ? root.accentMuted
                                 : rowMouse.containsMouse
@@ -309,19 +321,17 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.leftMargin: 22
                     Layout.rightMargin: 22
-                    Layout.bottomMargin: 5
-                    Layout.preferredHeight: 3
+                    Layout.preferredHeight: 2
                     color: root.borderColor
-                    visible: addLabel !== ""
                 }
 
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.leftMargin: 22
                     Layout.rightMargin: 22
-                    Layout.preferredHeight: 54
+                    Layout.preferredHeight: 46
                     visible: addLabel !== ""
-                    radius: 14
+                    radius: 8
                     color: addMouse.pressed
                         ? Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.10)
                         : addMouse.containsMouse
@@ -340,14 +350,6 @@ ApplicationWindow {
                         Row {
                             anchors.centerIn: parent
                             spacing: 10
-
-                            Text {
-                                text: "󰜄"
-                                color: root.fgColor
-                                font.family: themeFontFamily
-                                font.pixelSize: 20
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
 
                             Text {
                                 text: addLabel
@@ -400,19 +402,19 @@ ApplicationWindow {
                                 startX: 0
                                 startY: 0
 
-                                PathLine { x: secondaryArea.width - 14; y: 0 }
+                                PathLine { x: secondaryArea.width - 8; y: 0 }
                                 PathQuad {
                                     x: secondaryArea.width
-                                    y: 14
+                                    y: 8
                                     controlX: secondaryArea.width
                                     controlY: 0
                                 }
                                 PathLine {
                                     x: secondaryArea.width
-                                    y: secondaryArea.height - 14
+                                    y: secondaryArea.height - 8
                                 }
                                 PathQuad {
-                                    x: secondaryArea.width - 14
+                                    x: secondaryArea.width - 8
                                     y: secondaryArea.height
                                     controlX: secondaryArea.width
                                     controlY: secondaryArea.height
@@ -471,7 +473,7 @@ ApplicationWindow {
                     text: " Navigate    Enter Select"
                     color: root.hintColor
                     font.family: themeFontFamily
-                    font.pixelSize: 16
+                    font.pixelSize: 14
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
@@ -513,7 +515,7 @@ ApplicationWindow {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: 16
+                        radius: 10
                         color: "transparent"
                         border.color: root.windowBorderColor
                         border.width: 2
@@ -527,7 +529,7 @@ ApplicationWindow {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: 20
+                            radius: 13
                             color: "white"
                         }
                     }
@@ -547,8 +549,8 @@ ApplicationWindow {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 58
-                    radius: 14
+                    Layout.preferredHeight: 48
+                    radius: 8
                     color: Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.05)
                     border.color: root.borderColor
                     border.width: 2

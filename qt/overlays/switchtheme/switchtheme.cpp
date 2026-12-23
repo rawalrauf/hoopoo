@@ -3,14 +3,13 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
-#include <QHash>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QProcess>
-#include <QRegularExpression>
 #include <QSet>
-#include <QTextStream>
 #include <QUrl>
+#include "shared/common/swatches.h"
+#include "shared/common/themes.h"
 #include "shared/components/switcher/switcher.h"
 
 namespace {
@@ -25,17 +24,6 @@ QString readTrimmedFile(const QString &path) {
         return "";
     }
     return QString::fromUtf8(file.readAll()).trimmed();
-}
-
-QString formatDisplayName(const QString &raw) {
-    QString spaced = raw;
-    spaced.replace('_', ' ');
-    spaced.replace('-', ' ');
-    QStringList words = spaced.split(' ', Qt::SkipEmptyParts);
-    for (QString &word : words) {
-        word = word.left(1).toUpper() + word.mid(1).toLower();
-    }
-    return words.join(' ');
 }
 
 QString firstImageInDir(const QString &dirPath) {
@@ -59,66 +47,24 @@ QString findPreview(const QString &themePath) {
     return firstImageInDir(themePath + "/backgrounds");
 }
 
-QJsonArray themeSwatches(const QString &themePath) {
-    QHash<QString, QString> colors;
-    QFile file(themePath + "/colors.toml");
-    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        QTextStream in(&file);
-        const QRegularExpression keyValue("^([a-z0-9_]+)\\s*=\\s*[\"']?(#[0-9A-Fa-f]{3,8})[\"']?");
-        while (!in.atEnd()) {
-            const QString line = in.readLine().trimmed();
-            if (line.isEmpty() || line.startsWith("#")) {
-                continue;
-            }
-            const QRegularExpressionMatch match = keyValue.match(line);
-            if (match.hasMatch()) {
-                colors.insert(match.captured(1), match.captured(2));
-            }
-        }
+QString previewForTheme(const QString &name) {
+    QString preview = findPreview(Themes::path(name));
+    if (preview.isEmpty()) {
+        preview = findPreview(Themes::defaultDir() + "/" + name);
     }
-
-    const QStringList keys = {"background", "foreground", "accent", "color2", "color5"};
-    QJsonArray swatches;
-    for (const QString &key : keys) {
-        const QString value = colors.value(key);
-        if (!value.isEmpty() && !swatches.contains(value)) {
-            swatches.append(value);
-        }
-    }
-    return swatches;
-}
-
-QString userThemeDir() {
-    return QDir::homePath() + "/.config/hoopoo/themes";
-}
-
-QString defaultThemeDir() {
-    QString hoopooPath = qEnvironmentVariable("HOOPOO_PATH");
-    if (hoopooPath.isEmpty()) {
-        hoopooPath = QDir::homePath() + "/.local/share/hoopoo";
-    }
-    return hoopooPath + "/themes";
-}
-
-QJsonArray themeSwatchesForId(const QString &id) {
-    QJsonArray swatches = themeSwatches(userThemeDir() + "/" + id);
-    if (swatches.isEmpty()) {
-        swatches = themeSwatches(defaultThemeDir() + "/" + id);
-    }
-    return swatches;
+    return preview;
 }
 
 QJsonArray scanThemes() {
-    const QString home = QDir::homePath();
-    const QString currentTheme = readTrimmedFile(home + "/.config/hoopoo/current/theme.name");
+    const QString currentTheme = readTrimmedFile(QDir::homePath() + "/.config/hoopoo/current/theme.name");
 
     QSet<QString> seen;
     QJsonArray items;
 
-    auto addThemesFromDir = [&](const QString &themeDir, bool custom) {
-        const QDir dir(themeDir);
+    for (const Themes::Directory &directory : Themes::directories()) {
+        const QDir dir(directory.path);
         if (!dir.exists()) {
-            return;
+            continue;
         }
         const QFileInfoList entries = dir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
         for (const QFileInfo &entry : entries) {
@@ -131,10 +77,7 @@ QJsonArray scanThemes() {
             }
             seen.insert(name);
 
-            QString preview = findPreview(entry.absoluteFilePath());
-            if (preview.isEmpty()) {
-                preview = findPreview(defaultThemeDir() + "/" + name);
-            }
+            const QString preview = previewForTheme(name);
             if (preview.isEmpty()) {
                 continue;
             }
@@ -142,19 +85,16 @@ QJsonArray scanThemes() {
             const bool applied = name == currentTheme;
             QJsonObject item;
             item["id"] = name;
-            item["title"] = formatDisplayName(name);
+            item["title"] = Themes::formatDisplayName(name);
             item["detail"] = "";
-            item["badge"] = custom ? "Custom" : "Default";
+            item["badge"] = directory.custom ? "Custom" : "Default";
             item["swatches"] = QJsonArray();
             item["status"] = applied ? "Applied" : "Installed";
             item["statusActive"] = applied;
             item["preview"] = QUrl::fromLocalFile(preview).toString();
             items.append(item);
         }
-    };
-
-    addThemesFromDir(userThemeDir(), true);
-    addThemesFromDir(defaultThemeDir(), false);
+    }
 
     return items;
 }
@@ -174,6 +114,7 @@ int runSwitchTheme(int argc, char *argv[]) {
 
     Switcher::Options options;
     options.items = scanThemes();
+    options.scope = "hoopoo-switchtheme-overlay";
     options.searchPlaceholder = "Search themes...";
     options.addLabel = "Install Theme";
     options.secondaryTooltip = "Manage Custom Themes";
@@ -187,7 +128,7 @@ int runSwitchTheme(int argc, char *argv[]) {
         QProcess::startDetached("hoopoo", {"launch", "floating", "terminal", "with", "presentation", "hoopoo theme manage"});
     };
     options.swatchesFor = [](const QString &id) {
-        return themeSwatchesForId(id);
+        return Swatches::extract(previewForTheme(id));
     };
 
     return Switcher::run(options);

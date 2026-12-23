@@ -45,6 +45,7 @@ namespace Switcher {
 
 struct Options {
     QJsonArray items;
+    QString scope;
     QString searchPlaceholder;
     QString addLabel;
     QString secondaryTooltip;

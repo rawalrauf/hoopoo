@@ -4,6 +4,7 @@
 #include "overlays/hibernation/hibernation.h"
 #include "overlays/switchbg/switchbg.h"
 #include "overlays/switchtheme/switchtheme.h"
+#include "overlays/switchunlock/switchunlock.h"
 
 // Command table - add new commands here
 // Each entry: {command-name, handler-function, description}
@@ -13,6 +14,7 @@ const Command COMMANDS[] = {
   {"hibernation", runHibernation, "Show hibernation overlay"},
   {"switchbg", runSwitchBg, "Switch background"},
   {"switchtheme", runSwitchTheme, "Switch theme"},
+  {"switchunlock", runSwitchUnlock, "Switch unlock screen"},
   
   // Add future commands here:
   // {"input", runInputDialog, "Show text input dialog"},
