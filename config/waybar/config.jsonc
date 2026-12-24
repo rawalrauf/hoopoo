@@ -28,13 +28,9 @@
     "battery",
     "custom/hoopoo",
   ],
-"niri/workspaces": {
-    "format": "{icon}{index}",
-    "format-icons": {
-        "focused": "",
-        "default": ""
-    }
-},
+  "niri/workspaces": {
+    "format": "{index}",
+  },
   "cffi/taskbar": {
     "module_path": "/usr/lib/hoopoo/hoopoo-waybar-taskbar.so",
     "orientation": "horizontal",

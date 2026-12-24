@@ -24,20 +24,25 @@
 }
 
 #workspaces {
+    margin-left:5px;
     padding: 0px 5px;
 }
 
 #workspaces button {
     all:initial;
-    padding: 0.05rem;
-    margin-right:10px;
-    min-height: 0;
+    margin-right:20px;
+}
+
+#workspaces button.focused {
+  background-color: @foreground;
+  margin-top: 12px;
+  margin-bottom: 12px;
+  padding: 0 5px;
+  border-radius: 2px;
 }
 
 #workspaces button.focused label {
-    letter-spacing: -8px;
-    opacity:0.95;
-    font-size: 14px;
+    font-size: 0;
 }
 
 #custom-hoopoo {
@@ -71,7 +76,7 @@
 }
 
 #battery.critical {
-  color: #cc2424;
+  color: #a55555;
 }
 
 #taskbar {
