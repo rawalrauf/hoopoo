@@ -25,7 +25,6 @@
     "network",
     "backlight",
     "pulseaudio",
-    "pulseaudio#microphone",
     "battery",
     "custom/hoopoo",
   ],
@@ -117,15 +116,7 @@
       ],
     },
   },
-  "pulseaudio#microphone": {
-    "format": "{format_source}",
-    "format-source": " {volume}%",
-    "format-source-muted": "  Muted",
-    "on-click": "hoopoo-audio-input-mute",
-    "on-scroll-up": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SOURCE@ 5%-",
-    "on-scroll-down": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SOURCE@ 5%+",
-  },
-  "network": {
+   "network": {
     "on-click":"hoopoo-launch-wifi",
     "on-click-right": "hoopoo launch floating terminal with presentation 'sleep 0.2; echo 'Running internet speed test...'; speed-test -v'",
     "format-wifi": "󰖩 {signalStrength}%",
