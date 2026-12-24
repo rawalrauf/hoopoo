@@ -10,7 +10,7 @@ window-rule {
 
 window-rule {
     match is-focused=false
-    opacity 0.85
+    opacity 0.90
     background-effect {
         blur true
         xray false

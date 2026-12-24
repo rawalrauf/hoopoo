@@ -17,7 +17,7 @@ func main() {
 		"Update Themes",
 	}
 
-	cmd := exec.Command("gum", "choose", "--header", "Manage Themes")
+	cmd := exec.Command("gum", "choose", "--header", "Manage Custom Themes")
 	cmd.Args = append(cmd.Args, options...)
 	cmd.Stdin = os.Stdin
 	cmd.Stderr = os.Stderr

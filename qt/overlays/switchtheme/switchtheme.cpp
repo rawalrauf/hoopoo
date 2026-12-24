@@ -116,7 +116,7 @@ int runSwitchTheme(int argc, char *argv[]) {
     options.items = scanThemes();
     options.scope = "hoopoo-switchtheme-overlay";
     options.searchPlaceholder = "Search themes...";
-    options.addLabel = "Install Theme";
+    options.addLabel = "Install Custom Theme";
     options.secondaryTooltip = "Manage Custom Themes";
     options.onActivate = [](const QString &theme) {
         QProcess::startDetached("hoopoo", {"theme", "set", theme});
