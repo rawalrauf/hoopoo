@@ -125,7 +125,7 @@ int runSwitchTheme(int argc, char *argv[]) {
         QProcess::startDetached("hoopoo", {"launch", "floating", "terminal", "with", "presentation", "hoopoo theme install"});
     };
     options.onSecondary = [] {
-        QProcess::startDetached("hoopoo", {"theme", "manage"});
+        QProcess::startDetached("hoopoo", {"launch", "floating", "terminal", "with", "presentation", "hoopoo theme manage"});
     };
     options.swatchesFor = [](const QString &id) {
         return Swatches::extract(previewForTheme(id));
