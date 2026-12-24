@@ -34,7 +34,7 @@ Window {
         panelColor.b * 0.865 + fgColor.b * 0.135,
         1)
     readonly property int cornerRadius: 12
-    readonly property int sidebarWidth: Math.max(300, Math.round(width * 0.30))
+    readonly property int sidebarWidth: Math.max(300, Math.round(width * 0.25))
 
     property var allItems: []
     property var filteredItems: []
@@ -260,7 +260,7 @@ Window {
 
                         delegate: Rectangle {
                             width: itemList.width
-                            height: 44
+                            height: 40
                             radius: 8
                             color: index === root.currentIndex
                                 ? root.accentMuted
@@ -278,7 +278,7 @@ Window {
                                 elide: Text.ElideRight
                                 color: root.fgColor
                                 font.family: themeFontFamily
-                                font.pixelSize: 18
+                                font.pixelSize: 17
                                 font.weight: Font.Bold
                             }
 
@@ -468,7 +468,7 @@ Window {
                     Layout.rightMargin: 22
                     Layout.bottomMargin: 20
                     horizontalAlignment: Text.AlignHCenter
-                    text: " Navigate    Enter Select"
+                    text: " Navigate    Enter Apply"
                     color: root.hintColor
                     font.family: themeFontFamily
                     font.pixelSize: 14

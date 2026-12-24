@@ -110,8 +110,8 @@ int run(const Options &options) {
 
     const QScreen *screen = QGuiApplication::primaryScreen();
     const QRect available = screen ? screen->availableGeometry() : QRect(0, 0, 1920, 1080);
-    const int panelWidth = qMin(1220, int(available.width() * 0.80));
-    const int panelHeight = qMin(640, int(available.height() * 0.74));
+    const int panelWidth = qMin(1220, int(available.width() * 0.75));
+    const int panelHeight = qMin(640, int(available.height() * 0.70));
 
     SwitcherController controller(options.onActivate, options.onAdd, options.onSecondary, options.swatchesFor);
 
