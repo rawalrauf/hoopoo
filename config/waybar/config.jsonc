@@ -30,11 +30,11 @@
     "custom/hoopoo",
   ],
 "niri/workspaces": {
-  "format": "{icon} {index}",
-  "format-icons": {
-    "focused": "",
-    "default": ""
-  }
+    "format": "{icon}{index}",
+    "format-icons": {
+        "focused": "",
+        "default": ""
+    }
 },
   "cffi/taskbar": {
     "module_path": "/usr/lib/hoopoo/hoopoo-waybar-taskbar.so",

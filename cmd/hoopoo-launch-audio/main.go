@@ -18,12 +18,14 @@ func main() {
     "tui",
     "--title=Volume Control",
     "wiremix",
+    "-v",
+    "output",
   )
-  
+
   cmd.Stdin = os.Stdin
   cmd.Stdout = os.Stdout
   cmd.Stderr = os.Stderr
   cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
-  
+
   cmd.Run()
 }
