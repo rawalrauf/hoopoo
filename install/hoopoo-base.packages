@@ -38,6 +38,7 @@ fcitx5-gtk
 fcitx5-qt
 fd
 fontconfig
+xmlstarlet
 fzf
 yt-dlp
 gnome-calculator
