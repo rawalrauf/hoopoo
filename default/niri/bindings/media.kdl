@@ -2,7 +2,7 @@ binds {
     // Volume Control
     XF86AudioRaiseVolume  allow-when-locked=true hotkey-overlay-title="Volume Up" { spawn-sh "hoopoo-swayosd-client --output-volume raise"; }
     XF86AudioLowerVolume  allow-when-locked=true hotkey-overlay-title="Volume Down" { spawn-sh "hoopoo-swayosd-client --output-volume lower"; }
-    XF86AudioMute         allow-when-locked=true hotkey-overlay-title="Toggle Mute" { spawn-sh "hoopoo-swayosd-client --output-volume mute-toggle"; }
+    XF86AudioMute         allow-when-locked=true hotkey-overlay-title="Toggle Mute" { spawn-sh "hoopoo-audio-output-mute"; }
     XF86AudioMicMute      allow-when-locked=true hotkey-overlay-title="Toggle Microphone Mute" { spawn-sh "hoopoo-audio-input-mute"; }
 
     // Precise 1% volume
