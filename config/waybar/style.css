@@ -7,7 +7,7 @@
   border: none;
   border-radius: 0;
   font-weight: bold;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 #workspaces,
@@ -36,9 +36,9 @@
 #workspaces button.focused {
   background-color: @foreground;
   margin-top: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 13px;
   padding: 0 5px;
-  border-radius: 2px;
+  border-radius: 1px;
 }
 
 #workspaces button.focused label {

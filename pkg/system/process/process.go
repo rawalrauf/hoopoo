@@ -128,8 +128,40 @@ func SendSignal(signal, name string) error {
 // SendSignalPattern sends a signal to processes matching a pattern.
 // Realtime signals are guarded the same way as SendSignal.
 func SendSignalPattern(signal, pattern string) error {
-  if offset, ok := rtSignalOffset(signal); ok {
-    return sendRT(sigRTMIN+offset, []string{"-f", pattern})
-  }
-  return exec.Command("pkill", "-"+signal, "-f", pattern).Run()
+	if offset, ok := rtSignalOffset(signal); ok {
+		return sendRT(sigRTMIN+offset, []string{"-f", pattern})
+	}
+	return exec.Command("pkill", "-"+signal, "-f", pattern).Run()
+}
+
+// GetPIDs returns all PIDs for processes matching name (exact match)
+func GetPIDs(name string) []int {
+	out, err := exec.Command("pgrep", "-x", name).Output()
+	if err != nil {
+		return nil
+	}
+	
+	var pids []int
+	for _, field := range strings.Fields(string(out)) {
+		if pid, err := strconv.Atoi(field); err == nil {
+			pids = append(pids, pid)
+		}
+	}
+	return pids
+}
+
+// GetChildPIDs returns all child PIDs for a given parent PID
+func GetChildPIDs(parentPID int) []int {
+	out, err := exec.Command("pgrep", "-P", strconv.Itoa(parentPID)).Output()
+	if err != nil {
+		return nil
+	}
+	
+	var pids []int
+	for _, field := range strings.Fields(string(out)) {
+		if pid, err := strconv.Atoi(field); err == nil {
+			pids = append(pids, pid)
+		}
+	}
+	return pids
 }
