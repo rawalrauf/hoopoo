@@ -4,52 +4,43 @@
 package main
 
 import (
-	"fmt"
 	"os"
 	"time"
 
-	"hoopoo/pkg/backlight/tracker/polling"
-	"hoopoo/pkg/system/paths"
+	"hoopoo/pkg/backlight/config"
+	"hoopoo/pkg/backlight/keyboard"
 )
 
 func main() {
-	// Find brightness file (cached for performance)
-	brightnessFile, err := polling.FindBrightnessFile()
-	if err != nil || brightnessFile == "" {
-		os.Exit(0) // No keyboard backlight, exit gracefully
+	cfg, err := config.Load()
+	if err != nil {
+		os.Exit(0)
 	}
-	
-	trackerFile := paths.Runtime() + "/hoopoo/kbd-brightness-tracker"
-	
-	// Save initial brightness
-	if err := polling.SaveInitialBrightness(brightnessFile, trackerFile); err != nil {
-		// Non-fatal
+
+	if cfg.TrackerType != "polling" {
+		os.Exit(0)
 	}
-	
-	// Read last saved value
-	lastValue := 0
-	if data, err := os.ReadFile(trackerFile); err == nil {
-		fmt.Sscanf(string(data), "%d", &lastValue)
-	}
-	
-	// Create single ticker (reuse instead of sleep loop)
+
+	trackerFile := keyboard.TrackerFile()
+
+	current, _ := keyboard.GetBrightness()
+	keyboard.WriteStateFile(trackerFile, current)
+	lastValue := current
+
 	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()
-	
-	// Pre-allocate buffer for reading (avoid repeated allocations)
+
 	for range ticker.C {
-		current, err := polling.ReadBrightness(brightnessFile)
+		current, err := keyboard.GetBrightness()
 		if err != nil {
 			continue
 		}
-		
-		// Skip if unchanged
+
 		if current == lastValue {
 			continue
 		}
-		
-		// Save new value
-		if err := polling.SaveBrightness(trackerFile, current); err == nil {
+
+		if err := keyboard.WriteStateFile(trackerFile, current); err == nil {
 			lastValue = current
 		}
 	}

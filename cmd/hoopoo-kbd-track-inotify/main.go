@@ -4,54 +4,45 @@
 package main
 
 import (
-	"fmt"
 	"os"
 
 	"github.com/fsnotify/fsnotify"
+	"hoopoo/pkg/backlight/config"
 	"hoopoo/pkg/backlight/keyboard"
-	"hoopoo/pkg/backlight/tracker/inotify"
-	"hoopoo/pkg/system/paths"
 )
 
 func main() {
-	// Find keyboard device
-	device, err := keyboard.FindKeyboardDevice()
+	cfg, err := config.Load()
 	if err != nil {
 		os.Exit(1)
 	}
-	
-	// Find hw_changed file
-	hwChangedFile, err := inotify.FindHwChangedFile()
+
+	if cfg.TrackerType != "inotify" || cfg.HwChangedPath == "" {
+		os.Exit(1)
+	}
+
+	trackerFile := keyboard.TrackerFile()
+
+	current, err := keyboard.GetBrightness()
 	if err != nil {
 		os.Exit(1)
 	}
-	
-	trackerFile := paths.Runtime() + "/hoopoo/kbd-brightness-tracker"
-	
-	// Save initial brightness
-	if err := inotify.SaveInitialBrightness(device, trackerFile); err != nil {
-		// Non-fatal
+
+	if err := keyboard.WriteStateFile(trackerFile, current); err != nil {
+		os.Exit(1)
 	}
-	
-	// Read last saved value
-	lastValue := 0
-	if data, err := os.ReadFile(trackerFile); err == nil {
-		fmt.Sscanf(string(data), "%d", &lastValue)
-	}
-	
-	// Create fsnotify watcher
+	lastValue := current
+
 	watcher, err := fsnotify.NewWatcher()
 	if err != nil {
 		os.Exit(1)
 	}
 	defer watcher.Close()
-	
-	// Watch hw_changed file
-	if err := watcher.Add(hwChangedFile); err != nil {
+
+	if err := watcher.Add(cfg.HwChangedPath); err != nil {
 		os.Exit(1)
 	}
-	
-	// Event loop
+
 	for {
 		select {
 		case event, ok := <-watcher.Events:
@@ -59,19 +50,16 @@ func main() {
 				return
 			}
 			if event.Op&fsnotify.Write == fsnotify.Write {
-				// Read current brightness
-				current, err := inotify.ReadBrightness(device)
+				current, err := keyboard.GetBrightness()
 				if err != nil {
 					continue
 				}
-				
-				// Skip if unchanged
+
 				if current == lastValue {
 					continue
 				}
-				
-				// Save new value
-				if err := inotify.SaveBrightness(trackerFile, current); err == nil {
+
+				if err := keyboard.WriteStateFile(trackerFile, current); err == nil {
 					lastValue = current
 				}
 			}
@@ -79,7 +67,6 @@ func main() {
 			if !ok {
 				return
 			}
-			// Log error but continue
 			_ = err
 		}
 	}
