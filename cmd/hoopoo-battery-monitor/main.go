@@ -58,4 +58,6 @@ func sendNotification(level int) {
     "--sound=/usr/share/sounds/freedesktop/stereo/suspend-error.oga",
   )
   cmd.Run()
+  
+  exec.Command("hoopoo", "hook", "battery-low", fmt.Sprintf("%d", level)).Run()
 }
