@@ -44,11 +44,19 @@ func main() {
 		os.Exit(0)
 	}
 
-	// Build display list (command → package)
+	// Find longest command name for alignment
+	maxLen := 0
+	for cmd := range wrappers {
+		if len(cmd) > maxLen {
+			maxLen = len(cmd)
+		}
+	}
+
+	// Build display list with aligned arrows
 	var displayNames []string
 	for cmd, pkg := range wrappers {
 		if pkg != "" {
-			displayNames = append(displayNames, fmt.Sprintf("%s  →  %s", cmd, pkg))
+			displayNames = append(displayNames, fmt.Sprintf("%-*s  →  %s", maxLen, cmd, pkg))
 		} else {
 			displayNames = append(displayNames, cmd)
 		}
