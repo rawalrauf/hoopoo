@@ -146,9 +146,9 @@ func isOnline() bool {
 }
 
 func uploadLog(logFile string) {
-	fmt.Println("Uploading debug log to logs.hoopoo.dev...")
+	fmt.Println("Uploading debug log to logs.hoopoo.net...")
 	
-	cmd := exec.Command("curl", "-sf", "-F", "file=@"+logFile, "https://logs.hoopoo.dev/")
+	cmd := exec.Command("curl", "-sf", "-F", "file=@"+logFile, "https://logs.hoopoo.net/")
 	out, err := cmd.Output()
 	
 	if err != nil || len(out) == 0 {
