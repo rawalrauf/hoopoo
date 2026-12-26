@@ -67,7 +67,11 @@ func main() {
 	case "Upload log":
 		uploadLog(logFile)
 	case "View log":
-		exec.Command("less", logFile).Run()
+		cmd := exec.Command("less", "-f", logFile)
+		cmd.Stdin = os.Stdin
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		cmd.Run()
 	case "Save in current directory":
 		saveLog(logFile)
 	}
@@ -87,7 +91,7 @@ func generateDebugLog(noSudo bool) string {
 	buf.WriteString("=========================================\n")
 	buf.WriteString("SYSTEM INFORMATION\n")
 	buf.WriteString("=========================================\n")
-	buf.WriteString(runCmd("inxi", "-Farz"))
+	buf.WriteString(runCmd("inxi", "-Farz", "--color", "0"))
 	buf.WriteString("\n")
 
 	buf.WriteString("=========================================\n")
@@ -149,10 +153,18 @@ func uploadLog(logFile string) {
 	fmt.Println("Uploading debug log to logs.hoopoo.net...")
 	
 	cmd := exec.Command("curl", "-sf", "-F", "file=@"+logFile, "https://logs.hoopoo.net/")
-	out, err := cmd.Output()
+	out, err := cmd.CombinedOutput()
 	
-	if err != nil || len(out) == 0 {
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "Error: Failed to upload log file")
+		if len(out) > 0 {
+			fmt.Fprintf(os.Stderr, "curl error: %s\n", string(out))
+		}
+		os.Exit(1)
+	}
+	
+	if len(out) == 0 {
+		fmt.Fprintln(os.Stderr, "Error: Upload returned no URL")
 		os.Exit(1)
 	}
 
