@@ -12,7 +12,6 @@
   ],
   "modules-center": [
     "clock",
-    "custom/weather",
     "custom/update",
     "custom/voxtype",
     "custom/screenrecording-indicator",
@@ -145,13 +144,6 @@
     "signal": 11,
     "return-type": "json",
     "interval": 1
-  },
-  "custom/weather": {
-    "exec": "$HOOPOO_PATH/default/waybar/weather.sh",
-    "return-type": "json",
-    "interval": 60,
-    "tooltip": false,
-    "on-click": "notify-send -u low \"$(hoopoo-weather-status)\""
   },
   "custom/update": {
     "format": "",
