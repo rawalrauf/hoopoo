@@ -56,7 +56,7 @@ func main() {
 	var displayNames []string
 	for cmd, pkg := range wrappers {
 		if pkg != "" {
-			displayNames = append(displayNames, fmt.Sprintf("%-*s  →  %s", maxLen, cmd, pkg))
+			displayNames = append(displayNames, fmt.Sprintf("%-*s    →    %s", maxLen, cmd, pkg))
 		} else {
 			displayNames = append(displayNames, cmd)
 		}
