@@ -13,7 +13,6 @@ import (
   "hoopoo/pkg/font"
   "hoopoo/pkg/hardware"
   "hoopoo/pkg/niri"
-  "hoopoo/pkg/system/channels"
   "hoopoo/pkg/system/power"
   "hoopoo/pkg/system/process"
   "hoopoo/pkg/terminal"
@@ -189,11 +188,6 @@ func GetCurrentMonitorTransform(output string) string {
   }
   
   return transform
-}
-
-// GetCurrentUpdateChannel returns the update channel (stable/dev)
-func GetCurrentUpdateChannel() string {
-  return channels.GetCurrentChannel()
 }
 
 // IsSuspendDisabled checks if suspend is disabled
