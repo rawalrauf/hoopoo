@@ -12,7 +12,6 @@ import (
   "os/exec"
 
   "hoopoo/pkg/font"
-  "hoopoo/pkg/system/hooks"
   "hoopoo/pkg/system/process"
 )
 
@@ -44,5 +43,5 @@ func main() {
   }
 
   // Run hook
-  hooks.Run("font-set", fontName)
+  exec.Command("hoopoo", "hook", "font-set", fontName).Run()
 }
