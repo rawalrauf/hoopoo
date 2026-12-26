@@ -108,7 +108,7 @@ This copies `~/.local/share/hoopoo/config/hypr/hyprlock.conf` to `~/.config/hypr
 
 # Migrations
 
-To create a new migration, run `hoopoo-dev-add-migration --no-edit`. This creates a migration file named after the unix timestamp of the last commit.
+To create a new migration, run `hoopoo-dev-add-migration --no-edit [description]`. This creates a migration file in `migrations/` named after the unix timestamp of the last commit, with an optional description slug and a numeric suffix if needed to avoid collisions.
 
 New migration format:
 - File permissions must be `0644` (`-rw-r--r--`); migrations are sourced, not executed directly
