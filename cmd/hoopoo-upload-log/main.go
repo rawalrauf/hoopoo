@@ -1,5 +1,5 @@
 // hoopoo:summary=Upload logs to logs.hoopoo.net.
-// hoopoo:args=<install|this-boot|last-boot|installed|system-info>
+// hoopoo:args=[install|this-boot|last-boot|installed|system-info]
 // hoopoo:hidden=true
 
 package main
