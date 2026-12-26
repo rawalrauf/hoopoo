@@ -42,6 +42,13 @@ func main() {
 		os.Exit(1)
 	}
 
+	// Refresh package mirrors based on branch
+	repo := getRepoForBranch(branch)
+	if err := refreshMirrors(repo); err != nil {
+		fmt.Fprintf(os.Stderr, "error: failed to refresh mirrors: %v\n", err)
+		os.Exit(1)
+	}
+
 	// Reapply stash if we made one
 	if stashed {
 		if err := popStash(hoopooPath); err != nil {
@@ -83,4 +90,19 @@ func popStash(repoPath string) error {
 		return fmt.Errorf("conflicts")
 	}
 	return err
+}
+
+func getRepoForBranch(branch string) string {
+	switch branch {
+	case "master", "main":
+		return "stable"
+	case "dev":
+		return "edge"
+	default:
+		return "stable"
+	}
+}
+
+func refreshMirrors(repo string) error {
+	return exec.Command("hoopoo", "refresh", "pacman", repo).Run()
 }
