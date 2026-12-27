@@ -1,5 +1,4 @@
 #include "commands.h"
-#include "daemon/daemon.h"
 #include "dialogs/confirm/confirm.h"
 #include "overlays/webcam/webcam.h"
 #include "overlays/hibernation/hibernation.h"
@@ -10,7 +9,6 @@
 // Command table - add new commands here
 // Each entry: {command-name, handler-function, description}
 const Command COMMANDS[] = {
-  {"daemon", runDaemon, "Qt/QML preload daemon for fast overlay launches"},
   {"confirm", runConfirmDialog, "Show confirmation dialog with optional progress bar"},
   {"webcam", runWebcam, "Webcam overlay for screen recording"},
   {"hibernation", runHibernation, "Show hibernation overlay"},
