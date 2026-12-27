@@ -315,7 +315,7 @@ Window {
                     Layout.fillWidth: true
                     Layout.leftMargin: 22
                     Layout.rightMargin: 22
-                    Layout.preferredHeight: 3
+                    Layout.preferredHeight: 2.5
                     color: root.borderColor
                 }
 
