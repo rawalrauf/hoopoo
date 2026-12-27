@@ -1,6 +1,6 @@
-package cmd_update_aur_pkgs
-
 // hoopoo:summary=Update AUR packages if any are installed.
+
+package cmd_update_aur_pkgs
 
 import (
 	"fmt"

@@ -1,7 +1,7 @@
-package cmd_tui_install
-
 // hoopoo:summary=Create a desktop launcher for a terminal UI app.
 // hoopoo:args=[name command window-style icon-url]
+
+package cmd_tui_install
 
 import (
   "fmt"

@@ -1,7 +1,7 @@
-package cmd_drive_select
-
 // hoopoo:summary=Select a drive from a list with info that includes space and brand. Used by hoopoo-drive-password.
 // hoopoo:args=[drives...]
+
+package cmd_drive_select
 
 import (
 	"fmt"

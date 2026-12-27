@@ -1,7 +1,7 @@
-package cmd_pkg_remove
-
 // hoopoo:summary=Show a fuzzy-finder TUI for picking installed packages to remove.
 // hoopoo:requires-sudo=true
+
+package cmd_pkg_remove
 
 import (
   "bytes"

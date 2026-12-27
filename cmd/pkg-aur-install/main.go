@@ -1,7 +1,7 @@
-package cmd_pkg_aur_install
-
 // hoopoo:summary=Show a fuzzy-finder TUI for picking new AUR packages to install.
 // hoopoo:requires-sudo=true
+
+package cmd_pkg_aur_install
 
 import (
   "bytes"

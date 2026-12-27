@@ -1,7 +1,7 @@
-package cmd_setup_security_fingerprint
-
 // hoopoo:summary=Set up fingerprint authentication for sudo, polkit, and lock screen.
 // hoopoo:requires-sudo=true
+
+package cmd_setup_security_fingerprint
 
 import (
   "fmt"

@@ -1,7 +1,14 @@
 Usage:
-  hoopoo share
+  hoopoo share <clipboard|file|folder> [path...]
 
-Run the share command
+Share clipboard, files, or folders with LocalSend
+
+Arguments:
+  <clipboard|file|folder> [path...]
+
+Examples:
+  hoopoo share clipboard
+  hoopoo share file ~/Downloads/example.txt
 
 Binary:
   hoopoo-share

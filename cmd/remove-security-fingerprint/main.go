@@ -1,7 +1,7 @@
-package cmd_remove_security_fingerprint
-
 // hoopoo:summary=Remove fingerprint authentication from sudo, polkit, and lock screen.
 // hoopoo:requires-sudo=true
+
+package cmd_remove_security_fingerprint
 
 import (
 	"fmt"

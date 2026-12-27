@@ -1,7 +1,7 @@
-package cmd_pkg_install
-
 // hoopoo:summary=Show a fuzzy-finder TUI for picking new Arch and OPR packages to install.
 // hoopoo:requires-sudo=true
+
+package cmd_pkg_install
 
 import (
   "bytes"

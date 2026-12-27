@@ -1,7 +1,7 @@
-package cmd_update_firmware
-
 // hoopoo:summary=Update system firmware using fwupd.
 // hoopoo:requires-sudo=true
+
+package cmd_update_firmware
 
 import (
 	"fmt"

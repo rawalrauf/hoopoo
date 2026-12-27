@@ -1,6 +1,6 @@
-package cmd_install_helix
-
 // hoopoo:summary=Install Helix and configure it to use the current Hoopoo theme.
+
+package cmd_install_helix
 
 import (
 	"fmt"

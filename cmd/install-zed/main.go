@@ -1,6 +1,6 @@
-package cmd_install_zed
-
 // hoopoo:summary=Install Zed Editor and configure it with the current Hoopoo theme.
+
+package cmd_install_zed
 
 import (
 	"fmt"

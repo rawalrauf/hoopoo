@@ -1,7 +1,7 @@
-package cmd_remove_security_fido2
-
 // hoopoo:summary=Remove FIDO2 authentication from sudo and polkit.
 // hoopoo:requires-sudo=true
+
+package cmd_remove_security_fido2
 
 import (
 	"fmt"

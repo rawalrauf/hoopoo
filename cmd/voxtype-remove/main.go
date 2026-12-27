@@ -1,7 +1,7 @@
-package cmd_voxtype_remove
-
 // hoopoo:summary=Remove Voxtype dictation and its configuration.
 // hoopoo:requires-sudo=true
+
+package cmd_voxtype_remove
 
 import (
 	"fmt"

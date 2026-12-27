@@ -1,7 +1,7 @@
-package cmd_voxtype_install
-
 // hoopoo:summary=Install and configure Voxtype dictation.
 // hoopoo:requires-sudo=true
+
+package cmd_voxtype_install
 
 import (
 	"fmt"

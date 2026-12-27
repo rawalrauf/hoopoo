@@ -1,3 +1,9 @@
+// hoopoo:summary=Start or stop screen recording
+// hoopoo:group=capture
+// hoopoo:args=[--with-desktop-audio] [--with-microphone-audio] [--with-webcam] [--webcam-device=<device>] [--resolution=<size>] [--stop-recording]
+// hoopoo:examples=hoopoo screenrecord | hoopoo capture screenrecording --with-desktop-audio
+// hoopoo:aliases=hoopoo screenrecord
+
 package cmd_capture_screenrecording
 
 import (
@@ -10,12 +16,6 @@ import (
   "hoopoo/pkg/media/video"
   "hoopoo/pkg/system/process"
 )
-
-// hoopoo:summary=Start or stop screen recording
-// hoopoo:group=capture
-// hoopoo:args=[--with-desktop-audio] [--with-microphone-audio] [--with-webcam] [--webcam-device=<device>] [--resolution=<size>] [--stop-recording]
-// hoopoo:examples=hoopoo screenrecord | hoopoo capture screenrecording --with-desktop-audio
-// hoopoo:aliases=hoopoo screenrecord
 
 func Run(argv []string) {
   // Get output directory

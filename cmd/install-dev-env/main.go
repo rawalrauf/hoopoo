@@ -1,10 +1,10 @@
-package cmd_install_dev_env
-
 // hoopoo:summary=Install a supported development environment.
 // hoopoo:name=dev-env
 // hoopoo:args=<ruby|node|bun|deno|go|laravel|symfony|php|python|elixir|rust|java|kotlin|zig|ocaml|dotnet|clojure|scala|typescript|dart|clang>
 // hoopoo:examples=hoopoo install dev-env ruby | hoopoo install dev-env node | hoopoo install dev-env clang
 // hoopoo:requires-sudo=true
+
+package cmd_install_dev_env
 
 import (
 	"fmt"

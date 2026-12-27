@@ -1,3 +1,7 @@
+// hoopoo:summary=Pick a color from the screen and copy hex to clipboard
+// hoopoo:group=capture
+// hoopoo:examples=hoopoo capture color
+
 package cmd_capture_color
 
 import (
@@ -5,10 +9,6 @@ import (
   "os/exec"
   "strings"
 )
-
-// hoopoo:summary=Pick a color from the screen and copy hex to clipboard
-// hoopoo:group=capture
-// hoopoo:examples=hoopoo capture color
 
 func Run(argv []string) {
   // Use niri's built-in color picker

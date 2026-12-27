@@ -1,3 +1,22 @@
+=== hoopoo screenrecord (hoopoo-capture-screenrecording) ===
+Usage:
+  hoopoo capture screenrecording [--with-desktop-audio] [--with-microphone-audio] [--with-webcam] [--webcam-device=<device>] [--resolution=<size>] [--stop-recording]
+
+Start or stop screen recording
+
+Arguments:
+  [--with-desktop-audio] [--with-microphone-audio] [--with-webcam] [--webcam-device=<device>] [--resolution=<size>] [--stop-recording]
+
+Examples:
+  hoopoo screenrecord
+  hoopoo capture screenrecording --with-desktop-audio
+
+Aliases:
+  hoopoo screenrecord
+
+Binary:
+  hoopoo-capture-screenrecording
+--- exit 0 ---
 === hoopoo screenshot (hoopoo-capture-screenshot) ===
 Usage:
   hoopoo capture screenshot [smart|region|window|fullscreen] [--editor=<name>]
@@ -32,4 +51,36 @@ Aliases:
 
 Binary:
   hoopoo-system-logout
+--- exit 0 ---
+=== hoopoo reboot (hoopoo-system-reboot) ===
+Usage:
+  hoopoo system reboot
+
+Reboot after closing application windows.
+
+Examples:
+  hoopoo reboot
+  hoopoo system reboot
+
+Aliases:
+  hoopoo reboot
+
+Binary:
+  hoopoo-system-reboot
+--- exit 0 ---
+=== hoopoo shutdown (hoopoo-system-shutdown) ===
+Usage:
+  hoopoo system shutdown
+
+Shut down after closing application windows.
+
+Examples:
+  hoopoo shutdown
+  hoopoo system shutdown
+
+Aliases:
+  hoopoo shutdown
+
+Binary:
+  hoopoo-system-shutdown
 --- exit 0 ---

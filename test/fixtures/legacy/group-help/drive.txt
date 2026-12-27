@@ -1,5 +1,5 @@
 Drive commands — Drive selection and encryption:
-  hoopoo drive info      Run the drive info command
-  hoopoo drive password  Run the drive password command
-  hoopoo drive select    Run the drive select command
+  hoopoo drive info <drive>        Print drive information such as size, model, and mount details.
+  hoopoo drive password            Change encryption password for LUKS-encrypted drive.
+  hoopoo drive select [drives...]  Select a drive from a list with info that includes space and brand. Used by hoopoo-drive-password.
 --- exit 0 ---

@@ -1,3 +1,5 @@
+// hoopoo:summary=Toggle notification do-not-disturb mode
+
 package cmd_toggle_notification_silencing
 
 import (
@@ -6,8 +8,6 @@ import (
   
   "hoopoo/pkg/system/process"
 )
-
-// hoopoo:summary=Toggle notification do-not-disturb mode
 
 func Run(argv []string) {
   // Toggle do-not-disturb mode

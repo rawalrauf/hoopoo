@@ -10,7 +10,7 @@ Niri commands — Niri window, monitor, and toggle controls:
   hoopoo niri toggle disabled <flag-name>                                                                      Check if a niri toggle flag is currently disabled.
   hoopoo niri toggle enabled <flag-name>                                                                       Check if a niri toggle flag is currently enabled.
   hoopoo niri window close all                                                                                 Close all open windows
-  hoopoo niri window floating toggle                                                                           Run the niri window floating toggle command
+  hoopoo niri window floating toggle                                                                           Toggle between scrolling and floating window layouts.
   hoopoo niri window gaps toggle                                                                               Toggle window gaps on/off in niri
   hoopoo niri window roundcorners toggle                                                                       Toggle window round corners on/off in niri
   hoopoo niri window transparency toggle                                                                       Toggle window transparency on/off in niri

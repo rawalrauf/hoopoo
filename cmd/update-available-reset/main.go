@@ -1,6 +1,6 @@
-package cmd_update_available_reset
-
 // hoopoo:summary=Ensure Waybar icon offering the available update is removed.
+
+package cmd_update_available_reset
 
 import (
 	"hoopoo/pkg/system/process"

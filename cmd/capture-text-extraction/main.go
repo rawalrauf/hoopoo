@@ -1,3 +1,7 @@
+// hoopoo:summary=Extract text from a screenshot region with OCR
+// hoopoo:group=capture
+// hoopoo:examples=hoopoo capture text extraction
+
 package cmd_capture_text_extraction
 
 import (
@@ -6,10 +10,6 @@ import (
   "os/exec"
   "strings"
 )
-
-// hoopoo:summary=Extract text from a screenshot region with OCR
-// hoopoo:group=capture
-// hoopoo:examples=hoopoo capture text extraction
 
 func Run(argv []string) {
   // Get selection region with slurp

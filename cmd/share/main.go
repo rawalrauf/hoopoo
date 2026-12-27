@@ -1,3 +1,9 @@
+// hoopoo:summary=Share clipboard, files, or folders with LocalSend
+// hoopoo:group=share
+// hoopoo:name=
+// hoopoo:args=<clipboard|file|folder> [path...]
+// hoopoo:examples=hoopoo share clipboard | hoopoo share file ~/Downloads/example.txt
+
 package cmd_share
 
 import (
@@ -6,12 +12,6 @@ import (
   "os/exec"
   "strings"
 )
-
-// hoopoo:summary=Share clipboard, files, or folders with LocalSend
-// hoopoo:group=share
-// hoopoo:name=
-// hoopoo:args=<clipboard|file|folder> [path...]
-// hoopoo:examples=hoopoo share clipboard | hoopoo share file ~/Downloads/example.txt
 
 func Run(argv []string) {
   if (len(argv)+1) < 2 {

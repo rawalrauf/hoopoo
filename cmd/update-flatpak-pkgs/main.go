@@ -1,6 +1,6 @@
-package cmd_update_flatpak_pkgs
-
 // hoopoo:summary=Update Flatpak packages.
+
+package cmd_update_flatpak_pkgs
 
 import (
 	"fmt"

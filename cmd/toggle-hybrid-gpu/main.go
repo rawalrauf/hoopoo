@@ -1,3 +1,6 @@
+// hoopoo:summary=Toggle dedicated vs integrated GPU mode via supergfxd (for hybrid gpu laptops)
+// hoopoo:requires-sudo=true
+
 package cmd_toggle_hybrid_gpu
 
 import (
@@ -8,9 +11,6 @@ import (
   
   "hoopoo/pkg/system/paths"
 )
-
-// hoopoo:summary=Toggle dedicated vs integrated GPU mode via supergfxd (for hybrid gpu laptops)
-// hoopoo:requires-sudo=true
 
 const supergfxdConfig = `{
   "mode": "Hybrid",

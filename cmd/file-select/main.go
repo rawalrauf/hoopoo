@@ -1,3 +1,7 @@
+// hoopoo:summary=Pick files with the desktop file chooser
+// hoopoo:args=[--title <title>] [--multiple] [--directory] [--extensions "<ext ext...>"]
+// hoopoo:examples=hoopoo file select --title "Send with LocalSend" --multiple | hoopoo file select --title "Pick image" --extensions "png svg" | hoopoo file select --title "Share folder" --directory
+
 package cmd_file_select
 
 import (
@@ -8,10 +12,6 @@ import (
   
   "hoopoo/pkg/portal"
 )
-
-// hoopoo:summary=Pick files with the desktop file chooser
-// hoopoo:args=[--title <title>] [--multiple] [--directory] [--extensions "<ext ext...>"]
-// hoopoo:examples=hoopoo file select --title "Send with LocalSend" --multiple | hoopoo file select --title "Pick image" --extensions "png svg" | hoopoo file select --title "Share folder" --directory
 
 func Run(argv []string) {
   opts := portal.FileSelectOptions{}

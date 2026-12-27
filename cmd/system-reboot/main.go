@@ -1,3 +1,7 @@
+// hoopoo:summary=Reboot after closing application windows.
+// hoopoo:examples=hoopoo reboot | hoopoo system reboot
+// hoopoo:aliases=hoopoo reboot
+
 package cmd_system_reboot
 
 import (
@@ -5,10 +9,6 @@ import (
 	"syscall"
 	"time"
 )
-
-// hoopoo:summary=Reboot after closing application windows.
-// hoopoo:examples=hoopoo reboot | hoopoo system reboot
-// hoopoo:aliases=hoopoo reboot
 
 func Run(argv []string) {
 	exec.Command("hoopoo", "state", "clear", "re*-required").Run()

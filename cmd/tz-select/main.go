@@ -1,7 +1,7 @@
-package cmd_tz_select
-
 // hoopoo:summary=Select and set the system timezone.
 // hoopoo:requires-sudo=true
+
+package cmd_tz_select
 
 import (
 	"fmt"

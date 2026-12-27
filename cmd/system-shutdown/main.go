@@ -1,3 +1,7 @@
+// hoopoo:summary=Shut down after closing application windows.
+// hoopoo:examples=hoopoo shutdown | hoopoo system shutdown
+// hoopoo:aliases=hoopoo shutdown
+
 package cmd_system_shutdown
 
 import (
@@ -5,10 +9,6 @@ import (
 	"syscall"
 	"time"
 )
-
-// hoopoo:summary=Shut down after closing application windows.
-// hoopoo:examples=hoopoo shutdown | hoopoo system shutdown
-// hoopoo:aliases=hoopoo shutdown
 
 func Run(argv []string) {
 	exec.Command("hoopoo", "state", "clear", "re*-required").Run()

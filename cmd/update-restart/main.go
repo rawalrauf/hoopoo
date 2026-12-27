@@ -1,6 +1,6 @@
-package cmd_update_restart
-
 // hoopoo:summary=Prompt for required reboot or service restarts after updates.
+
+package cmd_update_restart
 
 import (
 	"fmt"

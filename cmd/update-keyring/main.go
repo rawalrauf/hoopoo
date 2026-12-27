@@ -1,7 +1,7 @@
-package cmd_update_keyring
-
 // hoopoo:summary=Ensure the Hoopoo and Arch keyring packages are installed and populated.
 // hoopoo:requires-sudo=true
+
+package cmd_update_keyring
 
 import (
 	"fmt"

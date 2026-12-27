@@ -1,3 +1,5 @@
+// hoopoo:summary=Toggle between scrolling and floating window layouts.
+
 package cmd_niri_window_floating_toggle
 
 import (

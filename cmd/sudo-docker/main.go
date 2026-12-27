@@ -1,9 +1,9 @@
-package cmd_sudo_docker
-
 // hoopoo:summary=Succeed when Docker needs sudo, fail when it can be used directly.
 // hoopoo:args=[--configured]
 // hoopoo:examples=hoopoo sudo docker && echo "needs sudo" | hoopoo sudo docker --configured
 // hoopoo:hidden=true
+
+package cmd_sudo_docker
 
 import (
 	"os"

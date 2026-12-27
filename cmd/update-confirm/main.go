@@ -1,6 +1,6 @@
-package cmd_update_confirm
-
 // hoopoo:summary=Prompt for confirmation before starting an update.
+
+package cmd_update_confirm
 
 import (
 	"fmt"

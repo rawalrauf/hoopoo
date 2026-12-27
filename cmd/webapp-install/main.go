@@ -1,7 +1,7 @@
-package cmd_webapp_install
-
 // hoopoo:summary=Create a desktop launcher for a web app.
 // hoopoo:args=[name url icon [custom-exec] [mime-types]]
+
+package cmd_webapp_install
 
 import (
   "fmt"

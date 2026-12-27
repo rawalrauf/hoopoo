@@ -1,7 +1,7 @@
-package cmd_update_orphan_pkgs
-
 // hoopoo:summary=Remove orphaned system packages after updates.
 // hoopoo:requires-sudo=true
+
+package cmd_update_orphan_pkgs
 
 import (
 	"fmt"

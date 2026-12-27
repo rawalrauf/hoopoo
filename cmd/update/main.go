@@ -1,9 +1,9 @@
-package cmd_update
-
 // hoopoo:summary=Update Hoopoo and system packages.
 // hoopoo:args=[-y]
 // hoopoo:examples=hoopoo update | hoopoo update -y
 // hoopoo:requires-sudo=true
+
+package cmd_update
 
 import (
 	"fmt"

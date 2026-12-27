@@ -1,7 +1,7 @@
-package cmd_update_time
-
 // hoopoo:summary=Restart system time synchronization.
 // hoopoo:requires-sudo=true
+
+package cmd_update_time
 
 import (
 	"fmt"

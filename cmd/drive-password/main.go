@@ -1,7 +1,7 @@
-package cmd_drive_password
-
 // hoopoo:summary=Change encryption password for LUKS-encrypted drive.
 // hoopoo:requires-sudo=true
+
+package cmd_drive_password
 
 import (
 	"fmt"

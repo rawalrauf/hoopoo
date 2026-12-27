@@ -1,8 +1,8 @@
-package cmd_setup_dns
-
 // hoopoo:summary=Configure the system DNS provider.
 // hoopoo:args=[Cloudflare|Google|DHCP|Custom]
 // hoopoo:requires-sudo=true
+
+package cmd_setup_dns
 
 import (
   "fmt"

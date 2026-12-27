@@ -1,26 +1,33 @@
 Usage:
-  hoopoo update
+  hoopoo update [-y]
 
-Run the update command
+Update Hoopoo and system packages.
+
+Arguments:
+  [-y]
+
+Examples:
+  hoopoo update
+  hoopoo update -y
 
 Binary:
   hoopoo-update
 
 Related commands:
-  hoopoo update analyze logs     Run the update analyze logs command
-  hoopoo update aur pkgs         Run the update aur pkgs command
+  hoopoo update analyze logs     Check the update log for known failure conditions.
+  hoopoo update aur pkgs         Update AUR packages if any are installed.
   hoopoo update available        Check if a Hoopoo update is available.
-  hoopoo update available reset  Run the update available reset command
+  hoopoo update available reset  Ensure Waybar icon offering the available update is removed.
   hoopoo update branch <branch>  Switch Hoopoo branches and update from the selected branch.
-  hoopoo update confirm          Run the update confirm command
-  hoopoo update firmware         Run the update firmware command
-  hoopoo update flatpak pkgs     Run the update flatpak pkgs command
-  hoopoo update git              Run the update git command
-  hoopoo update keyring          Run the update keyring command
-  hoopoo update mirrors          Run the update mirrors command
-  hoopoo update orphan pkgs      Run the update orphan pkgs command
-  hoopoo update perform          Run the update perform command
-  hoopoo update restart          Run the update restart command
-  hoopoo update system pkgs      Run the update system pkgs command
-  hoopoo update time             Run the update time command
+  hoopoo update confirm          Prompt for confirmation before starting an update.
+  hoopoo update firmware         Update system firmware using fwupd.
+  hoopoo update flatpak pkgs     Update Flatpak packages.
+  hoopoo update git              Pull the latest Hoopoo git changes.
+  hoopoo update keyring          Ensure the Hoopoo and Arch keyring packages are installed and populated.
+  hoopoo update mirrors          Update pacman mirror list with fastest mirrors.
+  hoopoo update orphan pkgs      Remove orphaned system packages after updates.
+  hoopoo update perform          Run the full Hoopoo update pipeline.
+  hoopoo update restart          Prompt for required reboot or service restarts after updates.
+  hoopoo update system pkgs      Update system packages with pacman.
+  hoopoo update time             Restart system time synchronization.
 --- exit 0 ---

@@ -1,7 +1,7 @@
-package cmd_update_mirrors
-
 // hoopoo:summary=Update pacman mirror list with fastest mirrors.
 // hoopoo:requires-sudo=true
+
+package cmd_update_mirrors
 
 import (
 	"fmt"

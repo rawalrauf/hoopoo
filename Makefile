@@ -1,4 +1,4 @@
-.PHONY: all go qt clean install test bench
+.PHONY: all go qt clean install test fixtures
 
 # Build directory
 BUILD_DIR = $(HOME)/.local/share/hoopoo-build
@@ -28,8 +28,7 @@ clean:
 	@echo "  Removed $(BUILD_DIR)"
 
 # Install binaries to ~/.local/share/hoopoo/bin/ (no sudo needed)
-# Only copies from build dir, doesn't rebuild
-install:
+install: all
 	@echo "Installing binaries to ~/.local/share/hoopoo/bin/..."
 	@mkdir -p ~/.local/share/hoopoo/bin
 	@if [ -f "$(BUILD_DIR)/bin/hoopoo" ]; then \
@@ -40,6 +39,18 @@ install:
 			ln -sfn hoopoo ~/.local/share/hoopoo/bin/$$name; \
 		done; \
 		echo "  Installed command symlinks"; \
+		shims_space=$$(echo $$shims); \
+		for bin in ~/.local/share/hoopoo/bin/hoopoo-*; do \
+			[ -L "$$bin" ] || continue; \
+			name=$$(basename "$$bin"); \
+			case "$$name" in \
+				hoopoo-qt) continue ;; \
+			esac; \
+			case " $$shims_space " in \
+				*" $$name "*) ;; \
+				*) rm -f "$$bin"; echo "  Removed stale $$name";; \
+			esac; \
+		done; \
 	fi
 	@for bin in ~/.local/share/hoopoo/bin/hoopoo-*; do \
 		[ -e "$$bin" ] || [ -L "$$bin" ] || continue; \
@@ -55,25 +66,15 @@ install:
 	@if [ -f "$(BUILD_DIR)/bin/hoopoo-qt" ]; then \
 		install -m755 $(BUILD_DIR)/bin/hoopoo-qt ~/.local/share/hoopoo/bin/hoopoo-qt; \
 		echo "  Installed hoopoo-qt"; \
-	fi
-
-# Install only Qt binary (doesn't rebuild)
-install-qt:
-	@echo "Installing hoopoo-qt to ~/.local/share/hoopoo/bin/..."
-	@mkdir -p ~/.local/share/hoopoo/bin
-	@if [ -f "$(BUILD_DIR)/bin/hoopoo-qt" ]; then \
-		install -m755 $(BUILD_DIR)/bin/hoopoo-qt ~/.local/share/hoopoo/bin/hoopoo-qt; \
-		echo "  Installed hoopoo-qt"; \
 	else \
 		echo "  Error: $(BUILD_DIR)/bin/hoopoo-qt not found"; \
 		exit 1; \
 	fi
 
-# Run benchmarks
-bench:
-	@echo "Running benchmarks..."
-	@echo "Benchmark targets removed (stale battery commands cleaned up)"
-
 # Test the CLI
 test: go
 	@HOOPOO_BIN=$(BUILD_DIR)/bin/hoopoo bash test/hoopoo-cli-test.sh
+
+# Regenerate golden fixtures after adding or removing commands
+fixtures: go
+	@HOOPOO_BIN=$(BUILD_DIR)/bin/hoopoo UPDATE_FIXTURES=1 bash test/hoopoo-cli-test.sh

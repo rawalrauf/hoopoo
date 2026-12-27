@@ -1,7 +1,7 @@
-package cmd_sudo_keepalive
-
 // hoopoo:summary=Prompt for sudo once and keep the credential alive in the background.
 // hoopoo:requires-sudo=true
+
+package cmd_sudo_keepalive
 
 import (
 	"fmt"

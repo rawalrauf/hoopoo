@@ -1,3 +1,9 @@
+// hoopoo:group=transcode
+// hoopoo:name=
+// hoopoo:summary=Transcode pictures and videos for sharing
+// hoopoo:args=[input] [format] [resolution]
+// hoopoo:examples=hoopoo transcode|hoopoo transcode ~/Videos/demo.mov mp4 1080p|hoopoo transcode ~/Pictures/wallpaper.heic jpg medium
+
 package cmd_transcode
 
 import (
@@ -10,12 +16,6 @@ import (
   "hoopoo/pkg/media/transcode"
   "hoopoo/pkg/menu"
 )
-
-// hoopoo:group=transcode
-// hoopoo:name=
-// hoopoo:summary=Transcode pictures and videos for sharing
-// hoopoo:args=[input] [format] [resolution]
-// hoopoo:examples=hoopoo transcode|hoopoo transcode ~/Videos/demo.mov mp4 1080p|hoopoo transcode ~/Pictures/wallpaper.heic jpg medium
 
 func Run(argv []string) {
   var input, format, resolution string

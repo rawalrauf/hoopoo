@@ -1,3 +1,6 @@
+// hoopoo:summary=Add or remove an EFI boot entry for the Hoopoo UKI, allowing the system to boot directly
+// hoopoo:requires-sudo=true
+
 package cmd_config_direct_boot
 
 import (
@@ -10,9 +13,6 @@ import (
   "hoopoo/pkg/hardware/dmi"
   "hoopoo/pkg/toggle"
 )
-
-// hoopoo:summary=Add or remove an EFI boot entry for the Hoopoo UKI, allowing the system to boot directly
-// hoopoo:requires-sudo=true
 
 func Run(argv []string) {
   // Check if system is booted in UEFI mode

@@ -1,8 +1,8 @@
-package cmd_install_browser
-
 // hoopoo:summary=Install a supported browser.
 // hoopoo:args=<chrome|brave|brave-origin|edge|firefox|zen>
 // hoopoo:examples=hoopoo install browser firefox | hoopoo install browser brave
+
+package cmd_install_browser
 
 import (
 	"fmt"

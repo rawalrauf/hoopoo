@@ -1,7 +1,7 @@
-package cmd_drive_info
-
 // hoopoo:summary=Print drive information such as size, model, and mount details.
 // hoopoo:args=<drive>
+
+package cmd_drive_info
 
 import (
 	"fmt"

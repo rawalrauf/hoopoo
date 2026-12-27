@@ -1,4 +1,4 @@
 Webapp commands — Web app launchers:
-  hoopoo webapp install  Run the webapp install command
-  hoopoo webapp remove   Remove web app desktop launchers.
+  hoopoo webapp install [name url icon [custom-exec] [mime-types]]  Create a desktop launcher for a web app.
+  hoopoo webapp remove                                              Remove web app desktop launchers.
 --- exit 0 ---

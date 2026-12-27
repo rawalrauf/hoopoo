@@ -1,3 +1,7 @@
+// hoopoo:summary=Manage persistent state files for Hoopoo toggles and settings.
+// hoopoo:args=<set|clear> <state-name-or-pattern>
+// hoopoo:hidden=true
+
 package cmd_state
 
 import (
@@ -7,10 +11,6 @@ import (
 
 	"hoopoo/pkg/system/paths"
 )
-
-// hoopoo:summary=Manage persistent state files for Hoopoo toggles and settings.
-// hoopoo:args=<set|clear> <state-name-or-pattern>
-// hoopoo:hidden=true
 
 func Run(argv []string) {
 	if (len(argv)+1) < 3 {

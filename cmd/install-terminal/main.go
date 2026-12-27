@@ -1,8 +1,8 @@
-package cmd_install_terminal
-
 // hoopoo:summary=Install one of the approved terminals and set it as the default for Hoopoo (Super + Return etc).
 // hoopoo:args=<alacritty|foot|ghostty|kitty>
 // hoopoo:requires-sudo=true
+
+package cmd_install_terminal
 
 import (
 	"fmt"

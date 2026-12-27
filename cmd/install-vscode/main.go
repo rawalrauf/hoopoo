@@ -1,6 +1,6 @@
-package cmd_install_vscode
-
 // hoopoo:summary=Install VS Code and configure Hoopoo defaults for secrets, updates, and theme.
+
+package cmd_install_vscode
 
 import (
 	"fmt"

@@ -84,16 +84,29 @@ Binary:
 Usage:
   hoopoo capture color
 
-Run the capture color command
+Pick a color from the screen and copy hex to clipboard
+
+Examples:
+  hoopoo capture color
 
 Binary:
   hoopoo-capture-color
 --- exit 0 ---
 === hoopoo-capture-screenrecording ===
 Usage:
-  hoopoo capture screenrecording
+  hoopoo capture screenrecording [--with-desktop-audio] [--with-microphone-audio] [--with-webcam] [--webcam-device=<device>] [--resolution=<size>] [--stop-recording]
 
-Run the capture screenrecording command
+Start or stop screen recording
+
+Arguments:
+  [--with-desktop-audio] [--with-microphone-audio] [--with-webcam] [--webcam-device=<device>] [--resolution=<size>] [--stop-recording]
+
+Examples:
+  hoopoo screenrecord
+  hoopoo capture screenrecording --with-desktop-audio
+
+Aliases:
+  hoopoo screenrecord
 
 Binary:
   hoopoo-capture-screenrecording
@@ -121,7 +134,10 @@ Binary:
 Usage:
   hoopoo capture text extraction
 
-Run the capture text extraction command
+Extract text from a screenshot region with OCR
+
+Examples:
+  hoopoo capture text extraction
 
 Binary:
   hoopoo-capture-text-extraction
@@ -154,7 +170,7 @@ Binary:
 Usage:
   hoopoo config direct boot
 
-Run the config direct boot command
+Add or remove an EFI boot entry for the Hoopoo UKI, allowing the system to boot directly
 
 Binary:
   hoopoo-config-direct-boot
@@ -241,9 +257,12 @@ Binary:
 --- exit 0 ---
 === hoopoo-drive-info ===
 Usage:
-  hoopoo drive info
+  hoopoo drive info <drive>
 
-Run the drive info command
+Print drive information such as size, model, and mount details.
+
+Arguments:
+  <drive>
 
 Binary:
   hoopoo-drive-info
@@ -252,25 +271,36 @@ Binary:
 Usage:
   hoopoo drive password
 
-Run the drive password command
+Change encryption password for LUKS-encrypted drive.
 
 Binary:
   hoopoo-drive-password
 --- exit 0 ---
 === hoopoo-drive-select ===
 Usage:
-  hoopoo drive select
+  hoopoo drive select [drives...]
 
-Run the drive select command
+Select a drive from a list with info that includes space and brand. Used by hoopoo-drive-password.
+
+Arguments:
+  [drives...]
 
 Binary:
   hoopoo-drive-select
 --- exit 0 ---
 === hoopoo-file-select ===
 Usage:
-  hoopoo file select
+  hoopoo file select [--title <title>] [--multiple] [--directory] [--extensions "<ext ext...>"]
 
-Run the file select command
+Pick files with the desktop file chooser
+
+Arguments:
+  [--title <title>] [--multiple] [--directory] [--extensions "<ext ext...>"]
+
+Examples:
+  hoopoo file select --title "Send with LocalSend" --multiple
+  hoopoo file select --title "Pick image" --extensions "png svg"
+  hoopoo file select --title "Share folder" --directory
 
 Binary:
   hoopoo-file-select
@@ -534,9 +564,16 @@ Binary:
 --- exit 0 ---
 === hoopoo-install-browser ===
 Usage:
-  hoopoo install browser
+  hoopoo install browser <chrome|brave|brave-origin|edge|firefox|zen>
 
-Run the install browser command
+Install a supported browser.
+
+Arguments:
+  <chrome|brave|brave-origin|edge|firefox|zen>
+
+Examples:
+  hoopoo install browser firefox
+  hoopoo install browser brave
 
 Binary:
   hoopoo-install-browser
@@ -552,18 +589,32 @@ Binary:
 --- exit 0 ---
 === hoopoo-install-dev-env ===
 Usage:
-  hoopoo install dev env
+  hoopoo install dev-env <ruby|node|bun|deno|go|laravel|symfony|php|python|elixir|rust|java|kotlin|zig|ocaml|dotnet|clojure|scala|typescript|dart|clang>
 
-Run the install dev env command
+Install a supported development environment.
+
+Arguments:
+  <ruby|node|bun|deno|go|laravel|symfony|php|python|elixir|rust|java|kotlin|zig|ocaml|dotnet|clojure|scala|typescript|dart|clang>
+
+Examples:
+  hoopoo install dev-env ruby
+  hoopoo install dev-env node
+  hoopoo install dev-env clang
 
 Binary:
   hoopoo-install-dev-env
+
+Filename route:
+  hoopoo install dev env
 --- exit 0 ---
 === hoopoo-install-docker-dbs ===
 Usage:
-  hoopoo install docker dbs
+  hoopoo install docker dbs [database...] [--force]
 
-Run the install docker dbs command
+Install one of the supported databases in a Docker container with the suitable development options.
+
+Arguments:
+  [database...] [--force]
 
 Binary:
   hoopoo-install-docker-dbs
@@ -572,16 +623,19 @@ Binary:
 Usage:
   hoopoo install helix
 
-Run the install helix command
+Install Helix and configure it to use the current Hoopoo theme.
 
 Binary:
   hoopoo-install-helix
 --- exit 0 ---
 === hoopoo-install-terminal ===
 Usage:
-  hoopoo install terminal
+  hoopoo install terminal <alacritty|foot|ghostty|kitty>
 
-Run the install terminal command
+Install one of the approved terminals and set it as the default for Hoopoo (Super + Return etc).
+
+Arguments:
+  <alacritty|foot|ghostty|kitty>
 
 Binary:
   hoopoo-install-terminal
@@ -590,7 +644,7 @@ Binary:
 Usage:
   hoopoo install vscode
 
-Run the install vscode command
+Install VS Code and configure Hoopoo defaults for secrets, updates, and theme.
 
 Binary:
   hoopoo-install-vscode
@@ -599,7 +653,7 @@ Binary:
 Usage:
   hoopoo install zed
 
-Run the install zed command
+Install Zed Editor and configure it with the current Hoopoo theme.
 
 Binary:
   hoopoo-install-zed
@@ -651,15 +705,6 @@ Arguments:
 
 Binary:
   hoopoo-launch-browser
---- exit 0 ---
-=== hoopoo-launch-docker-tui ===
-Usage:
-  hoopoo launch docker tui
-
-Run the launch docker tui command
-
-Binary:
-  hoopoo-launch-docker-tui
 --- exit 0 ---
 === hoopoo-launch-editor ===
 Usage:
@@ -965,7 +1010,7 @@ Binary:
 Usage:
   hoopoo niri window floating toggle
 
-Run the niri window floating toggle command
+Toggle between scrolling and floating window layouts.
 
 Binary:
   hoopoo-niri-window-floating-toggle
@@ -1085,7 +1130,7 @@ Binary:
 Usage:
   hoopoo pkg aur install
 
-Run the pkg aur install command
+Show a fuzzy-finder TUI for picking new AUR packages to install.
 
 Binary:
   hoopoo-pkg-aur-install
@@ -1124,7 +1169,7 @@ Binary:
 Usage:
   hoopoo pkg install
 
-Run the pkg install command
+Show a fuzzy-finder TUI for picking new Arch and OPR packages to install.
 
 Binary:
   hoopoo-pkg-install
@@ -1157,7 +1202,7 @@ Binary:
 Usage:
   hoopoo pkg remove
 
-Run the pkg remove command
+Show a fuzzy-finder TUI for picking installed packages to remove.
 
 Binary:
   hoopoo-pkg-remove
@@ -1433,7 +1478,7 @@ Binary:
 Usage:
   hoopoo remove security fido2
 
-Run the remove security fido2 command
+Remove FIDO2 authentication from sudo and polkit.
 
 Binary:
   hoopoo-remove-security-fido2
@@ -1442,7 +1487,7 @@ Binary:
 Usage:
   hoopoo remove security fingerprint
 
-Run the remove security fingerprint command
+Remove fingerprint authentication from sudo, polkit, and lock screen.
 
 Binary:
   hoopoo-remove-security-fingerprint
@@ -1599,9 +1644,12 @@ Binary:
 --- exit 0 ---
 === hoopoo-setup-dns ===
 Usage:
-  hoopoo setup dns
+  hoopoo setup dns [Cloudflare|Google|DHCP|Custom]
 
-Run the setup dns command
+Configure the system DNS provider.
+
+Arguments:
+  [Cloudflare|Google|DHCP|Custom]
 
 Binary:
   hoopoo-setup-dns
@@ -1610,7 +1658,7 @@ Binary:
 Usage:
   hoopoo setup security fido2
 
-Run the setup security fido2 command
+Set up FIDO2 authentication for sudo and polkit.
 
 Binary:
   hoopoo-setup-security-fido2
@@ -1619,16 +1667,23 @@ Binary:
 Usage:
   hoopoo setup security fingerprint
 
-Run the setup security fingerprint command
+Set up fingerprint authentication for sudo, polkit, and lock screen.
 
 Binary:
   hoopoo-setup-security-fingerprint
 --- exit 0 ---
 === hoopoo-share ===
 Usage:
-  hoopoo share
+  hoopoo share <clipboard|file|folder> [path...]
 
-Run the share command
+Share clipboard, files, or folders with LocalSend
+
+Arguments:
+  <clipboard|file|folder> [path...]
+
+Examples:
+  hoopoo share clipboard
+  hoopoo share file ~/Downloads/example.txt
 
 Binary:
   hoopoo-share
@@ -1666,38 +1721,23 @@ Arguments:
 Binary:
   hoopoo-snapshot
 --- exit 0 ---
-=== hoopoo-state ===
-Usage:
-  hoopoo state
-
-Run the state command
-
-Binary:
-  hoopoo-state
---- exit 0 ---
-=== hoopoo-sudo-docker ===
-Usage:
-  hoopoo sudo docker
-
-Run the sudo docker command
-
-Binary:
-  hoopoo-sudo-docker
---- exit 0 ---
 === hoopoo-sudo-keepalive ===
 Usage:
   hoopoo sudo keepalive
 
-Run the sudo keepalive command
+Prompt for sudo once and keep the credential alive in the background.
 
 Binary:
   hoopoo-sudo-keepalive
 --- exit 0 ---
 === hoopoo-sudo-passwordless ===
 Usage:
-  hoopoo sudo passwordless
+  hoopoo sudo passwordless [MINUTES]
 
-Run the sudo passwordless command
+Toggle passwordless sudo for the current user
+
+Arguments:
+  [MINUTES]
 
 Binary:
   hoopoo-sudo-passwordless
@@ -1801,7 +1841,14 @@ Binary:
 Usage:
   hoopoo system reboot
 
-Run the system reboot command
+Reboot after closing application windows.
+
+Examples:
+  hoopoo reboot
+  hoopoo system reboot
+
+Aliases:
+  hoopoo reboot
 
 Binary:
   hoopoo-system-reboot
@@ -1810,7 +1857,14 @@ Binary:
 Usage:
   hoopoo system shutdown
 
-Run the system shutdown command
+Shut down after closing application windows.
+
+Examples:
+  hoopoo shutdown
+  hoopoo system shutdown
+
+Aliases:
+  hoopoo shutdown
 
 Binary:
   hoopoo-system-shutdown
@@ -2003,9 +2057,9 @@ Related commands:
   hoopoo toggle clear <flag-name>       Clear a hoopoo toggle flag (remove state file)
   hoopoo toggle disabled <flag-name>    Check if a hoopoo toggle flag is currently disabled
   hoopoo toggle enabled <flag-name>     Check if a toggle is enabled (flag file exists)
-  hoopoo toggle hybrid gpu              Run the toggle hybrid gpu command
-  hoopoo toggle idle                    Run the toggle idle command
-  hoopoo toggle notification silencing  Run the toggle notification silencing command
+  hoopoo toggle hybrid gpu              Toggle dedicated vs integrated GPU mode via supergfxd (for hybrid gpu laptops)
+  hoopoo toggle idle                    Toggle swayidle idle locking
+  hoopoo toggle notification silencing  Toggle notification do-not-disturb mode
   hoopoo toggle suspend                 Toggle suspend availability in the system menu
   hoopoo toggle touchpad                Toggle the touchpad on/off
   hoopoo toggle touchscreen             Toggle the touch functionality of the screen on/off
@@ -2053,7 +2107,7 @@ Binary:
 Usage:
   hoopoo toggle hybrid gpu
 
-Run the toggle hybrid gpu command
+Toggle dedicated vs integrated GPU mode via supergfxd (for hybrid gpu laptops)
 
 Binary:
   hoopoo-toggle-hybrid-gpu
@@ -2062,7 +2116,7 @@ Binary:
 Usage:
   hoopoo toggle idle
 
-Run the toggle idle command
+Toggle swayidle idle locking
 
 Binary:
   hoopoo-toggle-idle
@@ -2071,7 +2125,7 @@ Binary:
 Usage:
   hoopoo toggle notification silencing
 
-Run the toggle notification silencing command
+Toggle notification do-not-disturb mode
 
 Binary:
   hoopoo-toggle-notification-silencing
@@ -2141,18 +2195,29 @@ Binary:
 --- exit 0 ---
 === hoopoo-transcode ===
 Usage:
-  hoopoo transcode
+  hoopoo transcode [input] [format] [resolution]
 
-Run the transcode command
+Transcode pictures and videos for sharing
+
+Arguments:
+  [input] [format] [resolution]
+
+Examples:
+  hoopoo transcode
+  hoopoo transcode ~/Videos/demo.mov mp4 1080p
+  hoopoo transcode ~/Pictures/wallpaper.heic jpg medium
 
 Binary:
   hoopoo-transcode
 --- exit 0 ---
 === hoopoo-tui-install ===
 Usage:
-  hoopoo tui install
+  hoopoo tui install [name command window-style icon-url]
 
-Run the tui install command
+Create a desktop launcher for a terminal UI app.
+
+Arguments:
+  [name command window-style icon-url]
 
 Binary:
   hoopoo-tui-install
@@ -2170,43 +2235,50 @@ Binary:
 Usage:
   hoopoo tz select
 
-Run the tz select command
+Select and set the system timezone.
 
 Binary:
   hoopoo-tz-select
 --- exit 0 ---
 === hoopoo-update ===
 Usage:
-  hoopoo update
+  hoopoo update [-y]
 
-Run the update command
+Update Hoopoo and system packages.
+
+Arguments:
+  [-y]
+
+Examples:
+  hoopoo update
+  hoopoo update -y
 
 Binary:
   hoopoo-update
 
 Related commands:
-  hoopoo update analyze logs     Run the update analyze logs command
-  hoopoo update aur pkgs         Run the update aur pkgs command
+  hoopoo update analyze logs     Check the update log for known failure conditions.
+  hoopoo update aur pkgs         Update AUR packages if any are installed.
   hoopoo update available        Check if a Hoopoo update is available.
-  hoopoo update available reset  Run the update available reset command
+  hoopoo update available reset  Ensure Waybar icon offering the available update is removed.
   hoopoo update branch <branch>  Switch Hoopoo branches and update from the selected branch.
-  hoopoo update confirm          Run the update confirm command
-  hoopoo update firmware         Run the update firmware command
-  hoopoo update flatpak pkgs     Run the update flatpak pkgs command
-  hoopoo update git              Run the update git command
-  hoopoo update keyring          Run the update keyring command
-  hoopoo update mirrors          Run the update mirrors command
-  hoopoo update orphan pkgs      Run the update orphan pkgs command
-  hoopoo update perform          Run the update perform command
-  hoopoo update restart          Run the update restart command
-  hoopoo update system pkgs      Run the update system pkgs command
-  hoopoo update time             Run the update time command
+  hoopoo update confirm          Prompt for confirmation before starting an update.
+  hoopoo update firmware         Update system firmware using fwupd.
+  hoopoo update flatpak pkgs     Update Flatpak packages.
+  hoopoo update git              Pull the latest Hoopoo git changes.
+  hoopoo update keyring          Ensure the Hoopoo and Arch keyring packages are installed and populated.
+  hoopoo update mirrors          Update pacman mirror list with fastest mirrors.
+  hoopoo update orphan pkgs      Remove orphaned system packages after updates.
+  hoopoo update perform          Run the full Hoopoo update pipeline.
+  hoopoo update restart          Prompt for required reboot or service restarts after updates.
+  hoopoo update system pkgs      Update system packages with pacman.
+  hoopoo update time             Restart system time synchronization.
 --- exit 0 ---
 === hoopoo-update-analyze-logs ===
 Usage:
   hoopoo update analyze logs
 
-Run the update analyze logs command
+Check the update log for known failure conditions.
 
 Binary:
   hoopoo-update-analyze-logs
@@ -2215,7 +2287,7 @@ Binary:
 Usage:
   hoopoo update aur pkgs
 
-Run the update aur pkgs command
+Update AUR packages if any are installed.
 
 Binary:
   hoopoo-update-aur-pkgs
@@ -2233,7 +2305,7 @@ Binary:
 Usage:
   hoopoo update available reset
 
-Run the update available reset command
+Ensure Waybar icon offering the available update is removed.
 
 Binary:
   hoopoo-update-available-reset
@@ -2254,7 +2326,7 @@ Binary:
 Usage:
   hoopoo update confirm
 
-Run the update confirm command
+Prompt for confirmation before starting an update.
 
 Binary:
   hoopoo-update-confirm
@@ -2263,7 +2335,7 @@ Binary:
 Usage:
   hoopoo update firmware
 
-Run the update firmware command
+Update system firmware using fwupd.
 
 Binary:
   hoopoo-update-firmware
@@ -2272,7 +2344,7 @@ Binary:
 Usage:
   hoopoo update flatpak pkgs
 
-Run the update flatpak pkgs command
+Update Flatpak packages.
 
 Binary:
   hoopoo-update-flatpak-pkgs
@@ -2281,7 +2353,7 @@ Binary:
 Usage:
   hoopoo update git
 
-Run the update git command
+Pull the latest Hoopoo git changes.
 
 Binary:
   hoopoo-update-git
@@ -2290,7 +2362,7 @@ Binary:
 Usage:
   hoopoo update keyring
 
-Run the update keyring command
+Ensure the Hoopoo and Arch keyring packages are installed and populated.
 
 Binary:
   hoopoo-update-keyring
@@ -2299,7 +2371,7 @@ Binary:
 Usage:
   hoopoo update mirrors
 
-Run the update mirrors command
+Update pacman mirror list with fastest mirrors.
 
 Binary:
   hoopoo-update-mirrors
@@ -2308,7 +2380,7 @@ Binary:
 Usage:
   hoopoo update orphan pkgs
 
-Run the update orphan pkgs command
+Remove orphaned system packages after updates.
 
 Binary:
   hoopoo-update-orphan-pkgs
@@ -2317,7 +2389,7 @@ Binary:
 Usage:
   hoopoo update perform
 
-Run the update perform command
+Run the full Hoopoo update pipeline.
 
 Binary:
   hoopoo-update-perform
@@ -2326,7 +2398,7 @@ Binary:
 Usage:
   hoopoo update restart
 
-Run the update restart command
+Prompt for required reboot or service restarts after updates.
 
 Binary:
   hoopoo-update-restart
@@ -2335,7 +2407,7 @@ Binary:
 Usage:
   hoopoo update system pkgs
 
-Run the update system pkgs command
+Update system packages with pacman.
 
 Binary:
   hoopoo-update-system-pkgs
@@ -2344,7 +2416,7 @@ Binary:
 Usage:
   hoopoo update time
 
-Run the update time command
+Restart system time synchronization.
 
 Binary:
   hoopoo-update-time
@@ -2394,7 +2466,7 @@ Binary:
 Usage:
   hoopoo voxtype install
 
-Run the voxtype install command
+Install and configure Voxtype dictation.
 
 Binary:
   hoopoo-voxtype-install
@@ -2403,7 +2475,7 @@ Binary:
 Usage:
   hoopoo voxtype remove
 
-Run the voxtype remove command
+Remove Voxtype dictation and its configuration.
 
 Binary:
   hoopoo-voxtype-remove
@@ -2421,16 +2493,19 @@ Binary:
 Usage:
   hoopoo waybar taskbar
 
-Run the waybar taskbar command
+List Niri windows with their resolved icon paths.
 
 Binary:
   hoopoo-waybar-taskbar
 --- exit 0 ---
 === hoopoo-webapp-install ===
 Usage:
-  hoopoo webapp install
+  hoopoo webapp install [name url icon [custom-exec] [mime-types]]
 
-Run the webapp install command
+Create a desktop launcher for a web app.
+
+Arguments:
+  [name url icon [custom-exec] [mime-types]]
 
 Binary:
   hoopoo-webapp-install

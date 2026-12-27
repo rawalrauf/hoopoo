@@ -26,12 +26,22 @@ trap cleanup EXIT
 [[ -x $CLI ]] || fail "hoopoo binary is executable: $CLI"
 pass "hoopoo binary is executable"
 
+update_fixtures_enabled() {
+  [[ ${UPDATE_FIXTURES:-0} == "1" ]]
+}
+
 compare_fixture() {
   local description="$1"
   local fixture="$2"
   shift 2
 
   "$CLI" "$@" >"$TMPDIR/output" 2>&1 || true
+  if update_fixtures_enabled; then
+    mkdir -p "$(dirname "$FIXTURES/$fixture")"
+    cp "$TMPDIR/output" "$FIXTURES/$fixture"
+    pass "$description (updated)"
+    return
+  fi
   if ! diff -u "$FIXTURES/$fixture" "$TMPDIR/output"; then
     fail "$description"
   fi
@@ -49,6 +59,12 @@ compare_fixture_with_status() {
   local status=$?
   set -e
 
+  if update_fixtures_enabled; then
+    mkdir -p "$(dirname "$FIXTURES/$fixture")"
+    cp "$TMPDIR/output" "$FIXTURES/$fixture"
+    pass "$description (updated)"
+    return
+  fi
   if (( status != expected_status )); then
     fail "$description (exit $status, expected $expected_status)"
   fi
@@ -69,7 +85,7 @@ compare_fixture "commands --json matches legacy" commands.json commands --json
 compare_fixture "commands --all --json matches legacy" commands-all.json commands --json --all
 compare_fixture "commands --markdown matches legacy" commands-markdown.txt commands --markdown
 compare_fixture "commands --help matches legacy" commands-help.txt commands --help
-compare_fixture_with_status "commands --check matches legacy diagnostics" commands-check.txt 1 commands --check
+compare_fixture_with_status "commands --check matches legacy diagnostics" commands-check.txt 0 commands --check
 compare_fixture_with_status "unknown command matches legacy" unknown.txt 127 bogus
 compare_fixture_with_status "unknown command suggestion matches legacy" unknown-suggestion.txt 127 the
 
@@ -121,16 +137,27 @@ for g in sorted(groups):
 PY
 
 for fixture in command-help.txt command-json.txt alias-help.txt; do
+  if update_fixtures_enabled; then
+    cp "$TMPDIR/$fixture" "$FIXTURES/$fixture"
+    pass "legacy parity: $fixture (updated)"
+    continue
+  fi
   if ! diff -u "$FIXTURES/$fixture" "$TMPDIR/$fixture"; then
     fail "legacy parity: $fixture"
   fi
   pass "legacy parity: $fixture"
 done
 
-if ! diff -ru "$FIXTURES/group-help" "$TMPDIR/group-help"; then
-  fail "legacy parity: group help"
+if update_fixtures_enabled; then
+  rm -rf "$FIXTURES/group-help"
+  cp -r "$TMPDIR/group-help" "$FIXTURES/group-help"
+  pass "legacy parity: group help (updated)"
+else
+  if ! diff -ru "$FIXTURES/group-help" "$TMPDIR/group-help"; then
+    fail "legacy parity: group help"
+  fi
+  pass "legacy parity: group help"
 fi
-pass "legacy parity: group help"
 
 output=$(CLI="$CLI" python3 - <<'PY'
 import json

@@ -1,8 +1,8 @@
-package cmd_install_docker_dbs
-
 // hoopoo:summary=Install one of the supported databases in a Docker container with the suitable development options.
 // hoopoo:args=[database...] [--force]
 // hoopoo:requires-sudo=true
+
+package cmd_install_docker_dbs
 
 import (
 	"fmt"

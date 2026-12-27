@@ -1,7 +1,7 @@
-package cmd_setup_security_fido2
-
 // hoopoo:summary=Set up FIDO2 authentication for sudo and polkit.
 // hoopoo:requires-sudo=true
+
+package cmd_setup_security_fido2
 
 import (
   "fmt"

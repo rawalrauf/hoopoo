@@ -1,7 +1,7 @@
-package cmd_update_perform
-
 // hoopoo:summary=Run the full Hoopoo update pipeline.
 // hoopoo:requires-sudo=true
+
+package cmd_update_perform
 
 import (
 	"fmt"

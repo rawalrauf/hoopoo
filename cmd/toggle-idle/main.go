@@ -1,3 +1,5 @@
+// hoopoo:summary=Toggle swayidle idle locking
+
 package cmd_toggle_idle
 
 import (
@@ -7,8 +9,6 @@ import (
   "hoopoo/pkg/system/paths"
   "hoopoo/pkg/system/process"
 )
-
-// hoopoo:summary=Toggle swayidle idle locking
 
 func Run(argv []string) {
   if process.IsRunning("swayidle") {

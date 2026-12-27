@@ -1,9 +1,9 @@
-package cmd_launch_docker_tui
-
 // hoopoo:summary=Open the Docker TUI (lazydocker) with access to the Docker daemon.
 // hoopoo:group=launch
 // hoopoo:name=docker-tui
 // hoopoo:hidden=true
+
+package cmd_launch_docker_tui
 
 import (
 	"fmt"

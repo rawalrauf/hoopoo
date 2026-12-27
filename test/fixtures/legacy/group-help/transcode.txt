@@ -1,7 +1,15 @@
 Usage:
-  hoopoo transcode
+  hoopoo transcode [input] [format] [resolution]
 
-Run the transcode command
+Transcode pictures and videos for sharing
+
+Arguments:
+  [input] [format] [resolution]
+
+Examples:
+  hoopoo transcode
+  hoopoo transcode ~/Videos/demo.mov mp4 1080p
+  hoopoo transcode ~/Pictures/wallpaper.heic jpg medium
 
 Binary:
   hoopoo-transcode

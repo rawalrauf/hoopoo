@@ -1,3 +1,5 @@
+// hoopoo:summary=List Niri windows with their resolved icon paths.
+
 package cmd_waybar_taskbar
 
 import (

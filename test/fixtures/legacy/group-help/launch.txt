@@ -3,7 +3,6 @@ Launch commands — Application launchers:
   hoopoo launch audio                                                           Launch the Hoopoo audio controls TUI (provided by wiremix).
   hoopoo launch bluetooth                                                       Launch the Hoopoo bluetooth controls TUI (provided by bluetui).
   hoopoo launch browser [url]                                                   Launch the default browser as determined by xdg-settings.
-  hoopoo launch docker tui                                                      Run the launch docker tui command
   hoopoo launch editor <path>                                                   Launch the default editor as determined by Hoopoo defaults.
   hoopoo launch floating terminal with presentation <command>                   Launch a floating terminal with the Hoopoo presentation wrapper
   hoopoo launch or focus <app-id> [launch-command]                              Launch an app or focus an existing window matching a pattern

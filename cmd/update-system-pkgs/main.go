@@ -1,7 +1,7 @@
-package cmd_update_system_pkgs
-
 // hoopoo:summary=Update system packages with pacman.
 // hoopoo:requires-sudo=true
+
+package cmd_update_system_pkgs
 
 import (
 	"fmt"

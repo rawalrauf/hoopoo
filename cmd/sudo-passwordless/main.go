@@ -1,3 +1,7 @@
+// hoopoo:summary=Toggle passwordless sudo for the current user
+// hoopoo:args=[MINUTES]
+// hoopoo:requires-sudo=true
+
 package cmd_sudo_passwordless
 
 import (
@@ -7,10 +11,6 @@ import (
   "strconv"
   "strings"
 )
-
-// hoopoo:summary=Toggle passwordless sudo for the current user
-// hoopoo:args=[MINUTES]
-// hoopoo:requires-sudo=true
 
 func Run(argv []string) {
   user := os.Getenv("USER")

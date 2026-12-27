@@ -1,6 +1,6 @@
-package cmd_update_analyze_logs
-
 // hoopoo:summary=Check the update log for known failure conditions.
+
+package cmd_update_analyze_logs
 
 import (
 	"bufio"

@@ -7,22 +7,22 @@
 | `hoopoo battery remaining` | `hoopoo-battery-remaining` | Returns the battery percentage remaining as an integer. |
 | `hoopoo brightness display <+N%\|N%-\|N%\|off\|on>` | `hoopoo-brightness-display` | Adjust brightness on the most likely display device. |
 | `hoopoo brightness keyboard <up\|down\|cycle\|off\|restore>` | `hoopoo-brightness-keyboard` | Adjust keyboard backlight brightness using available steps. |
-| `hoopoo capture color` | `hoopoo-capture-color` | Run the capture color command |
-| `hoopoo capture screenrecording` | `hoopoo-capture-screenrecording` | Run the capture screenrecording command |
+| `hoopoo capture color` | `hoopoo-capture-color` | Pick a color from the screen and copy hex to clipboard |
+| `hoopoo capture screenrecording [--with-desktop-audio] [--with-microphone-audio] [--with-webcam] [--webcam-device=<device>] [--resolution=<size>] [--stop-recording]` | `hoopoo-capture-screenrecording` | Start or stop screen recording |
 | `hoopoo capture screenshot [smart\|region\|window\|fullscreen] [--editor=<name>]` | `hoopoo-capture-screenshot` | Take a screenshot |
-| `hoopoo capture text extraction` | `hoopoo-capture-text-extraction` | Run the capture text extraction command |
+| `hoopoo capture text extraction` | `hoopoo-capture-text-extraction` | Extract text from a screenshot region with OCR |
 | `hoopoo cmd missing <command>...` | `hoopoo-cmd-missing` | Check whether any required commands are missing. |
 | `hoopoo cmd present <command>...` | `hoopoo-cmd-present` | Check whether all required commands are available. |
-| `hoopoo config direct boot` | `hoopoo-config-direct-boot` | Run the config direct boot command |
+| `hoopoo config direct boot` | `hoopoo-config-direct-boot` | Add or remove an EFI boot entry for the Hoopoo UKI, allowing the system to boot directly |
 | `hoopoo debug [--no-sudo] [--print]` | `hoopoo-debug` | Print debugging information. |
 | `hoopoo default browser [chromium\|chrome\|brave\|brave-origin\|edge\|firefox\|zen\|vivaldi]` | `hoopoo-default-browser` | Set the default browser for Hoopoo and XDG handlers |
 | `hoopoo default editor [code\|cursor\|zed\|sublime_text\|helix\|vim\|emacs\|nvim]` | `hoopoo-default-editor` | Set the default editor for $EDITOR |
 | `hoopoo default terminal [alacritty\|foot\|ghostty\|kitty]` | `hoopoo-default-terminal` | Set the default terminal used by xdg-terminal-exec |
 | `hoopoo dev add migration [--no-edit] [description]` | `hoopoo-dev-add-migration` | Creates a new Hoopoo migration named after the unix timestamp of the last commit. |
-| `hoopoo drive info` | `hoopoo-drive-info` | Run the drive info command |
-| `hoopoo drive password` | `hoopoo-drive-password` | Run the drive password command |
-| `hoopoo drive select` | `hoopoo-drive-select` | Run the drive select command |
-| `hoopoo file select` | `hoopoo-file-select` | Run the file select command |
+| `hoopoo drive info <drive>` | `hoopoo-drive-info` | Print drive information such as size, model, and mount details. |
+| `hoopoo drive password` | `hoopoo-drive-password` | Change encryption password for LUKS-encrypted drive. |
+| `hoopoo drive select [drives...]` | `hoopoo-drive-select` | Select a drive from a list with info that includes space and brand. Used by hoopoo-drive-password. |
+| `hoopoo file select [--title <title>] [--multiple] [--directory] [--extensions "<ext ext...>"]` | `hoopoo-file-select` | Pick files with the desktop file chooser |
 | `hoopoo first run` | `hoopoo-first-run` | Finish the installation of Hoopoo with items that can only be done after logging in. |
 | `hoopoo font current` | `hoopoo-font-current` | Show current monospace font |
 | `hoopoo font list` | `hoopoo-font-list` | List available monospace fonts |
@@ -48,20 +48,19 @@
 | `hoopoo hw touchpad` | `hoopoo-hw-touchpad` | Check if a touchpad or trackpad device is present |
 | `hoopoo hw touchscreen` | `hoopoo-hw-touchscreen` | Check if a touchscreen or touch device is present |
 | `hoopoo hw vulkan` | `hoopoo-hw-vulkan` | Detect whether Vulkan is available. |
-| `hoopoo install browser` | `hoopoo-install-browser` | Run the install browser command |
+| `hoopoo install browser <chrome\|brave\|brave-origin\|edge\|firefox\|zen>` | `hoopoo-install-browser` | Install a supported browser. |
 | `hoopoo install chromium ytdlp` | `hoopoo-install-chromium-ytdlp` | Install the native messaging host for the yt-dlp Chromium extension |
-| `hoopoo install dev env` | `hoopoo-install-dev-env` | Run the install dev env command |
-| `hoopoo install docker dbs` | `hoopoo-install-docker-dbs` | Run the install docker dbs command |
-| `hoopoo install helix` | `hoopoo-install-helix` | Run the install helix command |
-| `hoopoo install terminal` | `hoopoo-install-terminal` | Run the install terminal command |
-| `hoopoo install vscode` | `hoopoo-install-vscode` | Run the install vscode command |
-| `hoopoo install zed` | `hoopoo-install-zed` | Run the install zed command |
+| `hoopoo install dev-env <ruby\|node\|bun\|deno\|go\|laravel\|symfony\|php\|python\|elixir\|rust\|java\|kotlin\|zig\|ocaml\|dotnet\|clojure\|scala\|typescript\|dart\|clang>` | `hoopoo-install-dev-env` | Install a supported development environment. |
+| `hoopoo install docker dbs [database...] [--force]` | `hoopoo-install-docker-dbs` | Install one of the supported databases in a Docker container with the suitable development options. |
+| `hoopoo install helix` | `hoopoo-install-helix` | Install Helix and configure it to use the current Hoopoo theme. |
+| `hoopoo install terminal <alacritty\|foot\|ghostty\|kitty>` | `hoopoo-install-terminal` | Install one of the approved terminals and set it as the default for Hoopoo (Super + Return etc). |
+| `hoopoo install vscode` | `hoopoo-install-vscode` | Install VS Code and configure Hoopoo defaults for secrets, updates, and theme. |
+| `hoopoo install zed` | `hoopoo-install-zed` | Install Zed Editor and configure it with the current Hoopoo theme. |
 | `hoopoo kbd backlight regenerate config` | `hoopoo-kbd-backlight-regenerate-config` | Regenerate keyboard backlight hardware configuration. |
 | `hoopoo launch about` | `hoopoo-launch-about` | Launch the fastfetch TUI that gives information about the current system. |
 | `hoopoo launch audio` | `hoopoo-launch-audio` | Launch the Hoopoo audio controls TUI (provided by wiremix). |
 | `hoopoo launch bluetooth` | `hoopoo-launch-bluetooth` | Launch the Hoopoo bluetooth controls TUI (provided by bluetui). |
 | `hoopoo launch browser [url]` | `hoopoo-launch-browser` | Launch the default browser as determined by xdg-settings. |
-| `hoopoo launch docker tui` | `hoopoo-launch-docker-tui` | Run the launch docker tui command |
 | `hoopoo launch editor <path>` | `hoopoo-launch-editor` | Launch the default editor as determined by Hoopoo defaults. |
 | `hoopoo launch floating terminal with presentation <command>` | `hoopoo-launch-floating-terminal-with-presentation` | Launch a floating terminal with the Hoopoo presentation wrapper |
 | `hoopoo launch or focus <app-id> [launch-command]` | `hoopoo-launch-or-focus` | Launch an app or focus an existing window matching a pattern |
@@ -87,7 +86,7 @@
 | `hoopoo niri toggle disabled <flag-name>` | `hoopoo-niri-toggle-disabled` | Check if a niri toggle flag is currently disabled. |
 | `hoopoo niri toggle enabled <flag-name>` | `hoopoo-niri-toggle-enabled` | Check if a niri toggle flag is currently enabled. |
 | `hoopoo niri window close all` | `hoopoo-niri-window-close-all` | Close all open windows |
-| `hoopoo niri window floating toggle` | `hoopoo-niri-window-floating-toggle` | Run the niri window floating toggle command |
+| `hoopoo niri window floating toggle` | `hoopoo-niri-window-floating-toggle` | Toggle between scrolling and floating window layouts. |
 | `hoopoo niri window gaps toggle` | `hoopoo-niri-window-gaps-toggle` | Toggle window gaps on/off in niri |
 | `hoopoo niri window roundcorners toggle` | `hoopoo-niri-window-roundcorners-toggle` | Toggle window round corners on/off in niri |
 | `hoopoo niri window transparency toggle` | `hoopoo-niri-window-transparency-toggle` | Toggle window transparency on/off in niri |
@@ -98,14 +97,14 @@
 | `hoopoo pkg add <packages...>` | `hoopoo-pkg-add` | Install Arch packages if they are missing |
 | `hoopoo pkg aur accessible` | `hoopoo-pkg-aur-accessible` | Returns true if the AUR is up and available. |
 | `hoopoo pkg aur add <packages...>` | `hoopoo-pkg-aur-add` | Add the named packages to the system from the AUR if they're missing. Returns false if it couldn't be done. |
-| `hoopoo pkg aur install` | `hoopoo-pkg-aur-install` | Run the pkg aur install command |
+| `hoopoo pkg aur install` | `hoopoo-pkg-aur-install` | Show a fuzzy-finder TUI for picking new AUR packages to install. |
 | `hoopoo pkg drop <packages...>` | `hoopoo-pkg-drop` | Remove all the named packages from the system if they're installed (otherwise ignore). |
 | `hoopoo pkg flatpak install` | `hoopoo-pkg-flatpak-install` | Install Flatpak applications from Flathub. |
 | `hoopoo pkg flatpak remove` | `hoopoo-pkg-flatpak-remove` | Remove installed Flatpak applications. |
-| `hoopoo pkg install` | `hoopoo-pkg-install` | Run the pkg install command |
+| `hoopoo pkg install` | `hoopoo-pkg-install` | Show a fuzzy-finder TUI for picking new Arch and OPR packages to install. |
 | `hoopoo pkg missing <packages...>` | `hoopoo-pkg-missing` | Returns true if any of the named packages are missing from the system (or false if they're all there). |
 | `hoopoo pkg present <packages...>` | `hoopoo-pkg-present` | Returns true if all of the named packages are installed on the system (or false if any of them are missing). |
-| `hoopoo pkg remove` | `hoopoo-pkg-remove` | Run the pkg remove command |
+| `hoopoo pkg remove` | `hoopoo-pkg-remove` | Show a fuzzy-finder TUI for picking installed packages to remove. |
 | `hoopoo plymouth preview <background-hex> <text-hex> <path-to-logo.png> <output-path>` | `hoopoo-plymouth-preview` | Preview a Plymouth boot screen with custom colors and logo |
 | `hoopoo plymouth reset` | `hoopoo-plymouth-reset` | Restore the default Hoopoo Plymouth boot theme and SDDM login screen |
 | `hoopoo plymouth set <background-hex> <text-hex> <path-to-logo.png> [surface-hex]` | `hoopoo-plymouth-set` | Set the Plymouth boot theme colors and logo |
@@ -130,8 +129,8 @@
 | `hoopoo reminder <minutes> [message] \| show \| clear` | `hoopoo-reminder` | Set and show lightweight desktop notification reminders |
 | `hoopoo remove browser <chrome\|brave\|brave-origin\|edge\|firefox\|zen>` | `hoopoo-remove-browser` | Remove a supported browser and clean up Hoopoo browser defaults. |
 | `hoopoo remove dev env <ruby\|node\|bun\|deno\|typescript\|go\|php\|laravel\|symfony\|python\|elixir\|phoenix\|zig\|rust\|java\|kotlin\|dotnet\|ocaml\|clojure\|scala\|dart\|clang>` | `hoopoo-remove-dev-env` | Remove a development environment that was previously installed via hoopoo install dev env. |
-| `hoopoo remove security fido2` | `hoopoo-remove-security-fido2` | Run the remove security fido2 command |
-| `hoopoo remove security fingerprint` | `hoopoo-remove-security-fingerprint` | Run the remove security fingerprint command |
+| `hoopoo remove security fido2` | `hoopoo-remove-security-fido2` | Remove FIDO2 authentication from sudo and polkit. |
+| `hoopoo remove security fingerprint` | `hoopoo-remove-security-fingerprint` | Remove fingerprint authentication from sudo, polkit, and lock screen. |
 | `hoopoo restart app <application-name> [application-args...]` | `hoopoo-restart-app` | Restart an application by killing it and relaunching. |
 | `hoopoo restart bluetooth` | `hoopoo-restart-bluetooth` | Unblock and restart the bluetooth service. |
 | `hoopoo restart btop` | `hoopoo-restart-btop` | Reload btop configuration (used by the Hoopoo theme switching). |
@@ -148,17 +147,15 @@
 | `hoopoo restart walker` | `hoopoo-restart-walker` | Restart Walker and related user services |
 | `hoopoo restart waybar` | `hoopoo-restart-waybar` | Restart Waybar |
 | `hoopoo restart wifi` | `hoopoo-restart-wifi` | Unblock and restart the Wi-Fi service. |
-| `hoopoo setup dns` | `hoopoo-setup-dns` | Run the setup dns command |
-| `hoopoo setup security fido2` | `hoopoo-setup-security-fido2` | Run the setup security fido2 command |
-| `hoopoo setup security fingerprint` | `hoopoo-setup-security-fingerprint` | Run the setup security fingerprint command |
-| `hoopoo share` | `hoopoo-share` | Run the share command |
+| `hoopoo setup dns [Cloudflare\|Google\|DHCP\|Custom]` | `hoopoo-setup-dns` | Configure the system DNS provider. |
+| `hoopoo setup security fido2` | `hoopoo-setup-security-fido2` | Set up FIDO2 authentication for sudo and polkit. |
+| `hoopoo setup security fingerprint` | `hoopoo-setup-security-fingerprint` | Set up fingerprint authentication for sudo, polkit, and lock screen. |
+| `hoopoo share <clipboard\|file\|folder> [path...]` | `hoopoo-share` | Share clipboard, files, or folders with LocalSend |
 | `hoopoo show done [exit-code]` | `hoopoo-show-done` | Display a "Done!" or "Failed!" message and wait for user to press any key. |
 | `hoopoo show logo` | `hoopoo-show-logo` | Display the Hoopoo logo in the terminal using green color. |
 | `hoopoo snapshot <create\|restore>` | `hoopoo-snapshot` | Create or restore system snapshots with snapper. |
-| `hoopoo state` | `hoopoo-state` | Run the state command |
-| `hoopoo sudo docker` | `hoopoo-sudo-docker` | Run the sudo docker command |
-| `hoopoo sudo keepalive` | `hoopoo-sudo-keepalive` | Run the sudo keepalive command |
-| `hoopoo sudo passwordless` | `hoopoo-sudo-passwordless` | Run the sudo passwordless command |
+| `hoopoo sudo keepalive` | `hoopoo-sudo-keepalive` | Prompt for sudo once and keep the credential alive in the background. |
+| `hoopoo sudo passwordless [MINUTES]` | `hoopoo-sudo-passwordless` | Toggle passwordless sudo for the current user |
 | `hoopoo sudo reset` | `hoopoo-sudo-reset` | Reset the sudo lockout/faillock for the current user. |
 | `hoopoo swayosd brightness <0-100>` | `hoopoo-swayosd-brightness` | Display brightness level using SwayOSD on the current monitor. |
 | `hoopoo swayosd client <swayosd-client-args...>` | `hoopoo-swayosd-client` | Wrapper for swayosd-client that targets the currently focused monitor. |
@@ -166,8 +163,8 @@
 | `hoopoo system hibernate` | `hoopoo-system-hibernate` | Hibernate the system without triggering hyprlock |
 | `hoopoo system lock` | `hoopoo-system-lock` | Lock the computer and turn off the display |
 | `hoopoo system logout` | `hoopoo-system-logout` | Log out of the current session |
-| `hoopoo system reboot` | `hoopoo-system-reboot` | Run the system reboot command |
-| `hoopoo system shutdown` | `hoopoo-system-shutdown` | Run the system shutdown command |
+| `hoopoo system reboot` | `hoopoo-system-reboot` | Reboot after closing application windows. |
+| `hoopoo system shutdown` | `hoopoo-system-shutdown` | Shut down after closing application windows. |
 | `hoopoo system sleep` | `hoopoo-system-sleep` | Turn off keyboard backlight and lock the screen before system sleep |
 | `hoopoo system wake` | `hoopoo-system-wake` | Wake displays and restore brightness after idle |
 | `hoopoo theme bg install [image-paths-or-urls...]` | `hoopoo-theme-bg-install` | Install background images to the current theme |
@@ -185,44 +182,44 @@
 | `hoopoo toggle clear <flag-name>` | `hoopoo-toggle-clear` | Clear a hoopoo toggle flag (remove state file) |
 | `hoopoo toggle disabled <flag-name>` | `hoopoo-toggle-disabled` | Check if a hoopoo toggle flag is currently disabled |
 | `hoopoo toggle enabled <flag-name>` | `hoopoo-toggle-enabled` | Check if a toggle is enabled (flag file exists) |
-| `hoopoo toggle hybrid gpu` | `hoopoo-toggle-hybrid-gpu` | Run the toggle hybrid gpu command |
-| `hoopoo toggle idle` | `hoopoo-toggle-idle` | Run the toggle idle command |
-| `hoopoo toggle notification silencing` | `hoopoo-toggle-notification-silencing` | Run the toggle notification silencing command |
+| `hoopoo toggle hybrid gpu` | `hoopoo-toggle-hybrid-gpu` | Toggle dedicated vs integrated GPU mode via supergfxd (for hybrid gpu laptops) |
+| `hoopoo toggle idle` | `hoopoo-toggle-idle` | Toggle swayidle idle locking |
+| `hoopoo toggle notification silencing` | `hoopoo-toggle-notification-silencing` | Toggle notification do-not-disturb mode |
 | `hoopoo toggle suspend` | `hoopoo-toggle-suspend` | Toggle suspend availability in the system menu |
 | `hoopoo toggle touchpad` | `hoopoo-toggle-touchpad` | Toggle the touchpad on/off |
 | `hoopoo toggle touchscreen` | `hoopoo-toggle-touchscreen` | Toggle the touch functionality of the screen on/off |
 | `hoopoo toggle waybar` | `hoopoo-toggle-waybar` | Toggle Waybar visibility |
 | `hoopoo toggle waybar position` | `hoopoo-toggle-waybar-position` | Toggle Waybar position between top and bottom |
 | `hoopoo toggle waybar transparency` | `hoopoo-toggle-waybar-transparency` | Toggle Waybar background transparency |
-| `hoopoo transcode` | `hoopoo-transcode` | Run the transcode command |
-| `hoopoo tui install` | `hoopoo-tui-install` | Run the tui install command |
+| `hoopoo transcode [input] [format] [resolution]` | `hoopoo-transcode` | Transcode pictures and videos for sharing |
+| `hoopoo tui install [name command window-style icon-url]` | `hoopoo-tui-install` | Create a desktop launcher for a terminal UI app. |
 | `hoopoo tui remove` | `hoopoo-tui-remove` | Remove selected TUI desktop shortcuts. |
-| `hoopoo tz select` | `hoopoo-tz-select` | Run the tz select command |
-| `hoopoo update` | `hoopoo-update` | Run the update command |
-| `hoopoo update analyze logs` | `hoopoo-update-analyze-logs` | Run the update analyze logs command |
-| `hoopoo update aur pkgs` | `hoopoo-update-aur-pkgs` | Run the update aur pkgs command |
+| `hoopoo tz select` | `hoopoo-tz-select` | Select and set the system timezone. |
+| `hoopoo update [-y]` | `hoopoo-update` | Update Hoopoo and system packages. |
+| `hoopoo update analyze logs` | `hoopoo-update-analyze-logs` | Check the update log for known failure conditions. |
+| `hoopoo update aur pkgs` | `hoopoo-update-aur-pkgs` | Update AUR packages if any are installed. |
 | `hoopoo update available` | `hoopoo-update-available` | Check if a Hoopoo update is available. |
-| `hoopoo update available reset` | `hoopoo-update-available-reset` | Run the update available reset command |
+| `hoopoo update available reset` | `hoopoo-update-available-reset` | Ensure Waybar icon offering the available update is removed. |
 | `hoopoo update branch <branch>` | `hoopoo-update-branch` | Switch Hoopoo branches and update from the selected branch. |
-| `hoopoo update confirm` | `hoopoo-update-confirm` | Run the update confirm command |
-| `hoopoo update firmware` | `hoopoo-update-firmware` | Run the update firmware command |
-| `hoopoo update flatpak pkgs` | `hoopoo-update-flatpak-pkgs` | Run the update flatpak pkgs command |
-| `hoopoo update git` | `hoopoo-update-git` | Run the update git command |
-| `hoopoo update keyring` | `hoopoo-update-keyring` | Run the update keyring command |
-| `hoopoo update mirrors` | `hoopoo-update-mirrors` | Run the update mirrors command |
-| `hoopoo update orphan pkgs` | `hoopoo-update-orphan-pkgs` | Run the update orphan pkgs command |
-| `hoopoo update perform` | `hoopoo-update-perform` | Run the update perform command |
-| `hoopoo update restart` | `hoopoo-update-restart` | Run the update restart command |
-| `hoopoo update system pkgs` | `hoopoo-update-system-pkgs` | Run the update system pkgs command |
-| `hoopoo update time` | `hoopoo-update-time` | Run the update time command |
+| `hoopoo update confirm` | `hoopoo-update-confirm` | Prompt for confirmation before starting an update. |
+| `hoopoo update firmware` | `hoopoo-update-firmware` | Update system firmware using fwupd. |
+| `hoopoo update flatpak pkgs` | `hoopoo-update-flatpak-pkgs` | Update Flatpak packages. |
+| `hoopoo update git` | `hoopoo-update-git` | Pull the latest Hoopoo git changes. |
+| `hoopoo update keyring` | `hoopoo-update-keyring` | Ensure the Hoopoo and Arch keyring packages are installed and populated. |
+| `hoopoo update mirrors` | `hoopoo-update-mirrors` | Update pacman mirror list with fastest mirrors. |
+| `hoopoo update orphan pkgs` | `hoopoo-update-orphan-pkgs` | Remove orphaned system packages after updates. |
+| `hoopoo update perform` | `hoopoo-update-perform` | Run the full Hoopoo update pipeline. |
+| `hoopoo update restart` | `hoopoo-update-restart` | Prompt for required reboot or service restarts after updates. |
+| `hoopoo update system pkgs` | `hoopoo-update-system-pkgs` | Update system packages with pacman. |
+| `hoopoo update time` | `hoopoo-update-time` | Restart system time synchronization. |
 | `hoopoo version` | `hoopoo-version` | Print the installed Hoopoo version |
 | `hoopoo version branch` | `hoopoo-version-branch` | Print the current Hoopoo git branch |
 | `hoopoo version channel` | `hoopoo-version-channel` | Print the active Hoopoo channel based on current git branch. |
 | `hoopoo version pkgs` | `hoopoo-version-pkgs` | Print when system packages were last upgraded |
-| `hoopoo voxtype install` | `hoopoo-voxtype-install` | Run the voxtype install command |
-| `hoopoo voxtype remove` | `hoopoo-voxtype-remove` | Run the voxtype remove command |
+| `hoopoo voxtype install` | `hoopoo-voxtype-install` | Install and configure Voxtype dictation. |
+| `hoopoo voxtype remove` | `hoopoo-voxtype-remove` | Remove Voxtype dictation and its configuration. |
 | `hoopoo voxtype status` | `hoopoo-voxtype-status` | Clean up the voxtype --follow child when Waybar reloads. |
-| `hoopoo waybar taskbar` | `hoopoo-waybar-taskbar` | Run the waybar taskbar command |
-| `hoopoo webapp install` | `hoopoo-webapp-install` | Run the webapp install command |
+| `hoopoo waybar taskbar` | `hoopoo-waybar-taskbar` | List Niri windows with their resolved icon paths. |
+| `hoopoo webapp install [name url icon [custom-exec] [mime-types]]` | `hoopoo-webapp-install` | Create a desktop launcher for a web app. |
 | `hoopoo webapp remove` | `hoopoo-webapp-remove` | Remove web app desktop launchers. |
 | `hoopoo wifi powersave <on\|off>` | `hoopoo-wifi-powersave` | Set Wi-Fi power save mode on wireless interfaces. |

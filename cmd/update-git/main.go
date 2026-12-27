@@ -1,6 +1,6 @@
-package cmd_update_git
-
 // hoopoo:summary=Pull the latest Hoopoo git changes.
+
+package cmd_update_git
 
 import (
 	"fmt"
