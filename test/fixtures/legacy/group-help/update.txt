@@ -14,52 +14,52 @@ Binary:
   hoopoo-update
 
 Related commands:
-  hoopoo update analyze logs:
-    Check the update log for known failure conditions.
+ hoopoo update analyze logs :
+ Check the update log for known failure conditions.
 
-  hoopoo update aur pkgs:
-    Update AUR packages if any are installed.
+ hoopoo update aur pkgs :
+ Update AUR packages if any are installed.
 
-  hoopoo update available:
-    Check if a Hoopoo update is available.
+ hoopoo update available :
+ Check if a Hoopoo update is available.
 
-  hoopoo update available reset:
-    Ensure Waybar icon offering the available update is removed.
+ hoopoo update available reset :
+ Ensure Waybar icon offering the available update is removed.
 
-  hoopoo update branch <branch>:
-    Switch Hoopoo branches and update from the selected branch.
+ hoopoo update branch <branch> :
+ Switch Hoopoo branches and update from the selected branch.
 
-  hoopoo update confirm:
-    Prompt for confirmation before starting an update.
+ hoopoo update confirm :
+ Prompt for confirmation before starting an update.
 
-  hoopoo update firmware:
-    Update system firmware using fwupd.
+ hoopoo update firmware :
+ Update system firmware using fwupd.
 
-  hoopoo update flatpak pkgs:
-    Update Flatpak packages.
+ hoopoo update flatpak pkgs :
+ Update Flatpak packages.
 
-  hoopoo update git:
-    Pull the latest Hoopoo git changes.
+ hoopoo update git :
+ Pull the latest Hoopoo git changes.
 
-  hoopoo update keyring:
-    Ensure the Hoopoo and Arch keyring packages are installed and populated.
+ hoopoo update keyring :
+ Ensure the Hoopoo and Arch keyring packages are installed and populated.
 
-  hoopoo update mirrors:
-    Update pacman mirror list with fastest mirrors.
+ hoopoo update mirrors :
+ Update pacman mirror list with fastest mirrors.
 
-  hoopoo update orphan pkgs:
-    Remove orphaned system packages after updates.
+ hoopoo update orphan pkgs :
+ Remove orphaned system packages after updates.
 
-  hoopoo update perform:
-    Run the full Hoopoo update pipeline.
+ hoopoo update perform :
+ Run the full Hoopoo update pipeline.
 
-  hoopoo update restart:
-    Prompt for required reboot or service restarts after updates.
+ hoopoo update restart :
+ Prompt for required reboot or service restarts after updates.
 
-  hoopoo update system pkgs:
-    Update system packages with pacman.
+ hoopoo update system pkgs :
+ Update system packages with pacman.
 
-  hoopoo update time:
-    Restart system time synchronization.
+ hoopoo update time :
+ Restart system time synchronization.
 
 --- exit 0 ---

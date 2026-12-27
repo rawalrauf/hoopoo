@@ -1,5 +1,5 @@
 First commands:
-  hoopoo first run:
-    Finish the installation of Hoopoo with items that can only be done after logging in.
+ hoopoo first run :
+ Finish the installation of Hoopoo with items that can only be done after logging in.
 
 --- exit 0 ---

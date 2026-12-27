@@ -1,5 +1,5 @@
 Wifi commands — Wi-Fi helpers:
-  hoopoo wifi powersave <on|off>:
-    Set Wi-Fi power save mode on wireless interfaces.
+ hoopoo wifi powersave <on|off> :
+ Set Wi-Fi power save mode on wireless interfaces.
 
 --- exit 0 ---

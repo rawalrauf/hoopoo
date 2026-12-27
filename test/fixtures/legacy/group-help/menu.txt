@@ -10,13 +10,13 @@ Binary:
   hoopoo-menu
 
 Related commands:
-  hoopoo menu input prompt [walker args...]:
-    Prompt for text input with Walker.
+ hoopoo menu input prompt [walker args...] :
+ Prompt for text input with Walker.
 
-  hoopoo menu keybindings [--print|-p]:
-    Display niri keybindings defined in your configuration using walker for an interactive search menu
+ hoopoo menu keybindings [--print|-p] :
+ Display niri keybindings defined in your configuration using walker for an interactive search menu
 
-  hoopoo menu tmux-keybindings [--print|-p] [--config <path>]:
-    Display annotated Tmux keybindings using an interactive search menu
+ hoopoo menu tmux-keybindings [--print|-p] [--config <path>] :
+ Display annotated Tmux keybindings using an interactive search menu
 
 --- exit 0 ---

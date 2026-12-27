@@ -1,35 +1,35 @@
 Pkg commands — Package management helpers:
-  hoopoo pkg add <packages...>:
-    Install Arch packages if they are missing
+ hoopoo pkg add <packages...> :
+ Install Arch packages if they are missing
 
-  hoopoo pkg aur accessible:
-    Returns true if the AUR is up and available.
+ hoopoo pkg aur accessible :
+ Returns true if the AUR is up and available.
 
-  hoopoo pkg aur add <packages...>:
-    Add the named packages to the system from the AUR if they're missing. Returns false if it couldn't be done.
+ hoopoo pkg aur add <packages...> :
+ Add the named packages to the system from the AUR if they're missing. Returns false if it couldn't be done.
 
-  hoopoo pkg aur install:
-    Show a fuzzy-finder TUI for picking new AUR packages to install.
+ hoopoo pkg aur install :
+ Show a fuzzy-finder TUI for picking new AUR packages to install.
 
-  hoopoo pkg drop <packages...>:
-    Remove all the named packages from the system if they're installed (otherwise ignore).
+ hoopoo pkg drop <packages...> :
+ Remove all the named packages from the system if they're installed (otherwise ignore).
 
-  hoopoo pkg flatpak install:
-    Install Flatpak applications from Flathub.
+ hoopoo pkg flatpak install :
+ Install Flatpak applications from Flathub.
 
-  hoopoo pkg flatpak remove:
-    Remove installed Flatpak applications.
+ hoopoo pkg flatpak remove :
+ Remove installed Flatpak applications.
 
-  hoopoo pkg install:
-    Show a fuzzy-finder TUI for picking new Arch and OPR packages to install.
+ hoopoo pkg install :
+ Show a fuzzy-finder TUI for picking new Arch and OPR packages to install.
 
-  hoopoo pkg missing <packages...>:
-    Returns true if any of the named packages are missing from the system (or false if they're all there).
+ hoopoo pkg missing <packages...> :
+ Returns true if any of the named packages are missing from the system (or false if they're all there).
 
-  hoopoo pkg present <packages...>:
-    Returns true if all of the named packages are installed on the system (or false if any of them are missing).
+ hoopoo pkg present <packages...> :
+ Returns true if all of the named packages are installed on the system (or false if any of them are missing).
 
-  hoopoo pkg remove:
-    Show a fuzzy-finder TUI for picking installed packages to remove.
+ hoopoo pkg remove :
+ Show a fuzzy-finder TUI for picking installed packages to remove.
 
 --- exit 0 ---

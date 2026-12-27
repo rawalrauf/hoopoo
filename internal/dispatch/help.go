@@ -74,8 +74,8 @@ func printCommandTable(w io.Writer, rows []tableRow) {
     if row.command == "" {
       continue
     }
-    fmt.Fprintf(w, "  %s:\n", row.command)
-    fmt.Fprintf(w, "    %s\n\n", row.rest)
+    fmt.Fprintf(w, " %s :\n", row.command)
+    fmt.Fprintf(w, " %s\n\n", row.rest)
   }
 }
 

@@ -1,11 +1,11 @@
 Audio commands:
-  hoopoo audio input mute:
-    Toggle microphone mute with hardware LED indicator.
+ hoopoo audio input mute :
+ Toggle microphone mute with hardware LED indicator.
 
-  hoopoo audio output mute:
-    Toggle speaker mute with hardware LED indicator.
+ hoopoo audio output mute :
+ Toggle speaker mute with hardware LED indicator.
 
-  hoopoo audio output switch:
-    Switch between audio outputs while preserving the mute status. By default mapped to Super + Mute.
+ hoopoo audio output switch :
+ Switch between audio outputs while preserving the mute status. By default mapped to Super + Mute.
 
 --- exit 0 ---

@@ -7,13 +7,13 @@ Binary:
   hoopoo-version
 
 Related commands:
-  hoopoo version branch:
-    Print the current Hoopoo git branch
+ hoopoo version branch :
+ Print the current Hoopoo git branch
 
-  hoopoo version channel:
-    Print the active Hoopoo channel based on current git branch.
+ hoopoo version channel :
+ Print the active Hoopoo channel based on current git branch.
 
-  hoopoo version pkgs:
-    Print when system packages were last upgraded
+ hoopoo version pkgs :
+ Print when system packages were last upgraded
 
 --- exit 0 ---

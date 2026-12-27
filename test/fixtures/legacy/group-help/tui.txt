@@ -1,8 +1,8 @@
 Tui commands — Terminal UI launchers:
-  hoopoo tui install [name command window-style icon-url]:
-    Create a desktop launcher for a terminal UI app.
+ hoopoo tui install [name command window-style icon-url] :
+ Create a desktop launcher for a terminal UI app.
 
-  hoopoo tui remove:
-    Remove selected TUI desktop shortcuts.
+ hoopoo tui remove :
+ Remove selected TUI desktop shortcuts.
 
 --- exit 0 ---

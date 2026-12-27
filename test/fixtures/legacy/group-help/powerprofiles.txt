@@ -1,5 +1,5 @@
 Powerprofiles commands — Power profile management:
-  hoopoo powerprofiles set [autodetect|ac|battery]:
-    Set power profile based on AC/battery state
+ hoopoo powerprofiles set [autodetect|ac|battery] :
+ Set power profile based on AC/battery state
 
 --- exit 0 ---

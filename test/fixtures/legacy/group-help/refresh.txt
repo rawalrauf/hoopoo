@@ -1,47 +1,47 @@
 Refresh commands — Reset config to defaults:
-  hoopoo refresh applications:
-    Ensure all default .desktop, web apps, TUIs, and npx wrappers are installed.
+ hoopoo refresh applications :
+ Ensure all default .desktop, web apps, TUIs, and npx wrappers are installed.
 
-  hoopoo refresh chromium:
-    Refresh the ~/.config/chromium-flags.conf file from the Hoopoo defaults.
+ hoopoo refresh chromium :
+ Refresh the ~/.config/chromium-flags.conf file from the Hoopoo defaults.
 
-  hoopoo refresh config <config-path>:
-    Copies the named config from ~/.local/share/hoopoo/config/X/Y/Z -> ~/.config/X/Y/Z.
+ hoopoo refresh config <config-path> :
+ Copies the named config from ~/.local/share/hoopoo/config/X/Y/Z -> ~/.config/X/Y/Z.
 
-  hoopoo refresh fastfetch:
-    Overwrite the user config for fastfetch with the Hoopoo default.
+ hoopoo refresh fastfetch :
+ Overwrite the user config for fastfetch with the Hoopoo default.
 
-  hoopoo refresh hyprlock:
-    Overwrite the user config for hyprlock with the Hoopoo default.
+ hoopoo refresh hyprlock :
+ Overwrite the user config for hyprlock with the Hoopoo default.
 
-  hoopoo refresh limine:
-    Overwrite the user config for the Limine bootloader and rebuild it.
+ hoopoo refresh limine :
+ Overwrite the user config for the Limine bootloader and rebuild it.
 
-  hoopoo refresh niri:
-    Reset niri user configs to Hoopoo defaults
+ hoopoo refresh niri :
+ Reset niri user configs to Hoopoo defaults
 
-  hoopoo refresh pacman:
-    Overwrite the package configuration for /etc/pacman with the Hoopoo default of using its dedicated mirrors and repositories, then update all packages.
+ hoopoo refresh pacman :
+ Overwrite the package configuration for /etc/pacman with the Hoopoo default of using its dedicated mirrors and repositories, then update all packages.
 
-  hoopoo refresh plymouth:
-    Overwrite the user config for the Plymouth drive decryption and boot sequence with the Hoopoo default and rebuild it.
+ hoopoo refresh plymouth :
+ Overwrite the user config for the Plymouth drive decryption and boot sequence with the Hoopoo default and rebuild it.
 
-  hoopoo refresh sddm:
-    Refresh the SDDM theme from default
+ hoopoo refresh sddm :
+ Refresh the SDDM theme from default
 
-  hoopoo refresh swayidle:
-    Overwrite the user config for swayidle with the Hoopoo default and restart the service.
+ hoopoo refresh swayidle :
+ Overwrite the user config for swayidle with the Hoopoo default and restart the service.
 
-  hoopoo refresh swayosd:
-    Overwrite the user configs for swayosd (controls on-screen feedback for changing volume/songs etc) with the Hoopoo defaults and restart the service.
+ hoopoo refresh swayosd :
+ Overwrite the user configs for swayosd (controls on-screen feedback for changing volume/songs etc) with the Hoopoo defaults and restart the service.
 
-  hoopoo refresh tmux:
-    Overwrite the user tmux config with the Hoopoo default and reload tmux.
+ hoopoo refresh tmux :
+ Overwrite the user tmux config with the Hoopoo default and reload tmux.
 
-  hoopoo refresh walker:
-    Overwrite the user configs for the Walker application launcher (which also powers the Hoopoo Menu) and restart the services.
+ hoopoo refresh walker :
+ Overwrite the user configs for the Walker application launcher (which also powers the Hoopoo Menu) and restart the services.
 
-  hoopoo refresh waybar:
-    Reset Waybar config to Hoopoo defaults
+ hoopoo refresh waybar :
+ Reset Waybar config to Hoopoo defaults
 
 --- exit 0 ---

@@ -1,11 +1,11 @@
 Hibernation commands — Hibernation setup and removal:
-  hoopoo hibernation available:
-    Check if hibernation is supported
+ hoopoo hibernation available :
+ Check if hibernation is supported
 
-  hoopoo hibernation remove:
-    Remove hibernation setup including swap and boot resume settings
+ hoopoo hibernation remove :
+ Remove hibernation setup including swap and boot resume settings
 
-  hoopoo hibernation setup [--force] [--no-rebuild]:
-    Set up hibernation with swap and boot resume configuration
+ hoopoo hibernation setup [--force] [--no-rebuild] :
+ Set up hibernation with swap and boot resume configuration
 
 --- exit 0 ---

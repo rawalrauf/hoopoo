@@ -1,8 +1,8 @@
 Brightness commands — Display and keyboard brightness:
-  hoopoo brightness display <+N%|N%-|N%|off|on>:
-    Adjust brightness on the most likely display device.
+ hoopoo brightness display <+N%|N%-|N%|off|on> :
+ Adjust brightness on the most likely display device.
 
-  hoopoo brightness keyboard <up|down|cycle|off|restore>:
-    Adjust keyboard backlight brightness using available steps.
+ hoopoo brightness keyboard <up|down|cycle|off|restore> :
+ Adjust keyboard backlight brightness using available steps.
 
 --- exit 0 ---

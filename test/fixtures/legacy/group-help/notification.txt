@@ -1,8 +1,8 @@
 Notification commands — Notification helpers:
-  hoopoo notification dismiss <summary>:
-    Dismiss a mako notification on the basis of its summary. Used by the first-run notifications to dismiss them after clicking for action.
+ hoopoo notification dismiss <summary> :
+ Dismiss a mako notification on the basis of its summary. Used by the first-run notifications to dismiss them after clicking for action.
 
-  hoopoo notification send <headline> [description] [options]:
-    Send a desktop notification
+ hoopoo notification send <headline> [description] [options] :
+ Send a desktop notification
 
 --- exit 0 ---
