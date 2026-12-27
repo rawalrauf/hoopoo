@@ -9,6 +9,7 @@ INCLUDEPATH += /usr/include
 
 SOURCES += main.cpp \
            commands.cpp \
+           daemon/daemon.cpp \
            shared/common/theme.cpp \
            shared/components/overlay/overlay.cpp \
            shared/components/switcher/switcher.cpp \
@@ -22,6 +23,7 @@ SOURCES += main.cpp \
            shared/common/swatches.cpp
 
 HEADERS += commands.h \
+           daemon/daemon.h \
            shared/common/theme.h \
            shared/common/themes.h \
            shared/common/swatches.h \

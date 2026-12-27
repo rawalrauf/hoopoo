@@ -30,6 +30,9 @@ spawn-sh-at-startup "sleep 3 && hoopoo menu keybindings --print > /dev/null 2>&1
 // Preload ghostty so subsequent launches are instant (only if it's the default terminal)
 spawn-sh-at-startup "hoopoo cmd present ghostty && [[ $(head -1 ~/.config/xdg-terminals.list | grep -v '^#') == 'com.mitchellh.ghostty.desktop' ]] && ghostty --initial-window=false &"
 
+// Qt daemon for fast overlay launches (switchtheme, switchbg, confirm dialogs, webcam, etc)
+spawn-sh-at-startup "hoopoo-qt daemon &"
+
 // Post-boot hooks from ~/.config/hoopoo/hooks/post-boot.d/
 spawn-sh-at-startup "sleep 2 && hoopoo hook post-boot"
 
