@@ -6,7 +6,7 @@
 //
 // The eDP-1 block is disabled by default (/-) since output names vary per system.
 // Remove the "/- " prefix and update the output name to activate.
-// hoopoo-niri-monitor-scaling-cycle will activate and edit the scale value here.
+// hoopoo niri monitor scaling cycle will activate and edit the scale value here.
 
 /-output "eDP-1" {
     // off
@@ -14,7 +14,7 @@
     // Resolution and refresh rate. Omit to auto-select.
     // mode "1920x1080@60.008"
 
-    // Scale factor. Managed by hoopoo-niri-monitor-scaling-cycle.
+    // Scale factor. Managed by hoopoo niri monitor scaling cycle.
     // scale 1.25
 
     // Rotation: normal, 90, 180, 270, flipped, flipped-90, flipped-180, flipped-270

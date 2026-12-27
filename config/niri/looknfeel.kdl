@@ -1,7 +1,7 @@
 // User look & feel overrides — loaded after the default looknfeel.
 // Add new toggleable preferences here (blur, opacity, animation slowdown, etc.)
 // Default values live in ~/.local/share/hoopoo/default/niri/looknfeel.kdl
-// Window gaps are managed by hoopoo-niri-window-gaps-toggle via flags.kdl
+// Window gaps are managed by hoopoo niri window gaps toggle via flags.kdl
 
 layout {
     // When to center focused column: "never", "always", "on-overflow"

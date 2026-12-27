@@ -1,1 +1,1 @@
-hoopoo-npx-install speed-test "speed-test"
+hoopoo npx install speed-test "speed-test"

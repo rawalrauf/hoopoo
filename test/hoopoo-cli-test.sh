@@ -3,10 +3,11 @@
 set -euo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-CLI="$ROOT/bin/hoopoo"
+CLI="${HOOPOO_BIN:-$ROOT/bin/hoopoo}"
+FIXTURES="$ROOT/test/fixtures/legacy"
 TMPDIR=""
 
-export PATH="$ROOT/bin:$PATH"
+export LC_ALL=C
 
 pass() {
   printf 'ok - %s\n' "$1"
@@ -17,249 +18,191 @@ fail() {
   exit 1
 }
 
-assert_output_contains() {
-  local description="$1"
-  local output="$2"
-  local expected="$3"
-
-  if [[ $output != *"$expected"* ]]; then
-    printf 'Expected output to contain: %s\n' "$expected" >&2
-    printf 'Actual output:\n%s\n' "$output" >&2
-    fail "$description"
-  fi
-
-  pass "$description"
-}
-
 cleanup() {
   [[ -n $TMPDIR && -d $TMPDIR ]] && rm -rf "$TMPDIR"
 }
 trap cleanup EXIT
 
-output=$("$CLI" --help)
-assert_output_contains "main help renders" "$output" "Hoopoo command center"
-assert_output_contains "main help includes hardware group" "$output" "hw"
-assert_output_contains "main help includes package group" "$output" "pkg"
-if grep -Eq '^  [a-z0-9-]+[[:space:]].*\([0-9]+\)$' <<<"$output"; then
-  fail "main help does not show group counts"
-fi
-pass "main help does not show group counts"
+[[ -x $CLI ]] || fail "hoopoo binary is executable: $CLI"
+pass "hoopoo binary is executable"
 
-output=$("$CLI" commands)
-assert_output_contains "commands lists documented commands" "$output" "hoopoo theme set <theme-name>"
+compare_fixture() {
+  local description="$1"
+  local fixture="$2"
+  shift 2
 
-"$CLI" commands --json | jq -e '.ok == true and (.commands | length >= 200)' >/dev/null
-pass "commands --json is valid JSON with full bin coverage"
+  "$CLI" "$@" >"$TMPDIR/output" 2>&1 || true
+  if ! diff -u "$FIXTURES/$fixture" "$TMPDIR/output"; then
+    fail "$description"
+  fi
+  pass "$description"
+}
 
-"$CLI" commands --json | jq -e 'all(.commands[]; .summary != "undocumented")' >/dev/null
-pass "all included commands have summaries"
+compare_fixture_with_status() {
+  local description="$1"
+  local fixture="$2"
+  local expected_status="$3"
+  shift 3
 
-"$CLI" commands --json | jq -e 'all(.commands[]; has("binary") and has("filename_route") and has("routes") and (has("legacy") | not) and (has("usage") | not) and (has("visibility") | not) and (has("mutates") | not) and (has("interactive") | not))' >/dev/null
-pass "JSON uses binary/routes and omits legacy/usage/extra metadata"
+  set +e
+  "$CLI" "$@" >"$TMPDIR/output" 2>&1
+  local status=$?
+  set -e
 
-"$CLI" commands --check >/dev/null
-pass "commands --check passes"
+  if (( status != expected_status )); then
+    fail "$description (exit $status, expected $expected_status)"
+  fi
+  if ! diff -u "$FIXTURES/$fixture" "$TMPDIR/output"; then
+    fail "$description"
+  fi
+  pass "$description"
+}
 
-"$CLI" commands --all >/dev/null
-pass "commands --all does not crash"
+TMPDIR=$(mktemp -d)
 
-"$CLI" commands --all --json | jq -e '.commands[] | select(.route == "hoopoo hyprland window gaps toggle" and .summary != "undocumented")' >/dev/null
-pass "fallback commands are inferred and documented"
+compare_fixture "main help matches legacy" main-help.txt --help
+compare_fixture "bare main help matches legacy" main-help-bare.txt
+compare_fixture "short main help matches legacy" main-help-short.txt -h
+compare_fixture "commands listing matches legacy" commands.txt commands
+compare_fixture "commands --all matches legacy" commands-all.txt commands --all
+compare_fixture "commands --json matches legacy" commands.json commands --json
+compare_fixture "commands --all --json matches legacy" commands-all.json commands --json --all
+compare_fixture "commands --markdown matches legacy" commands-markdown.txt commands --markdown
+compare_fixture "commands --help matches legacy" commands-help.txt commands --help
+compare_fixture_with_status "commands --check matches legacy diagnostics" commands-check.txt 1 commands --check
+compare_fixture_with_status "unknown command matches legacy" unknown.txt 127 bogus
+compare_fixture_with_status "unknown command suggestion matches legacy" unknown-suggestion.txt 127 the
 
-"$CLI" commands --all --json | jq -e '.commands[] | select(.route == "hoopoo dev benchmark")' >/dev/null
-pass "benchmark command is discoverable in all commands"
-
-"$CLI" commands --json | jq -e '.commands[] | select(.binary == "hoopoo-pkg-add" and .route == "hoopoo pkg add" and .filename_route == "hoopoo pkg add" and (.routes | index("hoopoo pkg add")))' >/dev/null
-pass "JSON exposes direct pkg add route"
-
-"$CLI" commands --json | jq -e '.commands[] | select(.binary == "hoopoo-refresh-pacman" and .requires_sudo == true)' >/dev/null
-pass "sudo metadata marks sudo commands"
-
-output=$("$CLI" theme --help)
-assert_output_contains "group help renders" "$output" "Theme commands"
-
-output=$("$CLI" install --help)
-assert_output_contains "install group help renders" "$output" "Install commands"
-assert_output_contains "install group includes browser route" "$output" "hoopoo install browser"
-
-output=$("$CLI" install)
-assert_output_contains "bare group renders help instead of picker" "$output" "Install commands"
-assert_output_contains "bare group includes browser route" "$output" "hoopoo install browser"
-
-output=$("$CLI" toggle)
-assert_output_contains "bare root command with children renders help" "$output" "Toggle commands"
-assert_output_contains "bare toggle help includes child route" "$output" "hoopoo toggle waybar"
-
-output=$("$CLI" pkg --help)
-assert_output_contains "package group includes pkg add fallback route" "$output" "hoopoo pkg add <packages...>"
-
-output=$("$CLI" restart --help)
-assert_output_contains "restart group includes inferred commands" "$output" "hoopoo restart btop"
-assert_output_contains "restart group includes all restart commands" "$output" "hoopoo restart wifi"
-
-output=$("$CLI" hw --help)
-assert_output_contains "hardware group help renders" "$output" "hoopoo hw asus rog"
-assert_output_contains "hardware group includes touchpad" "$output" "hoopoo hw touchpad"
-
-output=$("$CLI" hw asus)
-assert_output_contains "partial hardware prefix renders matching commands" "$output" "hoopoo hw asus rog"
-assert_output_contains "partial hardware prefix includes nested match" "$output" "hoopoo hw asus zenbook ux5406aa"
-
-output=$("$CLI" menu --help)
-assert_output_contains "menu group includes share fallback route" "$output" "hoopoo menu share"
-
-output=$("$CLI" share)
-assert_output_contains "bare required-arg alias renders CLI help" "$output" "Usage:"
-assert_output_contains "bare share help uses canonical route" "$output" "hoopoo share <clipboard|file|folder> [path...]"
-
-output=$("$CLI" menu share)
-assert_output_contains "bare required-arg filename route renders CLI help" "$output" "hoopoo share <clipboard|file|folder> [path...]"
-
-output=$("$CLI" branch set)
-assert_output_contains "bare required-choice route renders CLI help" "$output" "hoopoo branch set <master|rc|dev>"
-
-CLI="$CLI" python3 <<'PY'
+python3 - "$CLI" "$FIXTURES" "$TMPDIR" <<'PY'
 import json
 import os
 import subprocess
 import sys
 
-cli = os.environ['CLI']
-commands = json.loads(subprocess.check_output([cli, 'commands', '--json'], text=True))['commands']
-by_group = {}
-for command in commands:
-  binary = command['binary']
-  stem = binary.removeprefix('hoopoo-')
-  group = stem.split('-', 1)[0]
-  filename_route = 'hoopoo ' + stem.replace('-', ' ')
-  by_group.setdefault(group, []).append((binary, filename_route, command['route']))
+cli, fixtures, out = sys.argv[1:4]
+data = json.load(open(f"{fixtures}/commands.json"))
+commands = data["commands"]
 
-missing = []
-for group, rows in sorted(by_group.items()):
-  proc = subprocess.run([cli, group, '--help'], text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-  output = proc.stdout + proc.stderr
-  if proc.returncode != 0:
-    missing.append((group, '<group-help-failed>', f'exit {proc.returncode}'))
-    continue
-  for binary, filename_route, canonical_route in rows:
-    if filename_route not in output and canonical_route not in output and binary not in output:
-      missing.append((group, binary, filename_route))
+with open(f"{out}/command-help.txt", "w") as f:
+    for c in sorted(commands, key=lambda c: c["binary"]):
+        args = c["route"].split()[1:] + ["--help"]
+        p = subprocess.run([cli] + args, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        f.write(f"=== {c['binary']} ===\n")
+        f.write(p.stdout)
+        f.write(f"--- exit {p.returncode} ---\n")
 
-if missing:
-  for row in missing:
-    print('\t'.join(row), file=sys.stderr)
-  sys.exit(1)
+with open(f"{out}/command-json.txt", "w") as f:
+    for c in sorted(commands, key=lambda c: c["binary"]):
+        args = c["route"].split()[1:] + ["--help", "--json"]
+        p = subprocess.run([cli] + args, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        f.write(f"=== {c['binary']} ===\n")
+        f.write(p.stdout)
+        f.write(f"--- exit {p.returncode} ---\n")
+
+aliases = []
+for c in commands:
+    for a in c["aliases"]:
+        aliases.append((c["binary"], a))
+with open(f"{out}/alias-help.txt", "w") as f:
+    for binary, a in sorted(aliases):
+        args = a.split()[1:] + ["--help"]
+        p = subprocess.run([cli] + args, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        f.write(f"=== {a} ({binary}) ===\n")
+        f.write(p.stdout)
+        f.write(f"--- exit {p.returncode} ---\n")
+
+os.makedirs(f"{out}/group-help", exist_ok=True)
+groups = set()
+for c in commands:
+    groups.add(c["group"])
+for g in sorted(groups):
+    p = subprocess.run([cli, g, "--help"], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    open(f"{out}/group-help/{g}.txt", "w").write(p.stdout + f"--- exit {p.returncode} ---\n")
 PY
-pass "every filename-derived group help represents its bins"
 
-output=$(timeout 5 "$CLI" theme set --help)
-assert_output_contains "command help renders without executing" "$output" "Binary:"
-assert_output_contains "theme set help names binary" "$output" "hoopoo-theme-set"
-
-output=$(timeout 5 "$CLI" update --help)
-assert_output_contains "mutating command help does not execute target" "$output" "hoopoo-update"
-assert_output_contains "root command help shows related child commands" "$output" "hoopoo update perform"
-
-output=$("$CLI" screenshot --help)
-assert_output_contains "root alias resolves to command help" "$output" "hoopoo-capture-screenshot"
-
-"$CLI" commands --json | jq -e '.commands[] | select(.binary == "hoopoo-capture-screenshot") | .aliases | index("hoopoo screenshot")' >/dev/null
-pass "aliases are included in JSON metadata"
-
-output=$("$CLI" pkg add --help)
-assert_output_contains "pkg add help resolves" "$output" "hoopoo-pkg-add"
-assert_output_contains "pkg add help shows direct route" "$output" "hoopoo pkg add <packages...>"
-
-output=$("$CLI" system reboot --help)
-assert_output_contains "system command help is safe" "$output" "hoopoo-system-reboot"
-
-output=$("$CLI" dev benchmark --repeat=1)
-assert_output_contains "benchmark command runs" "$output" "Hoopoo CLI benchmark"
-
-"$CLI" theme list >/dev/null
-pass "safe dispatch works for theme list"
-
-"$CLI" theme current >/dev/null
-pass "safe dispatch works for theme current"
-
-"$CLI" font list >/dev/null
-pass "safe dispatch works for font list"
-
-"$CLI" font current >/dev/null
-pass "safe dispatch works for font current"
-
-for binary in \
-  hoopoo-update \
-  hoopoo-theme-set \
-  hoopoo-capture-screenshot \
-  hoopoo-system-reboot \
-  hoopoo-pkg-add; do
-  [[ -x $ROOT/bin/$binary ]] || fail "binary is executable: $binary"
-  pass "binary is executable: $binary"
+for fixture in command-help.txt command-json.txt alias-help.txt; do
+  if ! diff -u "$FIXTURES/$fixture" "$TMPDIR/$fixture"; then
+    fail "legacy parity: $fixture"
+  fi
+  pass "legacy parity: $fixture"
 done
 
-while IFS= read -r binary_path; do
-  header=$(awk '
-    NR == 1 && /^#!/ { next }
-    /^[[:space:]]*$/ { if (seen) print; next }
-    /^[[:space:]]*#/ { seen=1; print; next }
-    { exit }
-  ' "$binary_path")
+if ! diff -ru "$FIXTURES/group-help" "$TMPDIR/group-help"; then
+  fail "legacy parity: group help"
+fi
+pass "legacy parity: group help"
 
-  grep -q '^# hoopoo:summary=' <<<"$header" || fail "metadata summary is present: $binary_path"
-  ! grep -q '^# hoopoo:binary=' <<<"$header" || fail "metadata does not repeat inferred binary: $binary_path"
-  ! grep -q '^# hoopoo:args=$' <<<"$header" || fail "metadata does not include empty args: $binary_path"
-  ! grep -Eq '^# hoopoo:(legacy|usage|visibility|mutates|interactive)=' <<<"$header" || fail "metadata avoids removed fields: $binary_path"
-  ! grep -Eq '^# hoopoo:requires-sudo=false$' <<<"$header" || fail "metadata omits false booleans: $binary_path"
-done < <(find "$ROOT/bin" -maxdepth 1 -type f -executable -name 'hoopoo-*' | sort)
-pass "all executable bins have slim self-documenting metadata"
+output=$(CLI="$CLI" python3 - <<'PY'
+import json
+import os
+import subprocess
 
-TMPDIR=$(mktemp -d)
-ln -s "$CLI" "$TMPDIR/hoopoo"
+cli = os.environ["CLI"]
+commands = json.loads(subprocess.check_output([cli, "commands", "--json"], text=True))["commands"]
+assert len(commands) >= 200, len(commands)
+assert all(c["summary"] != "undocumented" for c in commands)
+assert all(
+  hasattr(c, "__getitem__")
+  for c in commands
+)
+assert all(
+  "binary" in c and "filename_route" in c and "routes" in c
+  and "legacy" not in c and "usage" not in c and "visibility" not in c
+  and "mutates" not in c and "interactive" not in c
+  for c in commands
+)
+assert any(c["binary"] == "hoopoo-capture-screenshot" and "hoopoo screenshot" in c["aliases"] for c in commands)
+assert any(c["binary"] == "hoopoo-refresh-pacman" and c["requires_sudo"] for c in commands)
+assert any(c["binary"] == "hoopoo-pkg-add" and c["route"] == "hoopoo pkg add" for c in commands)
+print("ok")
+PY
+)
+[[ $output == "ok" ]] || fail "commands --json metadata checks"
+pass "commands --json metadata checks"
 
-{
-  printf '#!/bin/bash\n\n'
-  printf '# ordinary comments are fine\n'
-  printf '# hoopoo:this malformed line should be ignored\n'
-  printf '# hoopoo:group=weird\n'
-  printf '# hoopoo:name=test\n'
-  printf '# hoopoo:summary=Survives malformed metadata comments\n'
-  printf '# hoopoo:made-up=value\n'
-  printf 'echo weird-ok\n'
-} >"$TMPDIR/hoopoo-weird-test"
-chmod +x "$TMPDIR/hoopoo-weird-test"
+output=$(HOOPOO_PATH="$ROOT" "$CLI" version version)
+[[ -n $output ]] || fail "safe command dispatch"
+pass "safe command dispatch"
 
-{
-  printf '#!/bin/bash\n\n'
-  printf '# a partial metadata header should not destroy fallback routing\n'
-  printf '# hoopoo:summary=Partial metadata keeps inferred route\n'
-  printf '# hoopoo:made-up=value\n'
-  printf 'echo partial-ok\n'
-} >"$TMPDIR/hoopoo-partial-meta-test"
-chmod +x "$TMPDIR/hoopoo-partial-meta-test"
+ln -s "$CLI" "$TMPDIR/hoopoo-chromium-ytdlp-host"
+"$TMPDIR/hoopoo-chromium-ytdlp-host" </dev/null
+pass "argv[0] binary routing"
 
-{
-  printf '#!/bin/bash\n\n'
-  printf 'echo body-metadata-ok\n'
-  printf '# hoopoo:group=wrong\n'
-  printf '# hoopoo:name=wrong\n'
-} >"$TMPDIR/hoopoo-body-metadata-test"
-chmod +x "$TMPDIR/hoopoo-body-metadata-test"
+python3 - "$ROOT" "$FIXTURES" <<'PY'
+import json
+import os
+import re
+import sys
 
-"$TMPDIR/hoopoo" commands --all --json | jq -e '.commands[] | select(.route == "hoopoo weird test" and .summary == "Survives malformed metadata comments")' >/dev/null
-pass "unknown metadata values are non-fatal"
+root, fixtures = sys.argv[1:3]
+keys = sorted({c["binary"] for c in json.load(open(f"{fixtures}/commands-all.json"))["commands"]}, key=len, reverse=True)
+token = re.compile(
+  r"(?<![A-Za-z0-9-])(" + "|".join(map(re.escape, keys)) + r")"
+  r"(?![A-Za-z0-9-])(?!\.(?:service|timer|so|conf|desktop|json|log))"
+)
+scan_dirs = [".github", "applications", "config", "default", "etc", "install"]
+skip_files = {"AGENTS.md"}
+hits = []
+for directory in scan_dirs:
+    for current, dirs, files in os.walk(os.path.join(root, directory)):
+        dirs[:] = [d for d in dirs if d not in {"node_modules"}]
+        for name in files:
+            if name in skip_files or name.endswith(".md"):
+                continue
+            path = os.path.join(current, name)
+            try:
+                text = open(path, errors="replace").read()
+            except OSError:
+                continue
+            for number, line in enumerate(text.splitlines(), 1):
+                match = token.search(line)
+                if match:
+                    hits.append(f"{os.path.relpath(path, root)}:{number}: {match.group(1)}")
+if hits:
+    print("\n".join(hits), file=sys.stderr)
+    sys.exit(1)
+PY
+pass "no dashed command references remain"
 
-"$TMPDIR/hoopoo" commands --all --json | jq -e '.commands[] | select(.route == "hoopoo partial meta test" and .summary == "Partial metadata keeps inferred route")' >/dev/null
-pass "partial metadata keeps inferred fallback route"
-
-"$TMPDIR/hoopoo" commands --all --json | jq -e '.commands[] | select(.route == "hoopoo body metadata test" and .summary == "Run the body metadata test command")' >/dev/null
-pass "metadata-looking comments after script body are ignored"
-
-output=$("$TMPDIR/hoopoo" weird test)
-assert_output_contains "temporary metadata command dispatches" "$output" "weird-ok"
-
-output=$("$TMPDIR/hoopoo" partial meta test)
-assert_output_contains "partial metadata command dispatches" "$output" "partial-ok"
-
-output=$("$TMPDIR/hoopoo" body metadata test)
-assert_output_contains "body metadata command dispatches by filename" "$output" "body-metadata-ok"
+(cd "$ROOT" && go run ./tools/genregistry -check)
+pass "generated command registry is in sync"

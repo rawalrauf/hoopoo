@@ -21,5 +21,5 @@ Target = elephant*
 [Action]
 Description = Restarting Walker services after system update
 When = PostTransaction
-Exec = $HOOPOO_PATH/bin/hoopoo-restart-walker
+Exec = $HOOPOO_PATH/bin/hoopoo restart walker
 EOF

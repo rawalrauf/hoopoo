@@ -1,3 +1,3 @@
-if hoopoo-hw-asus-rog; then
-  hoopoo-pkg-add asusctl
+if hoopoo hw asus rog; then
+  hoopoo pkg add asusctl
 fi

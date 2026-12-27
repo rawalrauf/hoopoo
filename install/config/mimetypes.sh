@@ -1,4 +1,4 @@
-hoopoo-refresh-applications
+hoopoo refresh applications
 update-desktop-database ~/.local/share/applications
 
 # Open directories in file manager

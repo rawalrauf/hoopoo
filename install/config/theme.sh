@@ -9,10 +9,10 @@ mkdir -p ~/.config/hoopoo/themes
 sudo mkdir -p /etc/chromium/policies/managed
 sudo chmod a+rw /etc/chromium/policies/managed
 
-hoopoo-install-chromium-ytdlp
+hoopoo install chromium ytdlp
 
 # Set initial theme
-hoopoo-theme-set "Tokyo Night"
+hoopoo theme set "Tokyo Night"
 rm -rf ~/.config/chromium/SingletonLock # otherwise archiso will own the chromium singleton
 
 # Set specific app links for current theme

@@ -170,7 +170,7 @@ The waybar transparency toggle dynamically adds/removes a `transparent.css` impo
 hoopoo commands                  # List all commands
 hoopoo <group> --help            # Commands in a group
 hoopoo commands --json           # Machine-readable listing
-cat $(which hoopoo-theme-set)    # Read a command's source
+cat ~/.local/share/hoopoo/cmd/hoopoo-theme-set/main.go  # Read a command's source
 ```
 
 ### Command Groups

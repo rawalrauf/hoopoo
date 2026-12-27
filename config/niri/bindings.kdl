@@ -3,7 +3,7 @@
 // To see all default binds, check ~/.local/share/hoopoo/default/niri/bindings/
 
 binds {
-    // Mod+Return hotkey-overlay-title="Open a Terminal (Current Directory)" { spawn-sh "xdg-terminal-exec --dir=\"$(hoopoo-cmd-terminal-cwd)\""; }
+    // Mod+Return hotkey-overlay-title="Open a Terminal (Current Directory)" { spawn-sh "xdg-terminal-exec --dir=\"$(hoopoo cmd terminal cwd)\""; }
     // Mod+Q repeat=false hotkey-overlay-title="Close Window" { close-window; }
 }
 

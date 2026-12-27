@@ -17,21 +17,23 @@ SUPPORTED_EXTENSIONS = {
 
 class TranscodeAction(GObject.GObject, Nautilus.MenuProvider):
     def _launch_transcode(self, paths):
-        wrapper = shutil.which("hoopoo-launch-floating-terminal-with-presentation")
-        binary = shutil.which("hoopoo-transcode")
-        if not wrapper or not binary:
+        hoopoo = shutil.which("hoopoo")
+        if not hoopoo:
             return
 
         if len(paths) == 1:
-            cmd = shlex.join([binary, paths[0]])
+            cmd = shlex.join([hoopoo, "transcode", paths[0]])
         else:
             cmd = "; ".join(
                 f"echo {shlex.quote(f'Transcoding {path}')} && "
-                f"{shlex.join([binary, path])} || true"
+                f"{shlex.join([hoopoo, 'transcode', path])} || true"
                 for path in paths
             )
 
-        Gio.Subprocess.new([wrapper, cmd], Gio.SubprocessFlags.NONE)
+        Gio.Subprocess.new(
+            [hoopoo, "launch", "floating", "terminal", "with", "presentation", cmd],
+            Gio.SubprocessFlags.NONE,
+        )
 
     def _is_supported(self, file):
         mime = file.get_mime_type() or ""
@@ -77,10 +79,7 @@ class TranscodeAction(GObject.GObject, Nautilus.MenuProvider):
         self._launch_transcode(paths)
 
     def _tools_available(self):
-        return bool(
-            shutil.which("hoopoo-launch-floating-terminal-with-presentation")
-            and shutil.which("hoopoo-transcode")
-        )
+        return bool(shutil.which("hoopoo"))
 
     def get_file_items(self, *args):
         files = args[0] if len(args) == 1 else args[1]

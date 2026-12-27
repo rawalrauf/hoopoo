@@ -8,7 +8,7 @@ if lspci -nn | grep -q "106b:180[12]"; then
   # single-boot install that wiped macOS has no such volume, so the fetch comes
   # up empty; those machines need the firmware supplied from a macOS copy or a
   # downloaded recovery image instead.
-  hoopoo-pkg-add \
+  hoopoo pkg add \
     linux-t2 \
     linux-t2-headers \
     apple-t2-audio-config \

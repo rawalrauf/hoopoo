@@ -139,7 +139,7 @@ catch_errors() {
       fi
       ;;
     "Upload log for support")
-      hoopoo-upload-log
+      hoopoo upload log
       ;;
     "Exit" | "")
       exit 1

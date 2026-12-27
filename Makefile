@@ -6,17 +6,11 @@ BUILD_DIR = $(HOME)/.local/share/hoopoo-build
 # Build everything
 all: go qt
 
-# Build all Go binaries
+# Build the single hoopoo binary
 go:
-	@echo "Building Go binaries..."
+	@echo "Building hoopoo..."
 	@mkdir -p $(BUILD_DIR)/bin
-	@for cmd in cmd/hoopoo-*; do \
-		if [ -d "$$cmd" ]; then \
-			name=$$(basename $$cmd); \
-			echo "  Building $$name..."; \
-			go build -ldflags="-s -w" -o $(BUILD_DIR)/bin/$$name ./$$cmd; \
-		fi \
-	done
+	@go build -ldflags="-s -w" -o $(BUILD_DIR)/bin/hoopoo .
 
 # Build Qt GUI utilities (shadow build)
 qt:
@@ -38,11 +32,19 @@ clean:
 install:
 	@echo "Installing binaries to ~/.local/share/hoopoo/bin/..."
 	@mkdir -p ~/.local/share/hoopoo/bin
-	@for bin in $(BUILD_DIR)/bin/hoopoo-*; do \
-		if [ -f "$$bin" ] && file "$$bin" | grep -q ELF; then \
-			install -m755 "$$bin" ~/.local/share/hoopoo/bin/$$(basename $$bin); \
-			echo "  Installed $$(basename $$bin)"; \
-		fi \
+	@if [ -f "$(BUILD_DIR)/bin/hoopoo" ]; then \
+		install -m755 "$(BUILD_DIR)/bin/hoopoo" ~/.local/share/hoopoo/bin/hoopoo; \
+		ln -sfn hoopoo ~/.local/share/hoopoo/bin/hoopoo-chromium-ytdlp-host; \
+		echo "  Installed hoopoo"; \
+	fi
+	@for bin in ~/.local/share/hoopoo/bin/hoopoo-*; do \
+		[ -e "$$bin" ] || continue; \
+		name=$$(basename "$$bin"); \
+		case "$$name" in \
+			hoopoo-qt|hoopoo-chromium-ytdlp-host) continue ;; \
+		esac; \
+		rm -f "$$bin"; \
+		echo "  Removed old $$name"; \
 	done
 	@if [ -f "$(BUILD_DIR)/bin/hoopoo-qt" ]; then \
 		install -m755 $(BUILD_DIR)/bin/hoopoo-qt ~/.local/share/hoopoo/bin/hoopoo-qt; \
@@ -66,12 +68,6 @@ bench:
 	@echo "Running benchmarks..."
 	@echo "Benchmark targets removed (stale battery commands cleaned up)"
 
-# Test a single command
-test:
-	@echo "Testing Go binaries..."
-	@for bin in $(BUILD_DIR)/bin/hoopoo-*; do \
-		if [ -f "$$bin" ] && file "$$bin" | grep -q ELF; then \
-			echo "Testing $$(basename $$bin)..."; \
-			$$bin || true; \
-		fi \
-	done
+# Test the CLI
+test: go
+	@HOOPOO_BIN=$(BUILD_DIR)/bin/hoopoo bash test/hoopoo-cli-test.sh

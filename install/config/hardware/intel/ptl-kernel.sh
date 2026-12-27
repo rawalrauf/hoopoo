@@ -1,10 +1,10 @@
 # Install Panther Lake kernel for Dell XPS Panther Lake systems
 # The linux-ptl kernel includes audio driver patches not yet in mainline.
 
-if hoopoo-hw-match "XPS" && hoopoo-hw-intel-ptl; then
+if hoopoo hw match "XPS" && hoopoo hw intel ptl; then
   echo "Detected Dell XPS Panther Lake, installing PTL kernel..."
 
-  hoopoo-pkg-add linux-ptl linux-ptl-headers
+  hoopoo pkg add linux-ptl linux-ptl-headers
   for pkg in linux linux-headers; do
     sudo pacman -Rdd --noconfirm "$pkg" 2>/dev/null || true
   done

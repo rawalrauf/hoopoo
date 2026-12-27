@@ -1,6 +1,6 @@
 # Ensure we have gum available
 if ! command -v gum &>/dev/null; then
-  hoopoo-pkg-add gum
+  hoopoo pkg add gum
 fi
 
 # Get terminal size from /dev/tty (works in all scenarios: direct, sourced, or piped)

@@ -24,7 +24,7 @@ tee ~/.XCompose >/dev/null <<EOF
 #   <Multi_key> <space> <e> : "you@email.com" # Right Alt + Space + e
 #   <Multi_key> <m> <z> : "🤪"               # Right Alt + m + z
 #
-# After making changes, run: hoopoo-restart-xcompose
+# After making changes, run: hoopoo restart xcompose
 
 # Include hoopoo emoji shortcuts (Right Alt + m + letter)
 include "%H/.local/share/hoopoo/default/xcompose"

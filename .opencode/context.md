@@ -1111,11 +1111,15 @@ Appearance → Windows → Floating Layout (conditional icon showing current mod
 ## 15. TODO Summary
 
 1. **Single binary migration** — consolidate all 245 command binaries into one
-   `hoopoo` executable (§16). Pre-requisite audit done: no dashed `hoopoo-*`
-   binary calls remain in `cmd/` or `pkg/`.
+   `hoopoo` executable (§16). Commands are library packages, the dispatcher and
+   generated registry live in Go (`internal/dispatch`, `tools/genregistry`), and
+   non-Go command references are swept to space format. Remaining: install path
+   and cutover verification.
 2. Keep §13/§14 counts and checkmarks current as work lands.
 
 **Recently completed:**
+- ✅ Bash → Go dispatcher migration with metadata registry and legacy fixture parity
+- ✅ Swept dashed command references in configs, hooks, and install scripts to space format
 - ✅ All system power/session commands (hibernate, sleep, lock, wake, logout, reboot, shutdown)
 - ✅ Brightness control (display with smart steps, keyboard with state save/restore)
 - ✅ Qt hibernation overlay with SDDM theme sync and robust layer detection

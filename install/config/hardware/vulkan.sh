@@ -16,5 +16,5 @@ for vendor in "${!VULKAN_DRIVERS[@]}"; do
 done
 
 if (( ${#PACKAGES[@]} > 0 )); then
-  hoopoo-pkg-add "${PACKAGES[@]}"
+  hoopoo pkg add "${PACKAGES[@]}"
 fi

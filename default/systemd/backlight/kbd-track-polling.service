@@ -4,7 +4,7 @@ PartOf=graphical-session.target
 
 [Service]
 Type=simple
-ExecStart=%h/.local/share/hoopoo/bin/hoopoo-kbd-track-polling
+ExecStart=%h/.local/share/hoopoo/bin/hoopoo kbd track polling
 Restart=always
 RestartSec=2
 

@@ -6,7 +6,7 @@
 # save state, so the tracker is not needed and is not installed.
 
 # Detect keyboard backlight hardware and generate config
-if ! hoopoo-kbd-backlight-detect 2>/dev/null; then
+if ! hoopoo kbd backlight detect 2>/dev/null; then
   exit 0
 fi
 

@@ -46,4 +46,4 @@ provider = "clipboard"
 
 [[emergencies]]
 text = "Restart Walker"
-command = "hoopoo-restart-walker"
+command = "hoopoo restart walker"

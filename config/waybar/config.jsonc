@@ -91,13 +91,13 @@
     "states": {
       "critical": 15
     },
-    "on-click": "hoopoo-menu power",
+    "on-click": "hoopoo menu power",
   },
   "pulseaudio": {
     "format": "{icon} {volume}%",
     "tooltip": false,
     "format-muted": " Muted",
-    "on-click": "hoopoo-launch-audio",
+    "on-click": "hoopoo launch audio",
     "on-scroll-up": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%-",
     "on-scroll-down": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
     "format-icons": {
@@ -112,7 +112,7 @@
     },
   },
    "network": {
-    "on-click":"hoopoo-launch-wifi",
+    "on-click":"hoopoo launch wifi",
     "on-click-right": "hoopoo launch floating terminal with presentation 'sleep 0.2; echo 'Running internet speed test...'; speed-test -v'",
     "format-wifi": "󰖩 {signalStrength}%",
     "format-ethernet": "󰈀 100%",
@@ -121,19 +121,19 @@
     "format-disconnected": "󰖪",
   },
   "custom/screenrecording-indicator": {
-    "on-click": "hoopoo-capture-screenrecording",
+    "on-click": "hoopoo capture screenrecording",
     "exec": "$HOOPOO_PATH/default/waybar/indicators/screen-recording.sh",
     "signal": 8,
     "return-type": "json"
   },
   "custom/idle-indicator": {
-    "on-click": "hoopoo-toggle-idle",
+    "on-click": "hoopoo toggle idle",
     "exec": "$HOOPOO_PATH/default/waybar/indicators/idle.sh",
     "signal": 9,
     "return-type": "json"
   },
   "custom/notification-silencing-indicator": {
-    "on-click": "hoopoo-toggle-notification-silencing",
+    "on-click": "hoopoo toggle notification silencing",
     "exec": "$HOOPOO_PATH/default/waybar/indicators/notification-silencing.sh",
     "signal": 10,
     "return-type": "json"
@@ -147,14 +147,14 @@
   },
   "custom/update": {
     "format": "",
-    "exec": "hoopoo-update-available",
-    "on-click": "hoopoo-launch-floating-terminal-with-presentation hoopoo-update",
+    "exec": "hoopoo update available",
+    "on-click": "hoopoo launch floating terminal with presentation hoopoo update",
     "tooltip-format": "Hoopoo update available",
     "signal": 7,
     "interval": 21600
   },
   "custom/voxtype": {
-    "exec": "hoopoo-voxtype-status",
+    "exec": "hoopoo voxtype status",
     "return-type": "json",
     "format": "{icon}",
     "format-icons": {
@@ -172,11 +172,11 @@
     "tooltip-format": "{device_alias}",
     "tooltip-format-connected": " {device_enumerate}",
     "tooltip-format-enumerate-connected": "{device_alias}",
-    "on-click": "hoopoo-launch-bluetooth",
+    "on-click": "hoopoo launch bluetooth",
   },
   "custom/hoopoo": {
     "format": "<span font='hoopoo'>\ue800</span>",
-    "on-click": "hoopoo-menu",
+    "on-click": "hoopoo menu",
     "on-click-right": "xdg-terminal-exec",
     "tooltip-format": "Hoopoo Menu\n\nMod + Alt + Space"
   },
