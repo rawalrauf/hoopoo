@@ -2536,22 +2536,6 @@
       ]
     },
     {
-      "route": "hoopoo restart xcompose",
-      "binary": "hoopoo-restart-xcompose",
-      "group": "restart",
-      "name": "xcompose",
-      "summary": "Restart the XCompose input method service (fcitx5) to apply new compose key settings.",
-      "requires_sudo": false,
-      "hidden": false,
-      "args": "",
-      "examples": [],
-      "aliases": [],
-      "filename_route": "hoopoo restart xcompose",
-      "routes": [
-        "hoopoo restart xcompose"
-      ]
-    },
-    {
       "route": "hoopoo setup dns",
       "binary": "hoopoo-setup-dns",
       "group": "setup",

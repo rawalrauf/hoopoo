@@ -148,7 +148,6 @@
 | `hoopoo restart walker` | `hoopoo-restart-walker` | Restart Walker and related user services |
 | `hoopoo restart waybar` | `hoopoo-restart-waybar` | Restart Waybar |
 | `hoopoo restart wifi` | `hoopoo-restart-wifi` | Unblock and restart the Wi-Fi service. |
-| `hoopoo restart xcompose` | `hoopoo-restart-xcompose` | Restart the XCompose input method service (fcitx5) to apply new compose key settings. |
 | `hoopoo setup dns` | `hoopoo-setup-dns` | Run the setup dns command |
 | `hoopoo setup security fido2` | `hoopoo-setup-security-fido2` | Run the setup security fido2 command |
 | `hoopoo setup security fingerprint` | `hoopoo-setup-security-fingerprint` | Run the setup security fingerprint command |

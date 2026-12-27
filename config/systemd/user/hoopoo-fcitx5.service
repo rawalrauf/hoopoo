@@ -1,7 +1,7 @@
 [Unit]
-Description=Fcitx5 input method (XCompose sequences)
-# fcitx5 turns the CapsLock compose sequences in ~/.XCompose into text for
-# Wayland clients.
+Description=Fcitx5 input method framework
+# fcitx5 provides input method support for Wayland clients (multilingual input,
+# emoji picker, clipboard management, compose key sequences, etc.)
 #
 # Wait for the compositor: fcitx5 needs WAYLAND_DISPLAY and DISPLAY, which uwsm
 # imports into the user manager before it reaches graphical-session.target.

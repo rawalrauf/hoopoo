@@ -735,12 +735,6 @@ func AdvancedMenu() []menu.MenuItem {
       }
       return exec.Command("hoopoo", "restart", "waybar").Run()
     }}},
-    {Icon: "󰞅", Label: "Compose Shortcuts", Action: &menu.FuncAction{Fn: func() error {
-      if err := editConfigFile(filepath.Join(os.Getenv("HOME"), ".XCompose")); err != nil {
-        return err
-      }
-      return exec.Command("hoopoo", "restart", "xcompose").Run()
-    }}},
   }
 }
 

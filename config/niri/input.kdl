@@ -12,8 +12,7 @@ input {
             // them from org.freedesktop.locale1 (localectl), so the keyboard layout
             // set during Arch install works automatically without manual config.
 
-            // compose:ralt sets Right Alt as the compose key, enabling XCompose
-            // sequences from ~/.XCompose (special characters, emoji shortcuts etc.)
+            // compose:ralt sets Right Alt as the compose key for special characters
             options "compose:ralt"
         }
 

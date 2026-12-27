@@ -11,7 +11,6 @@ run_logged $HOOPOO_INSTALL/config/ssh-flakiness.sh
 run_logged $HOOPOO_INSTALL/config/increase-file-watchers.sh
 run_logged $HOOPOO_INSTALL/config/increase-fd-limit.sh
 run_logged $HOOPOO_INSTALL/config/detect-keyboard-layout.sh
-run_logged $HOOPOO_INSTALL/config/xcompose.sh
 run_logged $HOOPOO_INSTALL/config/mise-work.sh
 run_logged $HOOPOO_INSTALL/config/fix-powerprofilesctl-shebang.sh
 run_logged $HOOPOO_INSTALL/config/docker.sh

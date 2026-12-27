@@ -159,7 +159,6 @@ import (
   cmd_restart_walker "hoopoo/cmd/restart-walker"
   cmd_restart_waybar "hoopoo/cmd/restart-waybar"
   cmd_restart_wifi "hoopoo/cmd/restart-wifi"
-  cmd_restart_xcompose "hoopoo/cmd/restart-xcompose"
   cmd_setup_dns "hoopoo/cmd/setup-dns"
   cmd_setup_security_fido2 "hoopoo/cmd/setup-security-fido2"
   cmd_setup_security_fingerprint "hoopoo/cmd/setup-security-fingerprint"
@@ -3487,27 +3486,6 @@ func generatedCommands() []Command {
       AliasRoutes:    nil,
     },
     Run: cmd_restart_wifi.Run,
-  },
-  {
-    Spec: metadata.Spec{
-      Key:            "hoopoo-restart-xcompose",
-      Package:        "cmd_restart_xcompose",
-      Group:          "restart",
-      Name:           "xcompose",
-      Summary:        "Restart the XCompose input method service (fcitx5) to apply new compose key settings.",
-      Args:           "",
-      Examples:       "",
-      Aliases:        "",
-      RequiresSudo:   false,
-      Hidden:         false,
-      HasSummary:     true,
-      MetadataErrors: nil,
-      Route:          "hoopoo restart xcompose",
-      FallbackRoute:  "hoopoo restart xcompose",
-      Usage:          "hoopoo restart xcompose",
-      AliasRoutes:    nil,
-    },
-    Run: cmd_restart_xcompose.Run,
   },
   {
     Spec: metadata.Spec{

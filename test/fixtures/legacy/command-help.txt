@@ -1597,15 +1597,6 @@ Unblock and restart the Wi-Fi service.
 Binary:
   hoopoo-restart-wifi
 --- exit 0 ---
-=== hoopoo-restart-xcompose ===
-Usage:
-  hoopoo restart xcompose
-
-Restart the XCompose input method service (fcitx5) to apply new compose key settings.
-
-Binary:
-  hoopoo-restart-xcompose
---- exit 0 ---
 === hoopoo-setup-dns ===
 Usage:
   hoopoo setup dns
