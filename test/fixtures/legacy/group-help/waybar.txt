@@ -1,0 +1,3 @@
+Waybar commands:
+  hoopoo waybar taskbar  Run the waybar taskbar command
+--- exit 0 ---

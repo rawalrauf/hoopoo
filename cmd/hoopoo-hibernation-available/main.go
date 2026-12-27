@@ -1,6 +1,6 @@
 // hoopoo:summary=Check if hibernation is supported
 
-package main
+package cmd_hibernation_available
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/system/power"
 )
 
-func main() {
+func Run(argv []string) {
   if power.IsHibernationAvailable() {
     os.Exit(0)
   }

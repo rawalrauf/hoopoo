@@ -1,0 +1,4891 @@
+=== hoopoo-audio-input-mute ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo audio input mute",
+    "binary": "hoopoo-audio-input-mute",
+    "group": "audio",
+    "name": "input mute",
+    "summary": "Toggle microphone mute with hardware LED indicator.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo audio input mute"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo audio input mute",
+    "routes": [
+      "hoopoo audio input mute"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-audio-output-mute ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo audio output mute",
+    "binary": "hoopoo-audio-output-mute",
+    "group": "audio",
+    "name": "output mute",
+    "summary": "Toggle speaker mute with hardware LED indicator.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo audio output mute"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo audio output mute",
+    "routes": [
+      "hoopoo audio output mute"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-audio-output-switch ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo audio output switch",
+    "binary": "hoopoo-audio-output-switch",
+    "group": "audio",
+    "name": "output switch",
+    "summary": "Switch between audio outputs while preserving the mute status. By default mapped to Super + Mute.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo audio output switch",
+    "routes": [
+      "hoopoo audio output switch"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-battery-present ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo battery present",
+    "binary": "hoopoo-battery-present",
+    "group": "battery",
+    "name": "present",
+    "summary": "Returns true if a battery is present on the system.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo battery present",
+    "routes": [
+      "hoopoo battery present"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-battery-remaining ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo battery remaining",
+    "binary": "hoopoo-battery-remaining",
+    "group": "battery",
+    "name": "remaining",
+    "summary": "Returns the battery percentage remaining as an integer.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo battery remaining",
+    "routes": [
+      "hoopoo battery remaining"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-brightness-display ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo brightness display",
+    "binary": "hoopoo-brightness-display",
+    "group": "brightness",
+    "name": "display",
+    "summary": "Adjust brightness on the most likely display device.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<+N%|N%-|N%|off|on>",
+    "examples": [
+      "hoopoo brightness display +5%",
+      "hoopoo brightness display 5%-",
+      "hoopoo brightness display 50%",
+      "hoopoo brightness display off",
+      "hoopoo brightness display on"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo brightness display",
+    "routes": [
+      "hoopoo brightness display"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-brightness-keyboard ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo brightness keyboard",
+    "binary": "hoopoo-brightness-keyboard",
+    "group": "brightness",
+    "name": "keyboard",
+    "summary": "Adjust keyboard backlight brightness using available steps.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<up|down|cycle|off|restore>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo brightness keyboard",
+    "routes": [
+      "hoopoo brightness keyboard"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-capture-color ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo capture color",
+    "binary": "hoopoo-capture-color",
+    "group": "capture",
+    "name": "color",
+    "summary": "Run the capture color command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo capture color",
+    "routes": [
+      "hoopoo capture color"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-capture-screenrecording ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo capture screenrecording",
+    "binary": "hoopoo-capture-screenrecording",
+    "group": "capture",
+    "name": "screenrecording",
+    "summary": "Run the capture screenrecording command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo capture screenrecording",
+    "routes": [
+      "hoopoo capture screenrecording"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-capture-screenshot ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo capture screenshot",
+    "binary": "hoopoo-capture-screenshot",
+    "group": "capture",
+    "name": "screenshot",
+    "summary": "Take a screenshot",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[smart|region|window|fullscreen] [--editor=<name>]",
+    "examples": [
+      "hoopoo screenshot",
+      "hoopoo capture screenshot region"
+    ],
+    "aliases": [
+      "hoopoo screenshot"
+    ],
+    "filename_route": "hoopoo capture screenshot",
+    "routes": [
+      "hoopoo capture screenshot",
+      "hoopoo screenshot"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-capture-text-extraction ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo capture text extraction",
+    "binary": "hoopoo-capture-text-extraction",
+    "group": "capture",
+    "name": "text extraction",
+    "summary": "Run the capture text extraction command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo capture text extraction",
+    "routes": [
+      "hoopoo capture text extraction"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-cmd-missing ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo cmd missing",
+    "binary": "hoopoo-cmd-missing",
+    "group": "cmd",
+    "name": "missing",
+    "summary": "Check whether any required commands are missing.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<command>...",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo cmd missing",
+    "routes": [
+      "hoopoo cmd missing"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-cmd-present ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo cmd present",
+    "binary": "hoopoo-cmd-present",
+    "group": "cmd",
+    "name": "present",
+    "summary": "Check whether all required commands are available.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<command>...",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo cmd present",
+    "routes": [
+      "hoopoo cmd present"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-config-direct-boot ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo config direct boot",
+    "binary": "hoopoo-config-direct-boot",
+    "group": "config",
+    "name": "direct boot",
+    "summary": "Run the config direct boot command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo config direct boot",
+    "routes": [
+      "hoopoo config direct boot"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-debug ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo debug",
+    "binary": "hoopoo-debug",
+    "group": "debug",
+    "name": "",
+    "summary": "Print debugging information.",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "[--no-sudo] [--print]",
+    "examples": [
+      "hoopoo debug --print --no-sudo"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo debug",
+    "routes": [
+      "hoopoo debug"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-default-browser ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo default browser",
+    "binary": "hoopoo-default-browser",
+    "group": "default",
+    "name": "browser",
+    "summary": "Set the default browser for Hoopoo and XDG handlers",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[chromium|chrome|brave|brave-origin|edge|firefox|zen|vivaldi]",
+    "examples": [
+      "hoopoo default browser firefox",
+      "hoopoo default browser brave"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo default browser",
+    "routes": [
+      "hoopoo default browser"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-default-editor ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo default editor",
+    "binary": "hoopoo-default-editor",
+    "group": "default",
+    "name": "editor",
+    "summary": "Set the default editor for $EDITOR",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[code|cursor|zed|sublime_text|helix|vim|emacs|nvim]",
+    "examples": [
+      "hoopoo default editor",
+      "hoopoo default editor code",
+      "hoopoo default editor helix"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo default editor",
+    "routes": [
+      "hoopoo default editor"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-default-terminal ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo default terminal",
+    "binary": "hoopoo-default-terminal",
+    "group": "default",
+    "name": "terminal",
+    "summary": "Set the default terminal used by xdg-terminal-exec",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[alacritty|foot|ghostty|kitty]",
+    "examples": [
+      "hoopoo default terminal ghostty",
+      "hoopoo default terminal kitty"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo default terminal",
+    "routes": [
+      "hoopoo default terminal"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-dev-add-migration ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo dev add migration",
+    "binary": "hoopoo-dev-add-migration",
+    "group": "dev",
+    "name": "add migration",
+    "summary": "Creates a new Hoopoo migration named after the unix timestamp of the last commit.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[--no-edit] [description]",
+    "examples": [
+      "hoopoo dev add migration --no-edit",
+      "hoopoo dev add migration \"switch brave to stable\""
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo dev add migration",
+    "routes": [
+      "hoopoo dev add migration"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-drive-info ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo drive info",
+    "binary": "hoopoo-drive-info",
+    "group": "drive",
+    "name": "info",
+    "summary": "Run the drive info command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo drive info",
+    "routes": [
+      "hoopoo drive info"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-drive-password ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo drive password",
+    "binary": "hoopoo-drive-password",
+    "group": "drive",
+    "name": "password",
+    "summary": "Run the drive password command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo drive password",
+    "routes": [
+      "hoopoo drive password"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-drive-select ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo drive select",
+    "binary": "hoopoo-drive-select",
+    "group": "drive",
+    "name": "select",
+    "summary": "Run the drive select command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo drive select",
+    "routes": [
+      "hoopoo drive select"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-file-select ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo file select",
+    "binary": "hoopoo-file-select",
+    "group": "file",
+    "name": "select",
+    "summary": "Run the file select command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo file select",
+    "routes": [
+      "hoopoo file select"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-first-run ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo first run",
+    "binary": "hoopoo-first-run",
+    "group": "first",
+    "name": "run",
+    "summary": "Finish the installation of Hoopoo with items that can only be done after logging in.",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo first run",
+    "routes": [
+      "hoopoo first run"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-font-current ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo font current",
+    "binary": "hoopoo-font-current",
+    "group": "font",
+    "name": "current",
+    "summary": "Show current monospace font",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo font current"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo font current",
+    "routes": [
+      "hoopoo font current"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-font-list ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo font list",
+    "binary": "hoopoo-font-list",
+    "group": "font",
+    "name": "list",
+    "summary": "List available monospace fonts",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo font list",
+      "hoopoo font set \"CaskaydiaMono Nerd Font\""
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo font list",
+    "routes": [
+      "hoopoo font list"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-font-set ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo font set",
+    "binary": "hoopoo-font-set",
+    "group": "font",
+    "name": "set",
+    "summary": "Set the system monospace font",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<font-name>",
+    "examples": [
+      "hoopoo font list",
+      "hoopoo font set \"CaskaydiaMono Nerd Font\""
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo font set",
+    "routes": [
+      "hoopoo font set"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hibernation-available ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hibernation available",
+    "binary": "hoopoo-hibernation-available",
+    "group": "hibernation",
+    "name": "available",
+    "summary": "Check if hibernation is supported",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hibernation available",
+    "routes": [
+      "hoopoo hibernation available"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hibernation-remove ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hibernation remove",
+    "binary": "hoopoo-hibernation-remove",
+    "group": "hibernation",
+    "name": "remove",
+    "summary": "Remove hibernation setup including swap and boot resume settings",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hibernation remove",
+    "routes": [
+      "hoopoo hibernation remove"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hibernation-setup ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hibernation setup",
+    "binary": "hoopoo-hibernation-setup",
+    "group": "hibernation",
+    "name": "setup",
+    "summary": "Set up hibernation with swap and boot resume configuration",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "[--force] [--no-rebuild]",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hibernation setup",
+    "routes": [
+      "hoopoo hibernation setup"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hook ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hook",
+    "binary": "hoopoo-hook",
+    "group": "hook",
+    "name": "",
+    "summary": "Run a named hook from ~/.config/hoopoo/hooks/<name> and ~/.config/hoopoo/hooks/<name>.d/.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[name] [args...]",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hook",
+    "routes": [
+      "hoopoo hook"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hook-install ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hook install",
+    "binary": "hoopoo-hook-install",
+    "group": "hook",
+    "name": "install",
+    "summary": "Install a hook into ~/.config/hoopoo/hooks/<type>.d/",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<type> <file>",
+    "examples": [
+      "hoopoo hook install post-update ~/my-hook"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo hook install",
+    "routes": [
+      "hoopoo hook install"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hw-asus-expertbook-b9406 ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hw asus expertbook b9406",
+    "binary": "hoopoo-hw-asus-expertbook-b9406",
+    "group": "hw",
+    "name": "asus expertbook b9406",
+    "summary": "Detect ASUS ExpertBook B9406 series laptops on Intel Panther Lake.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hw asus expertbook b9406",
+    "routes": [
+      "hoopoo hw asus expertbook b9406"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hw-asus-rog ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hw asus rog",
+    "binary": "hoopoo-hw-asus-rog",
+    "group": "hw",
+    "name": "asus rog",
+    "summary": "Detect whether the computer is an Asus ROG machine.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hw asus rog",
+    "routes": [
+      "hoopoo hw asus rog"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hw-asus-zenbook-ux5406aa ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hw asus zenbook ux5406aa",
+    "binary": "hoopoo-hw-asus-zenbook-ux5406aa",
+    "group": "hw",
+    "name": "asus zenbook ux5406aa",
+    "summary": "Detect ASUS Zenbook UX5406AA series laptops on Intel Panther Lake.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hw asus zenbook ux5406aa",
+    "routes": [
+      "hoopoo hw asus zenbook ux5406aa"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hw-dell-xps-oled ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hw dell xps oled",
+    "binary": "hoopoo-hw-dell-xps-oled",
+    "group": "hw",
+    "name": "dell xps oled",
+    "summary": "Match Dell XPS systems with LG OLED panel on Intel Panther Lake (Xe3) GPU.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hw dell xps oled",
+    "routes": [
+      "hoopoo hw dell xps oled"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hw-external-monitors ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hw external monitors",
+    "binary": "hoopoo-hw-external-monitors",
+    "group": "hw",
+    "name": "external monitors",
+    "summary": "Returns true when an external monitor is physically connected.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hw external monitors",
+    "routes": [
+      "hoopoo hw external monitors"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hw-framework16 ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hw framework16",
+    "binary": "hoopoo-hw-framework16",
+    "group": "hw",
+    "name": "framework16",
+    "summary": "Detect whether the computer is a Framework Laptop 16.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hw framework16",
+    "routes": [
+      "hoopoo hw framework16"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hw-hybrid-gpu ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hw hybrid gpu",
+    "binary": "hoopoo-hw-hybrid-gpu",
+    "group": "hw",
+    "name": "hybrid gpu",
+    "summary": "Detect whether the system has an active hybrid GPU configuration",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hw hybrid gpu",
+    "routes": [
+      "hoopoo hw hybrid gpu"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hw-intel ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hw intel",
+    "binary": "hoopoo-hw-intel",
+    "group": "hw",
+    "name": "intel",
+    "summary": "Detect whether the computer has an Intel CPU.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hw intel",
+    "routes": [
+      "hoopoo hw intel"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hw-intel-ptl ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hw intel ptl",
+    "binary": "hoopoo-hw-intel-ptl",
+    "group": "hw",
+    "name": "intel ptl",
+    "summary": "Detect whether the computer has an Intel Panther Lake GPU.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hw intel ptl",
+    "routes": [
+      "hoopoo hw intel ptl"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hw-match ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hw match",
+    "binary": "hoopoo-hw-match",
+    "group": "hw",
+    "name": "match",
+    "summary": "Match against the computer's DMI product name or product family (case-insensitive).",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<pattern>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hw match",
+    "routes": [
+      "hoopoo hw match"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hw-nvidia-gsp ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hw nvidia gsp",
+    "binary": "hoopoo-hw-nvidia-gsp",
+    "group": "hw",
+    "name": "nvidia gsp",
+    "summary": "Detect whether the computer has an NVIDIA GPU with GSP firmware (Turing or newer).",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hw nvidia gsp",
+    "routes": [
+      "hoopoo hw nvidia gsp"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hw-nvidia-without-gsp ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hw nvidia without gsp",
+    "binary": "hoopoo-hw-nvidia-without-gsp",
+    "group": "hw",
+    "name": "nvidia without gsp",
+    "summary": "Detect whether the computer has an NVIDIA GPU without GSP firmware (Maxwell/Pascal/Volta).",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hw nvidia without gsp",
+    "routes": [
+      "hoopoo hw nvidia without gsp"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hw-surface ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hw surface",
+    "binary": "hoopoo-hw-surface",
+    "group": "hw",
+    "name": "surface",
+    "summary": "Detect whether the computer is a Microsoft Surface device.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hw surface",
+    "routes": [
+      "hoopoo hw surface"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hw-touchpad ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hw touchpad",
+    "binary": "hoopoo-hw-touchpad",
+    "group": "hw",
+    "name": "touchpad",
+    "summary": "Check if a touchpad or trackpad device is present",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hw touchpad",
+    "routes": [
+      "hoopoo hw touchpad"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hw-touchscreen ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hw touchscreen",
+    "binary": "hoopoo-hw-touchscreen",
+    "group": "hw",
+    "name": "touchscreen",
+    "summary": "Check if a touchscreen or touch device is present",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hw touchscreen",
+    "routes": [
+      "hoopoo hw touchscreen"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-hw-vulkan ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo hw vulkan",
+    "binary": "hoopoo-hw-vulkan",
+    "group": "hw",
+    "name": "vulkan",
+    "summary": "Detect whether Vulkan is available.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo hw vulkan",
+    "routes": [
+      "hoopoo hw vulkan"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-install-browser ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo install browser",
+    "binary": "hoopoo-install-browser",
+    "group": "install",
+    "name": "browser",
+    "summary": "Run the install browser command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo install browser",
+    "routes": [
+      "hoopoo install browser"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-install-chromium-ytdlp ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo install chromium ytdlp",
+    "binary": "hoopoo-install-chromium-ytdlp",
+    "group": "install",
+    "name": "chromium ytdlp",
+    "summary": "Install the native messaging host for the yt-dlp Chromium extension",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo install chromium ytdlp",
+    "routes": [
+      "hoopoo install chromium ytdlp"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-install-dev-env ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo install dev env",
+    "binary": "hoopoo-install-dev-env",
+    "group": "install",
+    "name": "dev env",
+    "summary": "Run the install dev env command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo install dev env",
+    "routes": [
+      "hoopoo install dev env"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-install-docker-dbs ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo install docker dbs",
+    "binary": "hoopoo-install-docker-dbs",
+    "group": "install",
+    "name": "docker dbs",
+    "summary": "Run the install docker dbs command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo install docker dbs",
+    "routes": [
+      "hoopoo install docker dbs"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-install-helix ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo install helix",
+    "binary": "hoopoo-install-helix",
+    "group": "install",
+    "name": "helix",
+    "summary": "Run the install helix command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo install helix",
+    "routes": [
+      "hoopoo install helix"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-install-terminal ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo install terminal",
+    "binary": "hoopoo-install-terminal",
+    "group": "install",
+    "name": "terminal",
+    "summary": "Run the install terminal command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo install terminal",
+    "routes": [
+      "hoopoo install terminal"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-install-vscode ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo install vscode",
+    "binary": "hoopoo-install-vscode",
+    "group": "install",
+    "name": "vscode",
+    "summary": "Run the install vscode command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo install vscode",
+    "routes": [
+      "hoopoo install vscode"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-install-zed ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo install zed",
+    "binary": "hoopoo-install-zed",
+    "group": "install",
+    "name": "zed",
+    "summary": "Run the install zed command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo install zed",
+    "routes": [
+      "hoopoo install zed"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-kbd-backlight-regenerate-config ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo kbd backlight regenerate config",
+    "binary": "hoopoo-kbd-backlight-regenerate-config",
+    "group": "kbd",
+    "name": "backlight regenerate config",
+    "summary": "Regenerate keyboard backlight hardware configuration.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo kbd backlight regenerate config",
+    "routes": [
+      "hoopoo kbd backlight regenerate config"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-launch-about ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo launch about",
+    "binary": "hoopoo-launch-about",
+    "group": "launch",
+    "name": "about",
+    "summary": "Launch the fastfetch TUI that gives information about the current system.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo launch about",
+    "routes": [
+      "hoopoo launch about"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-launch-audio ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo launch audio",
+    "binary": "hoopoo-launch-audio",
+    "group": "launch",
+    "name": "audio",
+    "summary": "Launch the Hoopoo audio controls TUI (provided by wiremix).",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo launch audio",
+    "routes": [
+      "hoopoo launch audio"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-launch-bluetooth ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo launch bluetooth",
+    "binary": "hoopoo-launch-bluetooth",
+    "group": "launch",
+    "name": "bluetooth",
+    "summary": "Launch the Hoopoo bluetooth controls TUI (provided by bluetui).",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo launch bluetooth",
+    "routes": [
+      "hoopoo launch bluetooth"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-launch-browser ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo launch browser",
+    "binary": "hoopoo-launch-browser",
+    "group": "launch",
+    "name": "browser",
+    "summary": "Launch the default browser as determined by xdg-settings.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[url]",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo launch browser",
+    "routes": [
+      "hoopoo launch browser"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-launch-docker-tui ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo launch docker tui",
+    "binary": "hoopoo-launch-docker-tui",
+    "group": "launch",
+    "name": "docker tui",
+    "summary": "Run the launch docker tui command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo launch docker tui",
+    "routes": [
+      "hoopoo launch docker tui"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-launch-editor ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo launch editor",
+    "binary": "hoopoo-launch-editor",
+    "group": "launch",
+    "name": "editor",
+    "summary": "Launch the default editor as determined by Hoopoo defaults.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<path>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo launch editor",
+    "routes": [
+      "hoopoo launch editor"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-launch-floating-terminal-with-presentation ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo launch floating terminal with presentation",
+    "binary": "hoopoo-launch-floating-terminal-with-presentation",
+    "group": "launch",
+    "name": "floating terminal with presentation",
+    "summary": "Launch a floating terminal with the Hoopoo presentation wrapper",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<command>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo launch floating terminal with presentation",
+    "routes": [
+      "hoopoo launch floating terminal with presentation"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-launch-or-focus ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo launch or focus",
+    "binary": "hoopoo-launch-or-focus",
+    "group": "launch",
+    "name": "or focus",
+    "summary": "Launch an app or focus an existing window matching a pattern",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<app-id> [launch-command]",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo launch or focus",
+    "routes": [
+      "hoopoo launch or focus"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-launch-or-focus-tui ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo launch or focus tui",
+    "binary": "hoopoo-launch-or-focus-tui",
+    "group": "launch",
+    "name": "or focus tui",
+    "summary": "Launch or focus a TUI window matching base, float, or tile mode",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[--app-id=ID] [--title=TITLE] <command> [args...]",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo launch or focus tui",
+    "routes": [
+      "hoopoo launch or focus tui"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-launch-or-focus-webapp ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo launch or focus webapp",
+    "binary": "hoopoo-launch-or-focus-webapp",
+    "group": "launch",
+    "name": "or focus webapp",
+    "summary": "Construct app-id and launch or focus a web app in Niri",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<url> [flags...]",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo launch or focus webapp",
+    "routes": [
+      "hoopoo launch or focus webapp"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-launch-tui ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo launch tui",
+    "binary": "hoopoo-launch-tui",
+    "group": "launch",
+    "name": "tui",
+    "summary": "Launch a TUI command in default terminal",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[--app-id=ID] [--title=TITLE] <command> [args...]",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo launch tui",
+    "routes": [
+      "hoopoo launch tui"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-launch-walker ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo launch walker",
+    "binary": "hoopoo-launch-walker",
+    "group": "launch",
+    "name": "walker",
+    "summary": "Launch Walker and ensure its Elephant data provider is running",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo launch walker",
+    "routes": [
+      "hoopoo launch walker"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-launch-webapp ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo launch webapp",
+    "binary": "hoopoo-launch-webapp",
+    "group": "launch",
+    "name": "webapp",
+    "summary": "Launch a URL as a web app in the default supported browser",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<url>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo launch webapp",
+    "routes": [
+      "hoopoo launch webapp"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-launch-wifi ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo launch wifi",
+    "binary": "hoopoo-launch-wifi",
+    "group": "launch",
+    "name": "wifi",
+    "summary": "Launch the Hoopoo wifi controls (provided by the Impala TUI).",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo launch wifi",
+    "routes": [
+      "hoopoo launch wifi"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-menu ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo menu",
+    "binary": "hoopoo-menu",
+    "group": "menu",
+    "name": "",
+    "summary": "Launch the Hoopoo Menu or jump straight to a submenu",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[submenu]",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo menu",
+    "routes": [
+      "hoopoo menu"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-menu-input ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo menu input",
+    "binary": "hoopoo-menu-input",
+    "group": "menu",
+    "name": "input",
+    "summary": "Prompt for text input with Walker.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "prompt [walker args...]",
+    "examples": [
+      "hoopoo menu input Reminder",
+      "hoopoo menu input \"Reminder in minutes\" --width 400"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo menu input",
+    "routes": [
+      "hoopoo menu input"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-menu-keybindings ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo menu keybindings",
+    "binary": "hoopoo-menu-keybindings",
+    "group": "menu",
+    "name": "keybindings",
+    "summary": "Display niri keybindings defined in your configuration using walker for an interactive search menu",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[--print|-p]",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo menu keybindings",
+    "routes": [
+      "hoopoo menu keybindings"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-menu-tmux-keybindings ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo menu tmux-keybindings",
+    "binary": "hoopoo-menu-tmux-keybindings",
+    "group": "menu",
+    "name": "tmux-keybindings",
+    "summary": "Display annotated Tmux keybindings using an interactive search menu",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[--print|-p] [--config <path>]",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo menu tmux keybindings",
+    "routes": [
+      "hoopoo menu tmux keybindings",
+      "hoopoo menu tmux-keybindings"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-migrate ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo migrate",
+    "binary": "hoopoo-migrate",
+    "group": "migrate",
+    "name": "",
+    "summary": "Run all pending migrations to bring the system in line with the installed version.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo migrate",
+    "routes": [
+      "hoopoo migrate"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-niri-event-stream ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo niri event stream",
+    "binary": "hoopoo-niri-event-stream",
+    "group": "niri",
+    "name": "event stream",
+    "summary": "Central niri event stream dispatcher with fan-out to multiple handlers",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo niri event stream",
+    "routes": [
+      "hoopoo niri event stream"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-niri-monitor-internal ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo niri monitor internal",
+    "binary": "hoopoo-niri-monitor-internal",
+    "group": "niri",
+    "name": "monitor internal",
+    "summary": "Enable, disable, or toggle the internal laptop display",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<on|off|toggle|recover>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo niri monitor internal",
+    "routes": [
+      "hoopoo niri monitor internal"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-niri-monitor-internal-mirror ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo niri monitor internal mirror",
+    "binary": "hoopoo-niri-monitor-internal-mirror",
+    "group": "niri",
+    "name": "monitor internal mirror",
+    "summary": "Control mirroring the internal laptop display to an external monitor via wl-mirror",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<on|off|toggle>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo niri monitor internal mirror",
+    "routes": [
+      "hoopoo niri monitor internal mirror"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-niri-monitor-resolution-apply-with-confirm ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo niri monitor resolution apply-with-confirm",
+    "binary": "hoopoo-niri-monitor-resolution-apply-with-confirm",
+    "group": "niri",
+    "name": "monitor resolution apply-with-confirm",
+    "summary": "Apply resolution with confirmation (10sec timeout, revert if not confirmed)",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "--output <name> --new <resolution> --current <resolution>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo niri monitor resolution apply with confirm",
+    "routes": [
+      "hoopoo niri monitor resolution apply with confirm",
+      "hoopoo niri monitor resolution apply-with-confirm"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-niri-monitor-resolution-set ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo niri monitor resolution set",
+    "binary": "hoopoo-niri-monitor-resolution-set",
+    "group": "niri",
+    "name": "monitor resolution set",
+    "summary": "Set niri output resolution (mode)",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "--output <name> <resolution>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo niri monitor resolution set",
+    "routes": [
+      "hoopoo niri monitor resolution set"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-niri-monitor-scaling-cycle ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo niri monitor scaling cycle",
+    "binary": "hoopoo-niri-monitor-scaling-cycle",
+    "group": "niri",
+    "name": "monitor scaling cycle",
+    "summary": "Set or cycle niri output scaling through 1x, 1.25x, 1.5x, 2x",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[--output <name>] [--set <scale>|--reverse|--current]",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo niri monitor scaling cycle",
+    "routes": [
+      "hoopoo niri monitor scaling cycle"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-niri-monitor-transform-set ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo niri monitor transform set",
+    "binary": "hoopoo-niri-monitor-transform-set",
+    "group": "niri",
+    "name": "monitor transform set",
+    "summary": "Set niri output transform (rotation)",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "--output <name> <transform>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo niri monitor transform set",
+    "routes": [
+      "hoopoo niri monitor transform set"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-niri-toggle-clear ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo niri toggle clear",
+    "binary": "hoopoo-niri-toggle-clear",
+    "group": "niri",
+    "name": "toggle clear",
+    "summary": "Clear a niri toggle flag (remove state file)",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<flag-name>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo niri toggle clear",
+    "routes": [
+      "hoopoo niri toggle clear"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-niri-toggle-disabled ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo niri toggle disabled",
+    "binary": "hoopoo-niri-toggle-disabled",
+    "group": "niri",
+    "name": "toggle disabled",
+    "summary": "Check if a niri toggle flag is currently disabled.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<flag-name>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo niri toggle disabled",
+    "routes": [
+      "hoopoo niri toggle disabled"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-niri-toggle-enabled ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo niri toggle enabled",
+    "binary": "hoopoo-niri-toggle-enabled",
+    "group": "niri",
+    "name": "toggle enabled",
+    "summary": "Check if a niri toggle flag is currently enabled.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<flag-name>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo niri toggle enabled",
+    "routes": [
+      "hoopoo niri toggle enabled"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-niri-window-close-all ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo niri window close all",
+    "binary": "hoopoo-niri-window-close-all",
+    "group": "niri",
+    "name": "window close all",
+    "summary": "Close all open windows",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo niri window close all",
+    "routes": [
+      "hoopoo niri window close all"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-niri-window-floating-toggle ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo niri window floating toggle",
+    "binary": "hoopoo-niri-window-floating-toggle",
+    "group": "niri",
+    "name": "window floating toggle",
+    "summary": "Run the niri window floating toggle command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo niri window floating toggle",
+    "routes": [
+      "hoopoo niri window floating toggle"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-niri-window-gaps-toggle ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo niri window gaps toggle",
+    "binary": "hoopoo-niri-window-gaps-toggle",
+    "group": "niri",
+    "name": "window gaps toggle",
+    "summary": "Toggle window gaps on/off in niri",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo niri window gaps toggle",
+    "routes": [
+      "hoopoo niri window gaps toggle"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-niri-window-roundcorners-toggle ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo niri window roundcorners toggle",
+    "binary": "hoopoo-niri-window-roundcorners-toggle",
+    "group": "niri",
+    "name": "window roundcorners toggle",
+    "summary": "Toggle window round corners on/off in niri",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo niri window roundcorners toggle",
+    "routes": [
+      "hoopoo niri window roundcorners toggle"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-niri-window-transparency-toggle ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo niri window transparency toggle",
+    "binary": "hoopoo-niri-window-transparency-toggle",
+    "group": "niri",
+    "name": "window transparency toggle",
+    "summary": "Toggle window transparency on/off in niri",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo niri window transparency toggle",
+    "routes": [
+      "hoopoo niri window transparency toggle"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-notification-dismiss ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo notification dismiss",
+    "binary": "hoopoo-notification-dismiss",
+    "group": "notification",
+    "name": "dismiss",
+    "summary": "Dismiss a mako notification on the basis of its summary. Used by the first-run notifications to dismiss them after clicking for action.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<summary>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo notification dismiss",
+    "routes": [
+      "hoopoo notification dismiss"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-notification-send ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo notification send",
+    "binary": "hoopoo-notification-send",
+    "group": "notification",
+    "name": "send",
+    "summary": "Send a desktop notification",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<headline> [description] [options]",
+    "examples": [
+      "hoopoo notification send -g \"󰔛\" \"Reminder\" \"5 minutes are up\" -u critical"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo notification send",
+    "routes": [
+      "hoopoo notification send"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-npx-install ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo npx install",
+    "binary": "hoopoo-npx-install",
+    "group": "npx",
+    "name": "install",
+    "summary": "Install an npx wrapper for a given npm package.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<package> [command-name]",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo npx install",
+    "routes": [
+      "hoopoo npx install"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-npx-remove ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo npx remove",
+    "binary": "hoopoo-npx-remove",
+    "group": "npx",
+    "name": "remove",
+    "summary": "Remove selected npx wrappers.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo npx remove",
+    "routes": [
+      "hoopoo npx remove"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-pkg-add ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo pkg add",
+    "binary": "hoopoo-pkg-add",
+    "group": "pkg",
+    "name": "add",
+    "summary": "Install Arch packages if they are missing",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "<packages...>",
+    "examples": [
+      "hoopoo pkg add jq ripgrep"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo pkg add",
+    "routes": [
+      "hoopoo pkg add"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-pkg-aur-accessible ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo pkg aur accessible",
+    "binary": "hoopoo-pkg-aur-accessible",
+    "group": "pkg",
+    "name": "aur accessible",
+    "summary": "Returns true if the AUR is up and available.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo pkg aur accessible",
+    "routes": [
+      "hoopoo pkg aur accessible"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-pkg-aur-add ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo pkg aur add",
+    "binary": "hoopoo-pkg-aur-add",
+    "group": "pkg",
+    "name": "aur add",
+    "summary": "Add the named packages to the system from the AUR if they're missing. Returns false if it couldn't be done.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<packages...>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo pkg aur add",
+    "routes": [
+      "hoopoo pkg aur add"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-pkg-aur-install ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo pkg aur install",
+    "binary": "hoopoo-pkg-aur-install",
+    "group": "pkg",
+    "name": "aur install",
+    "summary": "Run the pkg aur install command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo pkg aur install",
+    "routes": [
+      "hoopoo pkg aur install"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-pkg-drop ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo pkg drop",
+    "binary": "hoopoo-pkg-drop",
+    "group": "pkg",
+    "name": "drop",
+    "summary": "Remove all the named packages from the system if they're installed (otherwise ignore).",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "<packages...>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo pkg drop",
+    "routes": [
+      "hoopoo pkg drop"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-pkg-flatpak-install ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo pkg flatpak install",
+    "binary": "hoopoo-pkg-flatpak-install",
+    "group": "pkg",
+    "name": "flatpak install",
+    "summary": "Install Flatpak applications from Flathub.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo pkg flatpak install",
+    "routes": [
+      "hoopoo pkg flatpak install"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-pkg-flatpak-remove ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo pkg flatpak remove",
+    "binary": "hoopoo-pkg-flatpak-remove",
+    "group": "pkg",
+    "name": "flatpak remove",
+    "summary": "Remove installed Flatpak applications.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo pkg flatpak remove",
+    "routes": [
+      "hoopoo pkg flatpak remove"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-pkg-install ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo pkg install",
+    "binary": "hoopoo-pkg-install",
+    "group": "pkg",
+    "name": "install",
+    "summary": "Run the pkg install command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo pkg install",
+    "routes": [
+      "hoopoo pkg install"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-pkg-missing ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo pkg missing",
+    "binary": "hoopoo-pkg-missing",
+    "group": "pkg",
+    "name": "missing",
+    "summary": "Returns true if any of the named packages are missing from the system (or false if they're all there).",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<packages...>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo pkg missing",
+    "routes": [
+      "hoopoo pkg missing"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-pkg-present ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo pkg present",
+    "binary": "hoopoo-pkg-present",
+    "group": "pkg",
+    "name": "present",
+    "summary": "Returns true if all of the named packages are installed on the system (or false if any of them are missing).",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<packages...>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo pkg present",
+    "routes": [
+      "hoopoo pkg present"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-pkg-remove ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo pkg remove",
+    "binary": "hoopoo-pkg-remove",
+    "group": "pkg",
+    "name": "remove",
+    "summary": "Run the pkg remove command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo pkg remove",
+    "routes": [
+      "hoopoo pkg remove"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-plymouth-preview ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo plymouth preview",
+    "binary": "hoopoo-plymouth-preview",
+    "group": "plymouth",
+    "name": "preview",
+    "summary": "Preview a Plymouth boot screen with custom colors and logo",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<background-hex> <text-hex> <path-to-logo.png> <output-path>",
+    "examples": [
+      "hoopoo plymouth preview '#1d2021' '#ebdbb2' ~/.config/hoopoo/current/theme/plymouth/logo.png /tmp/plymouth-preview.png"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo plymouth preview",
+    "routes": [
+      "hoopoo plymouth preview"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-plymouth-reset ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo plymouth reset",
+    "binary": "hoopoo-plymouth-reset",
+    "group": "plymouth",
+    "name": "reset",
+    "summary": "Restore the default Hoopoo Plymouth boot theme and SDDM login screen",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo plymouth reset",
+    "routes": [
+      "hoopoo plymouth reset"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-plymouth-set ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo plymouth set",
+    "binary": "hoopoo-plymouth-set",
+    "group": "plymouth",
+    "name": "set",
+    "summary": "Set the Plymouth boot theme colors and logo",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "<background-hex> <text-hex> <path-to-logo.png> [surface-hex]",
+    "examples": [
+      "hoopoo plymouth set '#1d2021' '#ebdbb2' ~/.config/hoopoo/current/theme/plymouth/logo.png"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo plymouth set",
+    "routes": [
+      "hoopoo plymouth set"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-plymouth-set-by-theme ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo plymouth set by theme",
+    "binary": "hoopoo-plymouth-set-by-theme",
+    "group": "plymouth",
+    "name": "set by theme",
+    "summary": "Set the Plymouth boot theme from an Hoopoo theme",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "<theme-name>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo plymouth set by theme",
+    "routes": [
+      "hoopoo plymouth set by theme"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-powerprofiles-set ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo powerprofiles set",
+    "binary": "hoopoo-powerprofiles-set",
+    "group": "powerprofiles",
+    "name": "set",
+    "summary": "Set power profile based on AC/battery state",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[autodetect|ac|battery]",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo powerprofiles set",
+    "routes": [
+      "hoopoo powerprofiles set"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-refresh-applications ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo refresh applications",
+    "binary": "hoopoo-refresh-applications",
+    "group": "refresh",
+    "name": "applications",
+    "summary": "Ensure all default .desktop, web apps, TUIs, and npx wrappers are installed.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo refresh applications",
+    "routes": [
+      "hoopoo refresh applications"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-refresh-chromium ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo refresh chromium",
+    "binary": "hoopoo-refresh-chromium",
+    "group": "refresh",
+    "name": "chromium",
+    "summary": "Refresh the ~/.config/chromium-flags.conf file from the Hoopoo defaults.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo refresh chromium",
+    "routes": [
+      "hoopoo refresh chromium"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-refresh-config ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo refresh config",
+    "binary": "hoopoo-refresh-config",
+    "group": "refresh",
+    "name": "config",
+    "summary": "Copies the named config from ~/.local/share/hoopoo/config/X/Y/Z -> ~/.config/X/Y/Z.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<config-path>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo refresh config",
+    "routes": [
+      "hoopoo refresh config"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-refresh-fastfetch ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo refresh fastfetch",
+    "binary": "hoopoo-refresh-fastfetch",
+    "group": "refresh",
+    "name": "fastfetch",
+    "summary": "Overwrite the user config for fastfetch with the Hoopoo default.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo refresh fastfetch",
+    "routes": [
+      "hoopoo refresh fastfetch"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-refresh-hyprlock ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo refresh hyprlock",
+    "binary": "hoopoo-refresh-hyprlock",
+    "group": "refresh",
+    "name": "hyprlock",
+    "summary": "Overwrite the user config for hyprlock with the Hoopoo default.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo refresh hyprlock",
+    "routes": [
+      "hoopoo refresh hyprlock"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-refresh-limine ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo refresh limine",
+    "binary": "hoopoo-refresh-limine",
+    "group": "refresh",
+    "name": "limine",
+    "summary": "Overwrite the user config for the Limine bootloader and rebuild it.",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo refresh limine",
+    "routes": [
+      "hoopoo refresh limine"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-refresh-niri ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo refresh niri",
+    "binary": "hoopoo-refresh-niri",
+    "group": "refresh",
+    "name": "niri",
+    "summary": "Reset niri user configs to Hoopoo defaults",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo refresh niri",
+    "routes": [
+      "hoopoo refresh niri"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-refresh-pacman ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo refresh pacman",
+    "binary": "hoopoo-refresh-pacman",
+    "group": "refresh",
+    "name": "pacman",
+    "summary": "Overwrite the package configuration for /etc/pacman with the Hoopoo default of using its dedicated mirrors and repositories, then update all packages.",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo refresh pacman",
+    "routes": [
+      "hoopoo refresh pacman"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-refresh-plymouth ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo refresh plymouth",
+    "binary": "hoopoo-refresh-plymouth",
+    "group": "refresh",
+    "name": "plymouth",
+    "summary": "Overwrite the user config for the Plymouth drive decryption and boot sequence with the Hoopoo default and rebuild it.",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo refresh plymouth",
+    "routes": [
+      "hoopoo refresh plymouth"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-refresh-sddm ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo refresh sddm",
+    "binary": "hoopoo-refresh-sddm",
+    "group": "refresh",
+    "name": "sddm",
+    "summary": "Refresh the SDDM theme from default",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo refresh sddm",
+    "routes": [
+      "hoopoo refresh sddm"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-refresh-swayidle ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo refresh swayidle",
+    "binary": "hoopoo-refresh-swayidle",
+    "group": "refresh",
+    "name": "swayidle",
+    "summary": "Overwrite the user config for swayidle with the Hoopoo default and restart the service.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo refresh swayidle",
+    "routes": [
+      "hoopoo refresh swayidle"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-refresh-swayosd ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo refresh swayosd",
+    "binary": "hoopoo-refresh-swayosd",
+    "group": "refresh",
+    "name": "swayosd",
+    "summary": "Overwrite the user configs for swayosd (controls on-screen feedback for changing volume/songs etc) with the Hoopoo defaults and restart the service.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo refresh swayosd",
+    "routes": [
+      "hoopoo refresh swayosd"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-refresh-tmux ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo refresh tmux",
+    "binary": "hoopoo-refresh-tmux",
+    "group": "refresh",
+    "name": "tmux",
+    "summary": "Overwrite the user tmux config with the Hoopoo default and reload tmux.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo refresh tmux",
+    "routes": [
+      "hoopoo refresh tmux"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-refresh-walker ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo refresh walker",
+    "binary": "hoopoo-refresh-walker",
+    "group": "refresh",
+    "name": "walker",
+    "summary": "Overwrite the user configs for the Walker application launcher (which also powers the Hoopoo Menu) and restart the services.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo refresh walker",
+    "routes": [
+      "hoopoo refresh walker"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-refresh-waybar ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo refresh waybar",
+    "binary": "hoopoo-refresh-waybar",
+    "group": "refresh",
+    "name": "waybar",
+    "summary": "Reset Waybar config to Hoopoo defaults",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo refresh waybar"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo refresh waybar",
+    "routes": [
+      "hoopoo refresh waybar"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-reinstall ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo reinstall",
+    "binary": "hoopoo-reinstall",
+    "group": "reinstall",
+    "name": "",
+    "summary": "Reinstall Hoopoo packages, configs, or git source",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "[all|git|pkgs|configs]",
+    "examples": [
+      "hoopoo reinstall",
+      "hoopoo reinstall configs",
+      "hoopoo reinstall pkgs"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo reinstall",
+    "routes": [
+      "hoopoo reinstall"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-reminder ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo reminder",
+    "binary": "hoopoo-reminder",
+    "group": "reminder",
+    "name": "",
+    "summary": "Set and show lightweight desktop notification reminders",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<minutes> [message] | show | clear",
+    "examples": [
+      "hoopoo reminder 5",
+      "hoopoo reminder 30 \"Check the oven\"",
+      "hoopoo reminder show",
+      "hoopoo reminder clear"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo reminder",
+    "routes": [
+      "hoopoo reminder"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-remove-browser ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo remove browser",
+    "binary": "hoopoo-remove-browser",
+    "group": "remove",
+    "name": "browser",
+    "summary": "Remove a supported browser and clean up Hoopoo browser defaults.",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "<chrome|brave|brave-origin|edge|firefox|zen>",
+    "examples": [
+      "hoopoo remove browser firefox",
+      "hoopoo remove browser brave"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo remove browser",
+    "routes": [
+      "hoopoo remove browser"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-remove-dev-env ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo remove dev env",
+    "binary": "hoopoo-remove-dev-env",
+    "group": "remove",
+    "name": "dev env",
+    "summary": "Remove a development environment that was previously installed via hoopoo install dev env.",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "<ruby|node|bun|deno|typescript|go|php|laravel|symfony|python|elixir|phoenix|zig|rust|java|kotlin|dotnet|ocaml|clojure|scala|dart|clang>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo remove dev env",
+    "routes": [
+      "hoopoo remove dev env"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-remove-security-fido2 ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo remove security fido2",
+    "binary": "hoopoo-remove-security-fido2",
+    "group": "remove",
+    "name": "security fido2",
+    "summary": "Run the remove security fido2 command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo remove security fido2",
+    "routes": [
+      "hoopoo remove security fido2"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-remove-security-fingerprint ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo remove security fingerprint",
+    "binary": "hoopoo-remove-security-fingerprint",
+    "group": "remove",
+    "name": "security fingerprint",
+    "summary": "Run the remove security fingerprint command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo remove security fingerprint",
+    "routes": [
+      "hoopoo remove security fingerprint"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-restart-app ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo restart app",
+    "binary": "hoopoo-restart-app",
+    "group": "restart",
+    "name": "app",
+    "summary": "Restart an application by killing it and relaunching.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<application-name> [application-args...]",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo restart app",
+    "routes": [
+      "hoopoo restart app"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-restart-bluetooth ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo restart bluetooth",
+    "binary": "hoopoo-restart-bluetooth",
+    "group": "restart",
+    "name": "bluetooth",
+    "summary": "Unblock and restart the bluetooth service.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo restart bluetooth",
+    "routes": [
+      "hoopoo restart bluetooth"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-restart-btop ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo restart btop",
+    "binary": "hoopoo-restart-btop",
+    "group": "restart",
+    "name": "btop",
+    "summary": "Reload btop configuration (used by the Hoopoo theme switching).",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo restart btop",
+    "routes": [
+      "hoopoo restart btop"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-restart-helix ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo restart helix",
+    "binary": "hoopoo-restart-helix",
+    "group": "restart",
+    "name": "helix",
+    "summary": "Reload Helix configuration",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo restart helix",
+    "routes": [
+      "hoopoo restart helix"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-restart-mako ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo restart mako",
+    "binary": "hoopoo-restart-mako",
+    "group": "restart",
+    "name": "mako",
+    "summary": "Reload mako configuration (used by the Hoopoo theme switching).",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo restart mako",
+    "routes": [
+      "hoopoo restart mako"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-restart-niri ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo restart niri",
+    "binary": "hoopoo-restart-niri",
+    "group": "restart",
+    "name": "niri",
+    "summary": "Reload the niri compositor configuration",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo restart niri",
+    "routes": [
+      "hoopoo restart niri"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-restart-opencode ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo restart opencode",
+    "binary": "hoopoo-restart-opencode",
+    "group": "restart",
+    "name": "opencode",
+    "summary": "Reload opencode configuration (used by the Hoopoo theme switching).",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo restart opencode",
+    "routes": [
+      "hoopoo restart opencode"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-restart-pipewire ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo restart pipewire",
+    "binary": "hoopoo-restart-pipewire",
+    "group": "restart",
+    "name": "pipewire",
+    "summary": "Restart the PipeWire audio service to fix audio issues or apply new configuration.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo restart pipewire",
+    "routes": [
+      "hoopoo restart pipewire"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-restart-swayidle ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo restart swayidle",
+    "binary": "hoopoo-restart-swayidle",
+    "group": "restart",
+    "name": "swayidle",
+    "summary": "Restart the swayidle service (used for idle detection and auto-lock).",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo restart swayidle",
+    "routes": [
+      "hoopoo restart swayidle"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-restart-swayosd ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo restart swayosd",
+    "binary": "hoopoo-restart-swayosd",
+    "group": "restart",
+    "name": "swayosd",
+    "summary": "Restart the SwayOSD server",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo restart swayosd",
+    "routes": [
+      "hoopoo restart swayosd"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-restart-terminal ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo restart terminal",
+    "binary": "hoopoo-restart-terminal",
+    "group": "restart",
+    "name": "terminal",
+    "summary": "Reload supported terminal emulators after config changes",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo restart terminal",
+    "routes": [
+      "hoopoo restart terminal"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-restart-tmux ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo restart tmux",
+    "binary": "hoopoo-restart-tmux",
+    "group": "restart",
+    "name": "tmux",
+    "summary": "Restart tmux if running with the latest configuration",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo restart tmux",
+    "routes": [
+      "hoopoo restart tmux"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-restart-trackpad ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo restart trackpad",
+    "binary": "hoopoo-restart-trackpad",
+    "group": "restart",
+    "name": "trackpad",
+    "summary": "Reset the trackpad by unbinding and rebinding its driver.",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo restart trackpad",
+    "routes": [
+      "hoopoo restart trackpad"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-restart-walker ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo restart walker",
+    "binary": "hoopoo-restart-walker",
+    "group": "restart",
+    "name": "walker",
+    "summary": "Restart Walker and related user services",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo restart walker",
+    "routes": [
+      "hoopoo restart walker"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-restart-waybar ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo restart waybar",
+    "binary": "hoopoo-restart-waybar",
+    "group": "restart",
+    "name": "waybar",
+    "summary": "Restart Waybar",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo restart waybar"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo restart waybar",
+    "routes": [
+      "hoopoo restart waybar"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-restart-wifi ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo restart wifi",
+    "binary": "hoopoo-restart-wifi",
+    "group": "restart",
+    "name": "wifi",
+    "summary": "Unblock and restart the Wi-Fi service.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo restart wifi",
+    "routes": [
+      "hoopoo restart wifi"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-restart-xcompose ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo restart xcompose",
+    "binary": "hoopoo-restart-xcompose",
+    "group": "restart",
+    "name": "xcompose",
+    "summary": "Restart the XCompose input method service (fcitx5) to apply new compose key settings.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo restart xcompose",
+    "routes": [
+      "hoopoo restart xcompose"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-setup-dns ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo setup dns",
+    "binary": "hoopoo-setup-dns",
+    "group": "setup",
+    "name": "dns",
+    "summary": "Run the setup dns command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo setup dns",
+    "routes": [
+      "hoopoo setup dns"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-setup-security-fido2 ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo setup security fido2",
+    "binary": "hoopoo-setup-security-fido2",
+    "group": "setup",
+    "name": "security fido2",
+    "summary": "Run the setup security fido2 command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo setup security fido2",
+    "routes": [
+      "hoopoo setup security fido2"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-setup-security-fingerprint ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo setup security fingerprint",
+    "binary": "hoopoo-setup-security-fingerprint",
+    "group": "setup",
+    "name": "security fingerprint",
+    "summary": "Run the setup security fingerprint command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo setup security fingerprint",
+    "routes": [
+      "hoopoo setup security fingerprint"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-share ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo share",
+    "binary": "hoopoo-share",
+    "group": "share",
+    "name": "",
+    "summary": "Run the share command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo share",
+    "routes": [
+      "hoopoo share"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-show-done ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo show done",
+    "binary": "hoopoo-show-done",
+    "group": "show",
+    "name": "done",
+    "summary": "Display a \"Done!\" or \"Failed!\" message and wait for user to press any key.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[exit-code]",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo show done",
+    "routes": [
+      "hoopoo show done"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-show-logo ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo show logo",
+    "binary": "hoopoo-show-logo",
+    "group": "show",
+    "name": "logo",
+    "summary": "Display the Hoopoo logo in the terminal using green color.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo show logo",
+    "routes": [
+      "hoopoo show logo"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-snapshot ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo snapshot",
+    "binary": "hoopoo-snapshot",
+    "group": "snapshot",
+    "name": "",
+    "summary": "Create or restore system snapshots with snapper.",
+    "requires_sudo": true,
+    "hidden": false,
+    "args": "<create|restore>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo snapshot",
+    "routes": [
+      "hoopoo snapshot"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-state ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo state",
+    "binary": "hoopoo-state",
+    "group": "state",
+    "name": "",
+    "summary": "Run the state command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo state",
+    "routes": [
+      "hoopoo state"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-sudo-docker ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo sudo docker",
+    "binary": "hoopoo-sudo-docker",
+    "group": "sudo",
+    "name": "docker",
+    "summary": "Run the sudo docker command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo sudo docker",
+    "routes": [
+      "hoopoo sudo docker"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-sudo-keepalive ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo sudo keepalive",
+    "binary": "hoopoo-sudo-keepalive",
+    "group": "sudo",
+    "name": "keepalive",
+    "summary": "Run the sudo keepalive command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo sudo keepalive",
+    "routes": [
+      "hoopoo sudo keepalive"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-sudo-passwordless ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo sudo passwordless",
+    "binary": "hoopoo-sudo-passwordless",
+    "group": "sudo",
+    "name": "passwordless",
+    "summary": "Run the sudo passwordless command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo sudo passwordless",
+    "routes": [
+      "hoopoo sudo passwordless"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-sudo-reset ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo sudo reset",
+    "binary": "hoopoo-sudo-reset",
+    "group": "sudo",
+    "name": "reset",
+    "summary": "Reset the sudo lockout/faillock for the current user.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo sudo reset",
+    "routes": [
+      "hoopoo sudo reset"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-swayosd-brightness ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo swayosd brightness",
+    "binary": "hoopoo-swayosd-brightness",
+    "group": "swayosd",
+    "name": "brightness",
+    "summary": "Display brightness level using SwayOSD on the current monitor.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<0-100>",
+    "examples": [
+      "hoopoo swayosd brightness 0",
+      "hoopoo swayosd brightness 50",
+      "hoopoo swayosd brightness 100"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo swayosd brightness",
+    "routes": [
+      "hoopoo swayosd brightness"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-swayosd-client ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo swayosd client",
+    "binary": "hoopoo-swayosd-client",
+    "group": "swayosd",
+    "name": "client",
+    "summary": "Wrapper for swayosd-client that targets the currently focused monitor.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<swayosd-client-args...>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo swayosd client",
+    "routes": [
+      "hoopoo swayosd client"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-swayosd-kbd-brightness ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo swayosd kbd brightness",
+    "binary": "hoopoo-swayosd-kbd-brightness",
+    "group": "swayosd",
+    "name": "kbd brightness",
+    "summary": "Display keyboard brightness level using SwayOSD on the current monitor.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<0-100>",
+    "examples": [
+      "hoopoo swayosd kbd brightness 0",
+      "hoopoo swayosd kbd brightness 50",
+      "hoopoo swayosd kbd brightness 100"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo swayosd kbd brightness",
+    "routes": [
+      "hoopoo swayosd kbd brightness"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-system-hibernate ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo system hibernate",
+    "binary": "hoopoo-system-hibernate",
+    "group": "system",
+    "name": "hibernate",
+    "summary": "Hibernate the system without triggering hyprlock",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo system hibernate"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo system hibernate",
+    "routes": [
+      "hoopoo system hibernate"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-system-lock ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo system lock",
+    "binary": "hoopoo-system-lock",
+    "group": "system",
+    "name": "lock",
+    "summary": "Lock the computer and turn off the display",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo system lock"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo system lock",
+    "routes": [
+      "hoopoo system lock"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-system-logout ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo system logout",
+    "binary": "hoopoo-system-logout",
+    "group": "system",
+    "name": "logout",
+    "summary": "Log out of the current session",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo logout",
+      "hoopoo system logout"
+    ],
+    "aliases": [
+      "hoopoo logout"
+    ],
+    "filename_route": "hoopoo system logout",
+    "routes": [
+      "hoopoo logout",
+      "hoopoo system logout"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-system-reboot ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo system reboot",
+    "binary": "hoopoo-system-reboot",
+    "group": "system",
+    "name": "reboot",
+    "summary": "Run the system reboot command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo system reboot",
+    "routes": [
+      "hoopoo system reboot"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-system-shutdown ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo system shutdown",
+    "binary": "hoopoo-system-shutdown",
+    "group": "system",
+    "name": "shutdown",
+    "summary": "Run the system shutdown command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo system shutdown",
+    "routes": [
+      "hoopoo system shutdown"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-system-sleep ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo system sleep",
+    "binary": "hoopoo-system-sleep",
+    "group": "system",
+    "name": "sleep",
+    "summary": "Turn off keyboard backlight and lock the screen before system sleep",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo system sleep"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo system sleep",
+    "routes": [
+      "hoopoo system sleep"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-system-wake ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo system wake",
+    "binary": "hoopoo-system-wake",
+    "group": "system",
+    "name": "wake",
+    "summary": "Wake displays and restore brightness after idle",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo system wake"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo system wake",
+    "routes": [
+      "hoopoo system wake"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-theme-bg-install ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo theme bg install",
+    "binary": "hoopoo-theme-bg-install",
+    "group": "theme",
+    "name": "bg install",
+    "summary": "Install background images to the current theme",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[image-paths-or-urls...]",
+    "examples": [
+      "hoopoo theme bg install",
+      "hoopoo theme bg install ~/Pictures/wallpaper.jpg",
+      "hoopoo theme bg install https://example.com/bg.jpg"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo theme bg install",
+    "routes": [
+      "hoopoo theme bg install"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-theme-bg-next ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo theme bg next",
+    "binary": "hoopoo-theme-bg-next",
+    "group": "theme",
+    "name": "bg next",
+    "summary": "Cycle to the next background for the current theme.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo theme bg next"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo theme bg next",
+    "routes": [
+      "hoopoo theme bg next"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-theme-bg-set ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo theme bg set",
+    "binary": "hoopoo-theme-bg-set",
+    "group": "theme",
+    "name": "bg set",
+    "summary": "Set the current background image.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<path-to-image>",
+    "examples": [
+      "hoopoo theme bg set ~/Pictures/wallpaper.png"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo theme bg set",
+    "routes": [
+      "hoopoo theme bg set"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-theme-current ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo theme current",
+    "binary": "hoopoo-theme-current",
+    "group": "theme",
+    "name": "current",
+    "summary": "Show current theme.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo theme current"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo theme current",
+    "routes": [
+      "hoopoo theme current"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-theme-install ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo theme install",
+    "binary": "hoopoo-theme-install",
+    "group": "theme",
+    "name": "install",
+    "summary": "Install a new theme interactively.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo theme install"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo theme install",
+    "routes": [
+      "hoopoo theme install"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-theme-list ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo theme list",
+    "binary": "hoopoo-theme-list",
+    "group": "theme",
+    "name": "list",
+    "summary": "List available themes.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo theme list",
+      "hoopoo theme set \"Tokyo Night\""
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo theme list",
+    "routes": [
+      "hoopoo theme list"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-theme-manage ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo theme manage",
+    "binary": "hoopoo-theme-manage",
+    "group": "theme",
+    "name": "manage",
+    "summary": "Manage installed themes (install, remove, update).",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo theme manage"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo theme manage",
+    "routes": [
+      "hoopoo theme manage"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-theme-refresh ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo theme refresh",
+    "binary": "hoopoo-theme-refresh",
+    "group": "theme",
+    "name": "refresh",
+    "summary": "Refresh the current theme from its templates.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo theme refresh"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo theme refresh",
+    "routes": [
+      "hoopoo theme refresh"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-theme-remove ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo theme remove",
+    "binary": "hoopoo-theme-remove",
+    "group": "theme",
+    "name": "remove",
+    "summary": "Remove a user-installed theme.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[theme-name]",
+    "examples": [
+      "hoopoo theme remove \"Tokyo Night\""
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo theme remove",
+    "routes": [
+      "hoopoo theme remove"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-theme-set ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo theme set",
+    "binary": "hoopoo-theme-set",
+    "group": "theme",
+    "name": "set",
+    "summary": "Apply an Hoopoo theme.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<theme-name>",
+    "examples": [
+      "hoopoo theme list",
+      "hoopoo theme set \"Tokyo Night\""
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo theme set",
+    "routes": [
+      "hoopoo theme set"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-theme-update ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo theme update",
+    "binary": "hoopoo-theme-update",
+    "group": "theme",
+    "name": "update",
+    "summary": "Update user-installed git themes.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo theme update"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo theme update",
+    "routes": [
+      "hoopoo theme update"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-toggle ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo toggle",
+    "binary": "hoopoo-toggle",
+    "group": "toggle",
+    "name": "",
+    "summary": "Toggle Hoopoo features between enabled and disabled",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "[--enabled-notification <text>] [--disabled-notification <text>] <flag-name>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo toggle",
+    "routes": [
+      "hoopoo toggle"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-toggle-clear ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo toggle clear",
+    "binary": "hoopoo-toggle-clear",
+    "group": "toggle",
+    "name": "clear",
+    "summary": "Clear a hoopoo toggle flag (remove state file)",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<flag-name>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo toggle clear",
+    "routes": [
+      "hoopoo toggle clear"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-toggle-disabled ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo toggle disabled",
+    "binary": "hoopoo-toggle-disabled",
+    "group": "toggle",
+    "name": "disabled",
+    "summary": "Check if a hoopoo toggle flag is currently disabled",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<flag-name>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo toggle disabled",
+    "routes": [
+      "hoopoo toggle disabled"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-toggle-enabled ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo toggle enabled",
+    "binary": "hoopoo-toggle-enabled",
+    "group": "toggle",
+    "name": "enabled",
+    "summary": "Check if a toggle is enabled (flag file exists)",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<flag-name>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo toggle enabled",
+    "routes": [
+      "hoopoo toggle enabled"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-toggle-hybrid-gpu ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo toggle hybrid gpu",
+    "binary": "hoopoo-toggle-hybrid-gpu",
+    "group": "toggle",
+    "name": "hybrid gpu",
+    "summary": "Run the toggle hybrid gpu command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo toggle hybrid gpu",
+    "routes": [
+      "hoopoo toggle hybrid gpu"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-toggle-idle ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo toggle idle",
+    "binary": "hoopoo-toggle-idle",
+    "group": "toggle",
+    "name": "idle",
+    "summary": "Run the toggle idle command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo toggle idle",
+    "routes": [
+      "hoopoo toggle idle"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-toggle-notification-silencing ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo toggle notification silencing",
+    "binary": "hoopoo-toggle-notification-silencing",
+    "group": "toggle",
+    "name": "notification silencing",
+    "summary": "Run the toggle notification silencing command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo toggle notification silencing",
+    "routes": [
+      "hoopoo toggle notification silencing"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-toggle-suspend ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo toggle suspend",
+    "binary": "hoopoo-toggle-suspend",
+    "group": "toggle",
+    "name": "suspend",
+    "summary": "Toggle suspend availability in the system menu",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo toggle suspend",
+    "routes": [
+      "hoopoo toggle suspend"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-toggle-touchpad ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo toggle touchpad",
+    "binary": "hoopoo-toggle-touchpad",
+    "group": "toggle",
+    "name": "touchpad",
+    "summary": "Toggle the touchpad on/off",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo toggle touchpad",
+    "routes": [
+      "hoopoo toggle touchpad"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-toggle-touchscreen ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo toggle touchscreen",
+    "binary": "hoopoo-toggle-touchscreen",
+    "group": "toggle",
+    "name": "touchscreen",
+    "summary": "Toggle the touch functionality of the screen on/off",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo toggle touchscreen",
+    "routes": [
+      "hoopoo toggle touchscreen"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-toggle-waybar ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo toggle waybar",
+    "binary": "hoopoo-toggle-waybar",
+    "group": "toggle",
+    "name": "waybar",
+    "summary": "Toggle Waybar visibility",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo toggle waybar"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo toggle waybar",
+    "routes": [
+      "hoopoo toggle waybar"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-toggle-waybar-position ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo toggle waybar position",
+    "binary": "hoopoo-toggle-waybar-position",
+    "group": "toggle",
+    "name": "waybar position",
+    "summary": "Toggle Waybar position between top and bottom",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo toggle waybar position"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo toggle waybar position",
+    "routes": [
+      "hoopoo toggle waybar position"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-toggle-waybar-transparency ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo toggle waybar transparency",
+    "binary": "hoopoo-toggle-waybar-transparency",
+    "group": "toggle",
+    "name": "waybar transparency",
+    "summary": "Toggle Waybar background transparency",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [
+      "hoopoo toggle waybar-transparency"
+    ],
+    "aliases": [],
+    "filename_route": "hoopoo toggle waybar transparency",
+    "routes": [
+      "hoopoo toggle waybar transparency"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-transcode ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo transcode",
+    "binary": "hoopoo-transcode",
+    "group": "transcode",
+    "name": "",
+    "summary": "Run the transcode command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo transcode",
+    "routes": [
+      "hoopoo transcode"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-tui-install ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo tui install",
+    "binary": "hoopoo-tui-install",
+    "group": "tui",
+    "name": "install",
+    "summary": "Run the tui install command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo tui install",
+    "routes": [
+      "hoopoo tui install"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-tui-remove ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo tui remove",
+    "binary": "hoopoo-tui-remove",
+    "group": "tui",
+    "name": "remove",
+    "summary": "Remove selected TUI desktop shortcuts.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo tui remove",
+    "routes": [
+      "hoopoo tui remove"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-tz-select ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo tz select",
+    "binary": "hoopoo-tz-select",
+    "group": "tz",
+    "name": "select",
+    "summary": "Run the tz select command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo tz select",
+    "routes": [
+      "hoopoo tz select"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-update ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo update",
+    "binary": "hoopoo-update",
+    "group": "update",
+    "name": "",
+    "summary": "Run the update command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo update",
+    "routes": [
+      "hoopoo update"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-update-analyze-logs ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo update analyze logs",
+    "binary": "hoopoo-update-analyze-logs",
+    "group": "update",
+    "name": "analyze logs",
+    "summary": "Run the update analyze logs command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo update analyze logs",
+    "routes": [
+      "hoopoo update analyze logs"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-update-aur-pkgs ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo update aur pkgs",
+    "binary": "hoopoo-update-aur-pkgs",
+    "group": "update",
+    "name": "aur pkgs",
+    "summary": "Run the update aur pkgs command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo update aur pkgs",
+    "routes": [
+      "hoopoo update aur pkgs"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-update-available ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo update available",
+    "binary": "hoopoo-update-available",
+    "group": "update",
+    "name": "available",
+    "summary": "Check if a Hoopoo update is available.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo update available",
+    "routes": [
+      "hoopoo update available"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-update-available-reset ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo update available reset",
+    "binary": "hoopoo-update-available-reset",
+    "group": "update",
+    "name": "available reset",
+    "summary": "Run the update available reset command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo update available reset",
+    "routes": [
+      "hoopoo update available reset"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-update-branch ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo update branch",
+    "binary": "hoopoo-update-branch",
+    "group": "update",
+    "name": "branch",
+    "summary": "Switch Hoopoo branches and update from the selected branch.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<branch>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo update branch",
+    "routes": [
+      "hoopoo update branch"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-update-confirm ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo update confirm",
+    "binary": "hoopoo-update-confirm",
+    "group": "update",
+    "name": "confirm",
+    "summary": "Run the update confirm command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo update confirm",
+    "routes": [
+      "hoopoo update confirm"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-update-firmware ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo update firmware",
+    "binary": "hoopoo-update-firmware",
+    "group": "update",
+    "name": "firmware",
+    "summary": "Run the update firmware command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo update firmware",
+    "routes": [
+      "hoopoo update firmware"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-update-flatpak-pkgs ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo update flatpak pkgs",
+    "binary": "hoopoo-update-flatpak-pkgs",
+    "group": "update",
+    "name": "flatpak pkgs",
+    "summary": "Run the update flatpak pkgs command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo update flatpak pkgs",
+    "routes": [
+      "hoopoo update flatpak pkgs"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-update-git ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo update git",
+    "binary": "hoopoo-update-git",
+    "group": "update",
+    "name": "git",
+    "summary": "Run the update git command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo update git",
+    "routes": [
+      "hoopoo update git"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-update-keyring ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo update keyring",
+    "binary": "hoopoo-update-keyring",
+    "group": "update",
+    "name": "keyring",
+    "summary": "Run the update keyring command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo update keyring",
+    "routes": [
+      "hoopoo update keyring"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-update-mirrors ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo update mirrors",
+    "binary": "hoopoo-update-mirrors",
+    "group": "update",
+    "name": "mirrors",
+    "summary": "Run the update mirrors command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo update mirrors",
+    "routes": [
+      "hoopoo update mirrors"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-update-orphan-pkgs ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo update orphan pkgs",
+    "binary": "hoopoo-update-orphan-pkgs",
+    "group": "update",
+    "name": "orphan pkgs",
+    "summary": "Run the update orphan pkgs command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo update orphan pkgs",
+    "routes": [
+      "hoopoo update orphan pkgs"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-update-perform ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo update perform",
+    "binary": "hoopoo-update-perform",
+    "group": "update",
+    "name": "perform",
+    "summary": "Run the update perform command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo update perform",
+    "routes": [
+      "hoopoo update perform"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-update-restart ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo update restart",
+    "binary": "hoopoo-update-restart",
+    "group": "update",
+    "name": "restart",
+    "summary": "Run the update restart command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo update restart",
+    "routes": [
+      "hoopoo update restart"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-update-system-pkgs ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo update system pkgs",
+    "binary": "hoopoo-update-system-pkgs",
+    "group": "update",
+    "name": "system pkgs",
+    "summary": "Run the update system pkgs command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo update system pkgs",
+    "routes": [
+      "hoopoo update system pkgs"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-update-time ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo update time",
+    "binary": "hoopoo-update-time",
+    "group": "update",
+    "name": "time",
+    "summary": "Run the update time command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo update time",
+    "routes": [
+      "hoopoo update time"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-version ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo version",
+    "binary": "hoopoo-version",
+    "group": "version",
+    "name": "",
+    "summary": "Print the installed Hoopoo version",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo version",
+    "routes": [
+      "hoopoo version"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-version-branch ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo version branch",
+    "binary": "hoopoo-version-branch",
+    "group": "version",
+    "name": "branch",
+    "summary": "Print the current Hoopoo git branch",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo version branch",
+    "routes": [
+      "hoopoo version branch"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-version-channel ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo version channel",
+    "binary": "hoopoo-version-channel",
+    "group": "version",
+    "name": "channel",
+    "summary": "Print the active Hoopoo channel based on current git branch.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo version channel",
+    "routes": [
+      "hoopoo version channel"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-version-pkgs ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo version pkgs",
+    "binary": "hoopoo-version-pkgs",
+    "group": "version",
+    "name": "pkgs",
+    "summary": "Print when system packages were last upgraded",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo version pkgs",
+    "routes": [
+      "hoopoo version pkgs"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-voxtype-install ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo voxtype install",
+    "binary": "hoopoo-voxtype-install",
+    "group": "voxtype",
+    "name": "install",
+    "summary": "Run the voxtype install command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo voxtype install",
+    "routes": [
+      "hoopoo voxtype install"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-voxtype-remove ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo voxtype remove",
+    "binary": "hoopoo-voxtype-remove",
+    "group": "voxtype",
+    "name": "remove",
+    "summary": "Run the voxtype remove command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo voxtype remove",
+    "routes": [
+      "hoopoo voxtype remove"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-voxtype-status ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo voxtype status",
+    "binary": "hoopoo-voxtype-status",
+    "group": "voxtype",
+    "name": "status",
+    "summary": "Clean up the voxtype --follow child when Waybar reloads.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo voxtype status",
+    "routes": [
+      "hoopoo voxtype status"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-waybar-taskbar ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo waybar taskbar",
+    "binary": "hoopoo-waybar-taskbar",
+    "group": "waybar",
+    "name": "taskbar",
+    "summary": "Run the waybar taskbar command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo waybar taskbar",
+    "routes": [
+      "hoopoo waybar taskbar"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-webapp-install ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo webapp install",
+    "binary": "hoopoo-webapp-install",
+    "group": "webapp",
+    "name": "install",
+    "summary": "Run the webapp install command",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo webapp install",
+    "routes": [
+      "hoopoo webapp install"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-webapp-remove ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo webapp remove",
+    "binary": "hoopoo-webapp-remove",
+    "group": "webapp",
+    "name": "remove",
+    "summary": "Remove web app desktop launchers.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo webapp remove",
+    "routes": [
+      "hoopoo webapp remove"
+    ]
+  }
+}
+--- exit 0 ---
+=== hoopoo-wifi-powersave ===
+{
+  "ok": true,
+  "command": {
+    "route": "hoopoo wifi powersave",
+    "binary": "hoopoo-wifi-powersave",
+    "group": "wifi",
+    "name": "powersave",
+    "summary": "Set Wi-Fi power save mode on wireless interfaces.",
+    "requires_sudo": false,
+    "hidden": false,
+    "args": "<on|off>",
+    "examples": [],
+    "aliases": [],
+    "filename_route": "hoopoo wifi powersave",
+    "routes": [
+      "hoopoo wifi powersave"
+    ]
+  }
+}
+--- exit 0 ---

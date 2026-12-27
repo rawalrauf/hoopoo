@@ -1,6 +1,6 @@
 // hoopoo:summary=Returns the battery percentage remaining as an integer.
 
-package main
+package cmd_battery_remaining
 
 import (
   "fmt"
@@ -9,7 +9,7 @@ import (
   "hoopoo/pkg/battery"
 )
 
-func main() {
+func Run(argv []string) {
   capacity, err := battery.CombinedCapacity()
   if err != nil {
     os.Exit(1)

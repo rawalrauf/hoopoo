@@ -1,4 +1,4 @@
-package main
+package cmd_install_docker_dbs
 
 // hoopoo:summary=Install one of the supported databases in a Docker container with the suitable development options.
 // hoopoo:args=[database...] [--force]
@@ -59,12 +59,12 @@ StartupNotify=true
 	return nil
 }
 
-func main() {
+func Run(argv []string) {
 	options := []string{"MySQL", "PostgreSQL", "Redis", "MongoDB", "MariaDB", "MSSQL"}
 	var choices []string
 
 	// Parse arguments
-	args := os.Args[1:]
+	args := argv
 
 	if len(args) < 1 {
 		// Interactive mode with gum

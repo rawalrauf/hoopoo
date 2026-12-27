@@ -1,4 +1,4 @@
-package main
+package cmd_sudo_docker
 
 // hoopoo:summary=Succeed when Docker needs sudo, fail when it can be used directly.
 // hoopoo:args=[--configured]
@@ -13,11 +13,11 @@ import (
 	"syscall"
 )
 
-func main() {
+func Run(argv []string) {
 	// Docker socket is always at this location
 	dockerSocket := "/var/run/docker.sock"
 
-	if len(os.Args) > 1 && os.Args[1] == "--configured" {
+	if (len(argv)+1) > 1 && argv[0] == "--configured" {
 		// Check if user is in docker group (will not need sudo after next login)
 		currentUser, err := user.Current()
 		if err != nil {

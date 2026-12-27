@@ -1,19 +1,19 @@
 // hoopoo:summary=Returns true if any of the named packages are missing from the system (or false if they're all there).
 // hoopoo:args=<packages...>
 
-package main
+package cmd_pkg_missing
 
 import (
 	"os"
 	"os/exec"
 )
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		os.Exit(1)
 	}
 
-	for _, pkg := range os.Args[1:] {
+	for _, pkg := range argv {
 		cmd := exec.Command("pacman", "-Q", pkg)
 		cmd.Stdout = nil
 		cmd.Stderr = nil

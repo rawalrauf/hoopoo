@@ -1,7 +1,7 @@
 // hoopoo:summary=Run a named hook from ~/.config/hoopoo/hooks/<name> and ~/.config/hoopoo/hooks/<name>.d/.
 // hoopoo:args=[name] [args...]
 
-package main
+package cmd_hook
 
 import (
 	"fmt"
@@ -11,13 +11,13 @@ import (
 	"strings"
 )
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo hook [name] [args...]")
 		os.Exit(1)
 	}
 
-	hookName := os.Args[1]
+	hookName := argv[0]
 	
 	// Validate hook name (no slashes, not . or ..)
 	if hookName == "" || strings.Contains(hookName, "/") || hookName == "." || hookName == ".." {
@@ -28,7 +28,7 @@ func main() {
 	homeDir, _ := os.UserHomeDir()
 	hookPath := filepath.Join(homeDir, ".config/hoopoo/hooks", hookName)
 	hookDir := hookPath + ".d"
-	args := os.Args[2:]
+	args := argv[1:]
 
 	// Run single hook file if exists
 	if _, err := os.Stat(hookPath); err == nil {

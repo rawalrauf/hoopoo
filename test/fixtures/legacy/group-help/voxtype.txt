@@ -1,0 +1,5 @@
+Voxtype commands — Voxtype dictation:
+  hoopoo voxtype install  Run the voxtype install command
+  hoopoo voxtype remove   Run the voxtype remove command
+  hoopoo voxtype status   Clean up the voxtype --follow child when Waybar reloads.
+--- exit 0 ---

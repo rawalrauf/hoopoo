@@ -1,7 +1,7 @@
 // hoopoo:summary=Set Wi-Fi power save mode on wireless interfaces.
 // hoopoo:args=<on|off>
 
-package main
+package cmd_wifi_powersave
 
 import (
 	"fmt"
@@ -10,13 +10,13 @@ import (
 	"path/filepath"
 )
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo wifi powersave <on|off>")
 		os.Exit(1)
 	}
 
-	mode := os.Args[1]
+	mode := argv[0]
 	if mode != "on" && mode != "off" {
 		fmt.Fprintf(os.Stderr, "Invalid mode: %s (must be on or off)\n", mode)
 		os.Exit(1)

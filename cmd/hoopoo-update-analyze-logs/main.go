@@ -1,4 +1,4 @@
-package main
+package cmd_update_analyze_logs
 
 // hoopoo:summary=Check the update log for known failure conditions.
 
@@ -11,7 +11,7 @@ import (
 
 const updateLog = "/tmp/hoopoo-update.log"
 
-func main() {
+func Run(argv []string) {
 	// Open the update log
 	file, err := os.Open(updateLog)
 	if err != nil {

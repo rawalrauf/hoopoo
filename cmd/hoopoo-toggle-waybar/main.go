@@ -1,7 +1,7 @@
 // hoopoo:summary=Toggle Waybar visibility
 // hoopoo:examples=hoopoo toggle waybar
 
-package main
+package cmd_toggle_waybar
 
 import (
 	"os/exec"
@@ -10,7 +10,7 @@ import (
 	"hoopoo/pkg/toggle"
 )
 
-func main() {
+func Run(argv []string) {
 	if toggle.Enabled("waybar-off") {
 		toggle.Clear("waybar-off")
 	} else {

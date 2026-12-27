@@ -1,6 +1,6 @@
 // hoopoo:summary=Central niri event stream dispatcher with fan-out to multiple handlers
 
-package main
+package cmd_niri_event_stream
 
 import (
 	"encoding/json"
@@ -87,7 +87,7 @@ func (d *EventDispatcher) runHandler(handler EventHandler, stream <-chan map[str
 	}
 }
 
-func main() {
+func Run(argv []string) {
 	dispatcher := NewDispatcher()
 
 	// Register handlers

@@ -1,6 +1,6 @@
 // hoopoo:summary=Match Dell XPS systems with LG OLED panel on Intel Panther Lake (Xe3) GPU.
 
-package main
+package cmd_hw_dell_xps_oled
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/hardware"
 )
 
-func main() {
+func Run(argv []string) {
   if hardware.IsDellXPSOLED() {
     os.Exit(0)
   }

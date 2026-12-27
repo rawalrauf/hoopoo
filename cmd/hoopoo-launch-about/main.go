@@ -1,6 +1,6 @@
 // hoopoo:summary=Launch the fastfetch TUI that gives information about the current system.
 
-package main
+package cmd_launch_about
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "syscall"
 )
 
-func main() {
+func Run(argv []string) {
   // Call hoopoo launch tui with fastfetch wrapper
   // tput civis = hide cursor, tput cnorm = show cursor
   // read -n 1 -s = wait for any key press

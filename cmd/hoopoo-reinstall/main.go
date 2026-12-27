@@ -3,7 +3,7 @@
 // hoopoo:examples=hoopoo reinstall | hoopoo reinstall configs | hoopoo reinstall pkgs
 // hoopoo:requires-sudo=true
 
-package main
+package cmd_reinstall
 
 import (
 	"bufio"
@@ -14,10 +14,10 @@ import (
 	"strings"
 )
 
-func main() {
+func Run(argv []string) {
 	subcommand := "all"
-	if len(os.Args) > 1 {
-		subcommand = os.Args[1]
+	if (len(argv)+1) > 1 {
+		subcommand = argv[0]
 	}
 
 	switch subcommand {

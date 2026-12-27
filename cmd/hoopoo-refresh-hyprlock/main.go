@@ -1,6 +1,6 @@
 // hoopoo:summary=Overwrite the user config for hyprlock with the Hoopoo default.
 
-package main
+package cmd_refresh_hyprlock
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "syscall"
 )
 
-func main() {
+func Run(argv []string) {
   cmd := exec.Command("hoopoo", "refresh", "config", "hypr/hyprlock.conf")
   cmd.Stdin = os.Stdin
   cmd.Stdout = os.Stdout

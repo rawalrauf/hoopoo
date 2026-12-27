@@ -1,4 +1,4 @@
-package main
+package cmd_update_orphan_pkgs
 
 // hoopoo:summary=Remove orphaned system packages after updates.
 // hoopoo:requires-sudo=true
@@ -12,7 +12,7 @@ import (
 	"hoopoo/pkg/flatpak"
 )
 
-func main() {
+func Run(argv []string) {
 	// Remove pacman orphans (includes AUR packages)
 	removePacmanOrphans()
 

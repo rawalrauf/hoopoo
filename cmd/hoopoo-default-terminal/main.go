@@ -2,7 +2,7 @@
 // hoopoo:args=[alacritty|foot|ghostty|kitty]
 // hoopoo:examples=hoopoo default terminal ghostty | hoopoo default terminal kitty
 
-package main
+package cmd_default_terminal
 
 import (
 	"fmt"
@@ -11,15 +11,15 @@ import (
 	"hoopoo/pkg/terminal"
 )
 
-func main() {
+func Run(argv []string) {
 	// Get current terminal
-	if len(os.Args) == 1 {
+	if (len(argv)+1) == 1 {
 		fmt.Println(terminal.GetDefaultName())
 		return
 	}
 
 	// Set terminal
-	terminalName := os.Args[1]
+	terminalName := argv[0]
 	if _, ok := terminal.SupportedTerminals[terminalName]; !ok {
 		fmt.Fprintf(os.Stderr, "Usage: hoopoo default terminal <alacritty|foot|ghostty|kitty>\n")
 		os.Exit(1)

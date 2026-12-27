@@ -1,4 +1,4 @@
-package main
+package cmd_update_perform
 
 // hoopoo:summary=Run the full Hoopoo update pipeline.
 // hoopoo:requires-sudo=true
@@ -11,7 +11,7 @@ import (
 	"hoopoo/pkg/system/process"
 )
 
-func main() {
+func Run(argv []string) {
 	// Ensure idle lock doesn't trigger during updates
 	process.Kill("swayidle")
 

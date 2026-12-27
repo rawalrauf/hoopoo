@@ -1,4 +1,4 @@
-package main
+package cmd_launch_docker_tui
 
 // hoopoo:summary=Open the Docker TUI (lazydocker) with access to the Docker daemon.
 // hoopoo:group=launch
@@ -11,7 +11,7 @@ import (
 	"os/exec"
 )
 
-func main() {
+func Run(argv []string) {
 	// Check if lazydocker is installed
 	if _, err := exec.LookPath("lazydocker"); err != nil {
 		fmt.Fprintln(os.Stderr, "lazydocker is not installed")

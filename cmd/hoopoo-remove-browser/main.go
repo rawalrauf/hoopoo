@@ -5,7 +5,7 @@
 // hoopoo:name=browser
 // hoopoo:requires-sudo=true
 
-package main
+package cmd_remove_browser
 
 import (
 	"fmt"
@@ -28,13 +28,13 @@ func setFallbackDefaultBrowser(browserDesktop string) {
 	}
 }
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo remove browser <chrome|brave|brave-origin|edge|firefox|zen>")
 		os.Exit(1)
 	}
 
-	browserArg := os.Args[1]
+	browserArg := argv[0]
 
 	// Get browser info from pkg/browser
 	browserInfo, ok := browser.SupportedBrowsers[browserArg]

@@ -1,7 +1,7 @@
 // hoopoo:summary=Launch the default editor as determined by Hoopoo defaults.
 // hoopoo:args=<path>
 
-package main
+package cmd_launch_editor
 
 import (
   "os"
@@ -10,7 +10,7 @@ import (
   "hoopoo/pkg/editor"
 )
 
-func main() {
+func Run(argv []string) {
   // Get editor from Hoopoo defaults (uses pkg/system/env hybrid approach)
   editorName := editor.GetDefaultName()
   
@@ -36,7 +36,7 @@ func main() {
   if isTerminal {
     // Launch in terminal and WAIT for it to close
     args := []string{"hoopoo", "launch", "tui", editorCmd}
-    args = append(args, os.Args[1:]...)
+    args = append(args, argv...)
     
     cmd := exec.Command(args[0], args[1:]...)
     cmd.Stdin = os.Stdin
@@ -46,7 +46,7 @@ func main() {
   } else {
     // Launch GUI editor and WAIT for it to close
     args := []string{editorCmd}
-    args = append(args, os.Args[1:]...)
+    args = append(args, argv...)
     
     cmd := exec.Command(args[0], args[1:]...)
     cmd.Run()

@@ -4,7 +4,7 @@
 // hoopoo:examples=hoopoo screenshot | hoopoo capture screenshot region
 // hoopoo:aliases=hoopoo screenshot
 
-package main
+package cmd_capture_screenshot
 
 import (
   "fmt"
@@ -15,7 +15,7 @@ import (
   "time"
 )
 
-func main() {
+func Run(argv []string) {
   outputDir := filepath.Join(os.Getenv("HOME"), "Pictures", "Screenshots")
   os.MkdirAll(outputDir, 0755)
 
@@ -25,12 +25,12 @@ func main() {
   }
 
   mode := "smart"
-  if len(os.Args) > 1 {
-    mode = os.Args[1]
+  if (len(argv)+1) > 1 {
+    mode = argv[0]
   }
 
   // Parse --editor flag
-  for _, arg := range os.Args {
+  for _, arg := range argv {
     if strings.HasPrefix(arg, "--editor=") {
       editor = strings.TrimPrefix(arg, "--editor=")
     }

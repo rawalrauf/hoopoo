@@ -1,4 +1,4 @@
-package main
+package cmd_drive_info
 
 // hoopoo:summary=Print drive information such as size, model, and mount details.
 // hoopoo:args=<drive>
@@ -10,13 +10,13 @@ import (
 	"strings"
 )
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo drive info <drive>")
 		os.Exit(1)
 	}
 
-	drive := os.Args[1]
+	drive := argv[0]
 	info := getDriveInfo(drive)
 	fmt.Println(info)
 }

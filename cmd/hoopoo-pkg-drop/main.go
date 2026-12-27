@@ -2,21 +2,21 @@
 // hoopoo:args=<packages...>
 // hoopoo:requires-sudo=true
 
-package main
+package cmd_pkg_drop
 
 import (
 	"os"
 	"os/exec"
 )
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		os.Exit(0)
 	}
 
 	var installed []string
 
-	for _, pkg := range os.Args[1:] {
+	for _, pkg := range argv {
 		cmd := exec.Command("pacman", "-Q", pkg)
 		cmd.Stdout = nil
 		cmd.Stderr = nil

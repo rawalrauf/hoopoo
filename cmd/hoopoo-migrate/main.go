@@ -1,6 +1,6 @@
 // hoopoo:summary=Run all pending migrations to bring the system in line with the installed version.
 
-package main
+package cmd_migrate
 
 import (
 	"fmt"
@@ -12,7 +12,7 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
 	hoopooPath := paths.Hoopoo()
 	stateDir := filepath.Join(paths.State(), "migrations")
 	os.MkdirAll(filepath.Join(stateDir, "skipped"), 0755)

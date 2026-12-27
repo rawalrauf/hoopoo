@@ -1,7 +1,7 @@
 // hoopoo:summary=Set power profile based on AC/battery state
 // hoopoo:args=[autodetect|ac|battery]
 
-package main
+package cmd_powerprofiles_set
 
 import (
   "os"
@@ -10,10 +10,10 @@ import (
   "strings"
 )
 
-func main() {
+func Run(argv []string) {
   action := "autodetect"
-  if len(os.Args) > 1 {
-    action = os.Args[1]
+  if (len(argv)+1) > 1 {
+    action = argv[0]
   }
   
   // Auto-detect power state if requested

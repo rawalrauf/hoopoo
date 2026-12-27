@@ -2,7 +2,7 @@
 // hoopoo:args=<headline> [description] [options]
 // hoopoo:examples=hoopoo notification send -g "󰔛" "Reminder" "5 minutes are up" -u critical
 
-package main
+package cmd_notification_send
 
 import (
   "fmt"
@@ -12,8 +12,8 @@ import (
   "hoopoo/pkg/notification/progress"
 )
 
-func main() {
-  if len(os.Args) < 2 {
+func Run(argv []string) {
+  if (len(argv)+1) < 2 {
     fmt.Fprintln(os.Stderr, "Usage: hoopoo notification send [options] <headline> [description]")
     fmt.Fprintln(os.Stderr, "Options:")
     fmt.Fprintln(os.Stderr, "  -g <glyph>         Icon glyph to show before headline")
@@ -44,47 +44,47 @@ func main() {
   var actions []string
 
   i := 1
-  for i < len(os.Args) {
-    arg := os.Args[i]
+  for i < (len(argv)+1) {
+    arg := argv[(i)-1]
 
-    if arg == "-g" && i+1 < len(os.Args) {
-      glyph = os.Args[i+1]
+    if arg == "-g" && i+1 < (len(argv)+1) {
+      glyph = argv[(i+1)-1]
       i += 2
       continue
     }
 
-    if arg == "-u" && i+1 < len(os.Args) {
-      urgency = os.Args[i+1]
+    if arg == "-u" && i+1 < (len(argv)+1) {
+      urgency = argv[(i+1)-1]
       i += 2
       continue
     }
 
-    if arg == "-i" && i+1 < len(os.Args) {
-      icon = os.Args[i+1]
+    if arg == "-i" && i+1 < (len(argv)+1) {
+      icon = argv[(i+1)-1]
       i += 2
       continue
     }
 
-    if arg == "-t" && i+1 < len(os.Args) {
-      fmt.Sscanf(os.Args[i+1], "%d", &timeout)
+    if arg == "-t" && i+1 < (len(argv)+1) {
+      fmt.Sscanf(argv[(i+1)-1], "%d", &timeout)
       i += 2
       continue
     }
 
-    if arg == "-s" && i+1 < len(os.Args) {
-      soundFile = os.Args[i+1]
+    if arg == "-s" && i+1 < (len(argv)+1) {
+      soundFile = argv[(i+1)-1]
       i += 2
       continue
     }
 
-    if arg == "-p" && i+1 < len(os.Args) {
-      fmt.Sscanf(os.Args[i+1], "%d", &progressPercent)
+    if arg == "-p" && i+1 < (len(argv)+1) {
+      fmt.Sscanf(argv[(i+1)-1], "%d", &progressPercent)
       i += 2
       continue
     }
 
-    if arg == "-r" && i+1 < len(os.Args) {
-      replaceID = os.Args[i+1]
+    if arg == "-r" && i+1 < (len(argv)+1) {
+      replaceID = argv[(i+1)-1]
       i += 2
       continue
     }
@@ -107,8 +107,8 @@ func main() {
       continue
     }
 
-    if arg == "-A" && i+1 < len(os.Args) {
-      actions = append(actions, os.Args[i+1])
+    if arg == "-A" && i+1 < (len(argv)+1) {
+      actions = append(actions, argv[(i+1)-1])
       waitForAction = true // Auto-enable wait when actions are present
       i += 2
       continue

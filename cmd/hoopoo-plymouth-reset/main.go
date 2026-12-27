@@ -1,7 +1,7 @@
 // hoopoo:summary=Restore the default Hoopoo Plymouth boot theme and SDDM login screen
 // hoopoo:requires-sudo=true
 
-package main
+package cmd_plymouth_reset
 
 import (
 	"os"
@@ -11,7 +11,7 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
 	themeDir := "/usr/share/plymouth/themes/hoopoo"
 	sourceDir := filepath.Join(paths.Hoopoo(), "default", "plymouth")
 

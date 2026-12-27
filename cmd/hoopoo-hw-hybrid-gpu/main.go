@@ -1,6 +1,6 @@
 // hoopoo:summary=Detect whether the system has an active hybrid GPU configuration
 
-package main
+package cmd_hw_hybrid_gpu
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/hardware"
 )
 
-func main() {
+func Run(argv []string) {
   if hardware.IsHybridGPU() {
     os.Exit(0)
   }

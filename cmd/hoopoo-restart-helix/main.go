@@ -1,12 +1,12 @@
 // hoopoo:summary=Reload Helix configuration
 
-package main
+package cmd_restart_helix
 
 import (
   "hoopoo/pkg/system/process"
 )
 
-func main() {
+func Run(argv []string) {
   // Check if helix is running
   if process.IsRunning("helix") {
     // Send SIGUSR1 to reload config

@@ -1,6 +1,6 @@
 // hoopoo:summary=Reload supported terminal emulators after config changes
 
-package main
+package cmd_restart_terminal
 
 import (
   "os"
@@ -12,7 +12,7 @@ import (
   "hoopoo/pkg/system/process"
 )
 
-func main() {
+func Run(argv []string) {
   // Touch alacritty config to trigger reload
   alacrittyConfig := filepath.Join(paths.UserConfig(), "alacritty/alacritty.toml")
   if _, err := os.Stat(alacrittyConfig); err == nil {

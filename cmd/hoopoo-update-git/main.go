@@ -1,4 +1,4 @@
-package main
+package cmd_update_git
 
 // hoopoo:summary=Pull the latest Hoopoo git changes.
 
@@ -11,7 +11,7 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
 	hoopooPath := paths.Hoopoo()
 
 	// Check if HOOPOO_PATH is a git repo

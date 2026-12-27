@@ -1,6 +1,6 @@
 // hoopoo:summary=Returns true if a battery is present on the system.
 
-package main
+package cmd_battery_present
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/battery"
 )
 
-func main() {
+func Run(argv []string) {
   if battery.IsPresent() {
     os.Exit(0)
   }

@@ -1,7 +1,7 @@
 // hoopoo:summary=Launch or focus a TUI window matching base, float, or tile mode
 // hoopoo:args=[--app-id=ID] [--title=TITLE] <command> [args...]
 
-package main
+package cmd_launch_or_focus_tui
 
 import (
   "fmt"
@@ -15,13 +15,13 @@ import (
   "hoopoo/pkg/niri"
 )
 
-func main() {
-  if len(os.Args) < 2 {
+func Run(argv []string) {
+  if (len(argv)+1) < 2 {
     fmt.Fprintln(os.Stderr, "Usage: hoopoo launch or focus tui [--app-id=ID] [--title=TITLE] <command> [args...]")
     os.Exit(1)
   }
 
-  args := os.Args[1:]
+  args := argv
   explicitID := ""
   explicitTitle := ""
 

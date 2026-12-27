@@ -1,7 +1,7 @@
 // hoopoo:summary=Restart Waybar
 // hoopoo:examples=hoopoo restart waybar
 
-package main
+package cmd_restart_waybar
 
 import (
   "os/exec"
@@ -10,7 +10,7 @@ import (
   "hoopoo/pkg/system/process"
 )
 
-func main() {
+func Run(argv []string) {
   // Kill waybar with SIGKILL
   process.KillForce("waybar")
 

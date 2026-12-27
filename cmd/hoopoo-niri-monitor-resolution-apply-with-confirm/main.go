@@ -3,7 +3,7 @@
 // hoopoo:name=monitor resolution apply-with-confirm
 // hoopoo:args=--output <name> --new <resolution> --current <resolution>
 
-package main
+package cmd_niri_monitor_resolution_apply_with_confirm
 
 import (
   "fmt"
@@ -16,27 +16,27 @@ import (
   "hoopoo/pkg/niri/config"
 )
 
-func main() {
+func Run(argv []string) {
   var outputName, newRes, currentRes string
   
   // Parse arguments
-  for i := 1; i < len(os.Args); i++ {
-    arg := os.Args[i]
+  for i := 1; i < (len(argv)+1); i++ {
+    arg := argv[(i)-1]
     
     if strings.HasPrefix(arg, "--output=") {
       outputName = strings.TrimPrefix(arg, "--output=")
-    } else if arg == "--output" && i+1 < len(os.Args) {
-      outputName = os.Args[i+1]
+    } else if arg == "--output" && i+1 < (len(argv)+1) {
+      outputName = argv[(i+1)-1]
       i++
     } else if strings.HasPrefix(arg, "--new=") {
       newRes = strings.TrimPrefix(arg, "--new=")
-    } else if arg == "--new" && i+1 < len(os.Args) {
-      newRes = os.Args[i+1]
+    } else if arg == "--new" && i+1 < (len(argv)+1) {
+      newRes = argv[(i+1)-1]
       i++
     } else if strings.HasPrefix(arg, "--current=") {
       currentRes = strings.TrimPrefix(arg, "--current=")
-    } else if arg == "--current" && i+1 < len(os.Args) {
-      currentRes = os.Args[i+1]
+    } else if arg == "--current" && i+1 < (len(argv)+1) {
+      currentRes = argv[(i+1)-1]
       i++
     }
   }

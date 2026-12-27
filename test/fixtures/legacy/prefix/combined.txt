@@ -1,0 +1,59 @@
+=== hoopoo theme bg ===
+theme bg commands:
+  hoopoo theme bg install [image-paths-or-urls...]  Install background images to the current theme
+  hoopoo theme bg next                              Cycle to the next background for the current theme.
+  hoopoo theme bg set <path-to-image>               Set the current background image.
+--- exit 0 ---
+=== hoopoo hw asus ===
+hw asus commands:
+  hoopoo hw asus expertbook b9406  Detect ASUS ExpertBook B9406 series laptops on Intel Panther Lake.
+  hoopoo hw asus rog               Detect whether the computer is an Asus ROG machine.
+  hoopoo hw asus zenbook ux5406aa  Detect ASUS Zenbook UX5406AA series laptops on Intel Panther Lake.
+--- exit 0 ---
+=== hoopoo theme ===
+Theme commands — Theme management:
+  hoopoo theme bg install [image-paths-or-urls...]  Install background images to the current theme
+  hoopoo theme bg next                              Cycle to the next background for the current theme.
+  hoopoo theme bg set <path-to-image>               Set the current background image.
+  hoopoo theme current                              Show current theme.
+  hoopoo theme install                              Install a new theme interactively.
+  hoopoo theme list                                 List available themes.
+  hoopoo theme manage                               Manage installed themes (install, remove, update).
+  hoopoo theme refresh                              Refresh the current theme from its templates.
+  hoopoo theme remove [theme-name]                  Remove a user-installed theme.
+  hoopoo theme set <theme-name>                     Apply an Hoopoo theme.
+  hoopoo theme update                               Update user-installed git themes.
+--- exit 0 ---
+=== hoopoo install ===
+Install commands — Optional software installers:
+  hoopoo install browser         Run the install browser command
+  hoopoo install chromium ytdlp  Install the native messaging host for the yt-dlp Chromium extension
+  hoopoo install dev env         Run the install dev env command
+  hoopoo install docker dbs      Run the install docker dbs command
+  hoopoo install helix           Run the install helix command
+  hoopoo install terminal        Run the install terminal command
+  hoopoo install vscode          Run the install vscode command
+  hoopoo install zed             Run the install zed command
+--- exit 0 ---
+=== hoopoo toggle ===
+Toggle commands — Toggle Hoopoo features:
+  hoopoo toggle [--enabled-notification <text>] [--disabled-notification <text>] <flag-name>  Toggle Hoopoo features between enabled and disabled
+  hoopoo toggle clear <flag-name>                                                             Clear a hoopoo toggle flag (remove state file)
+  hoopoo toggle disabled <flag-name>                                                          Check if a hoopoo toggle flag is currently disabled
+  hoopoo toggle enabled <flag-name>                                                           Check if a toggle is enabled (flag file exists)
+  hoopoo toggle hybrid gpu                                                                    Run the toggle hybrid gpu command
+  hoopoo toggle idle                                                                          Run the toggle idle command
+  hoopoo toggle notification silencing                                                        Run the toggle notification silencing command
+  hoopoo toggle suspend                                                                       Toggle suspend availability in the system menu
+  hoopoo toggle touchpad                                                                      Toggle the touchpad on/off
+  hoopoo toggle touchscreen                                                                   Toggle the touch functionality of the screen on/off
+  hoopoo toggle waybar                                                                        Toggle Waybar visibility
+  hoopoo toggle waybar position                                                               Toggle Waybar position between top and bottom
+  hoopoo toggle waybar transparency                                                           Toggle Waybar background transparency
+--- exit 0 ---
+=== hoopoo share ===
+--- exit 0 ---
+=== hoopoo menu share ===
+--- exit 0 ---
+=== hoopoo update perform ===
+--- exit 0 ---

@@ -1,6 +1,6 @@
 // hoopoo:summary=Returns true when an external monitor is physically connected.
 
-package main
+package cmd_hw_external_monitors
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/hardware"
 )
 
-func main() {
+func Run(argv []string) {
   if hardware.HasExternalMonitors() {
     os.Exit(0)
   }

@@ -1,4 +1,4 @@
-package main
+package cmd_share
 
 import (
   "fmt"
@@ -13,13 +13,13 @@ import (
 // hoopoo:args=<clipboard|file|folder> [path...]
 // hoopoo:examples=hoopoo share clipboard | hoopoo share file ~/Downloads/example.txt
 
-func main() {
-  if len(os.Args) < 2 {
+func Run(argv []string) {
+  if (len(argv)+1) < 2 {
     fmt.Fprintln(os.Stderr, "Usage: hoopoo share [clipboard|file|folder]")
     os.Exit(1)
   }
   
-  mode := os.Args[1]
+  mode := argv[0]
   var files []string
   
   switch mode {
@@ -48,9 +48,9 @@ func main() {
     files = []string{tmpFile.Name()}
     
   case "file", "folder":
-    if len(os.Args) > 2 {
+    if (len(argv)+1) > 2 {
       // Files provided as arguments
-      files = os.Args[2:]
+      files = argv[1:]
     } else {
       // Interactive file/folder selection using portal
       cmd := exec.Command("hoopoo", "file", "select")

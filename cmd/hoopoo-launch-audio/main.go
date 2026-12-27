@@ -1,6 +1,6 @@
 // hoopoo:summary=Launch the Hoopoo audio controls TUI (provided by wiremix).
 
-package main
+package cmd_launch_audio
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "syscall"
 )
 
-func main() {
+func Run(argv []string) {
   // Call hoopoo launch or focus tui with wiremix
   cmd := exec.Command(
     "hoopoo",

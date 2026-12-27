@@ -3,7 +3,7 @@
 // hoopoo:examples=hoopoo plymouth set '#1d2021' '#ebdbb2' ~/.config/hoopoo/current/theme/plymouth/logo.png
 // hoopoo:requires-sudo=true
 
-package main
+package cmd_plymouth_set
 
 import (
 	"fmt"
@@ -17,27 +17,27 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
-	if len(os.Args) < 4 {
+func Run(argv []string) {
+	if (len(argv)+1) < 4 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo plymouth set <background-hex> <text-hex> <path-to-logo.png> [surface-hex]")
 		os.Exit(1)
 	}
 
-	bgHex := strings.TrimPrefix(os.Args[1], "#")
-	textHex := strings.TrimPrefix(os.Args[2], "#")
-	logoPath := os.Args[3]
+	bgHex := strings.TrimPrefix(argv[0], "#")
+	textHex := strings.TrimPrefix(argv[1], "#")
+	logoPath := argv[2]
 	surfaceHex := bgHex
-	if len(os.Args) > 4 {
-		surfaceHex = strings.TrimPrefix(os.Args[4], "#")
+	if (len(argv)+1) > 4 {
+		surfaceHex = strings.TrimPrefix(argv[3], "#")
 	}
 
 	if err := validateHex(bgHex); err != nil {
-		fmt.Fprintf(os.Stderr, "Invalid background color: %s (expected #RRGGBB)\n", os.Args[1])
+		fmt.Fprintf(os.Stderr, "Invalid background color: %s (expected #RRGGBB)\n", argv[0])
 		os.Exit(1)
 	}
 
 	if err := validateHex(textHex); err != nil {
-		fmt.Fprintf(os.Stderr, "Invalid text color: %s (expected #RRGGBB)\n", os.Args[2])
+		fmt.Fprintf(os.Stderr, "Invalid text color: %s (expected #RRGGBB)\n", argv[1])
 		os.Exit(1)
 	}
 

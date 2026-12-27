@@ -1,4 +1,4 @@
-package main
+package cmd_drive_select
 
 // hoopoo:summary=Select a drive from a list with info that includes space and brand. Used by hoopoo-drive-password.
 // hoopoo:args=[drives...]
@@ -10,11 +10,11 @@ import (
 	"strings"
 )
 
-func main() {
+func Run(argv []string) {
 	var drives []string
 
 	// If no arguments, get all drives
-	if len(os.Args) == 1 {
+	if (len(argv)+1) == 1 {
 		cmd := exec.Command("sh", "-c", "lsblk -dpno NAME | grep -E '/dev/(sd|hd|vd|nvme|mmcblk|xv)'")
 		out, err := cmd.Output()
 		if err != nil {
@@ -28,7 +28,7 @@ func main() {
 		}
 	} else {
 		// Use provided drives
-		drives = os.Args[1:]
+		drives = argv
 	}
 
 	if len(drives) == 0 {

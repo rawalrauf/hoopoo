@@ -1,4 +1,4 @@
-package main
+package cmd_system_reboot
 
 import (
 	"os/exec"
@@ -10,7 +10,7 @@ import (
 // hoopoo:examples=hoopoo reboot | hoopoo system reboot
 // hoopoo:aliases=hoopoo reboot
 
-func main() {
+func Run(argv []string) {
 	exec.Command("hoopoo", "state", "clear", "re*-required").Run()
 
 	cmd := exec.Command("bash", "-c", "sleep 2 && systemctl reboot --no-wall")

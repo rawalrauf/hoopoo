@@ -1,6 +1,6 @@
 // hoopoo:summary=Reload opencode configuration (used by the Hoopoo theme switching).
 
-package main
+package cmd_restart_opencode
 
 import (
   "os/exec"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/system/process"
 )
 
-func main() {
+func Run(argv []string) {
   // Check if opencode is running
   if process.IsRunning("opencode") {
     // Send SIGUSR2 to reload config

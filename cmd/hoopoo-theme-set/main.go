@@ -2,7 +2,7 @@
 // hoopoo:args=<theme-name>
 // hoopoo:examples=hoopoo theme list | hoopoo theme set "Tokyo Night"
 
-package main
+package cmd_theme_set
 
 import (
 	"fmt"
@@ -14,13 +14,13 @@ import (
 	"hoopoo/pkg/theme"
 )
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		fmt.Println("Usage: hoopoo theme set <theme-name>")
 		os.Exit(1)
 	}
 
-	themeName := theme.NormalizeThemeName(os.Args[1])
+	themeName := theme.NormalizeThemeName(argv[0])
 
 	if !theme.Exists(themeName) {
 		fmt.Printf("Theme '%s' does not exist\n", themeName)

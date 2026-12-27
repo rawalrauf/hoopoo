@@ -1,6 +1,6 @@
 // hoopoo:summary=Clean up the voxtype --follow child when Waybar reloads.
 
-package main
+package cmd_voxtype_status
 
 import (
 	"bufio"
@@ -12,7 +12,7 @@ import (
 	"syscall"
 )
 
-func main() {
+func Run(argv []string) {
 	// Setup signal handling to kill child process on exit
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM)

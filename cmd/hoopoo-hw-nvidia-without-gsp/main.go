@@ -1,6 +1,6 @@
 // hoopoo:summary=Detect whether the computer has an NVIDIA GPU without GSP firmware (Maxwell/Pascal/Volta).
 
-package main
+package cmd_hw_nvidia_without_gsp
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/hardware"
 )
 
-func main() {
+func Run(argv []string) {
   if hardware.IsNvidiaWithoutGSP() {
     os.Exit(0)
   }

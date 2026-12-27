@@ -3,7 +3,7 @@
 // hoopoo:name=tmux-keybindings
 // hoopoo:args=[--print|-p] [--config <path>]
 
-package main
+package cmd_menu_tmux_keybindings
 
 import (
   "bufio"
@@ -16,7 +16,7 @@ import (
   "hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
   printOnly := false
   configFile := os.Getenv("TMUX_CONF")
   if configFile == "" {
@@ -24,17 +24,17 @@ func main() {
   }
 
   // Parse args
-  for i := 1; i < len(os.Args); i++ {
-    switch os.Args[i] {
+  for i := 1; i < (len(argv)+1); i++ {
+    switch argv[(i)-1] {
     case "--print", "-p":
       printOnly = true
     case "--config":
-      if i+1 < len(os.Args) {
-        configFile = os.Args[i+1]
+      if i+1 < (len(argv)+1) {
+        configFile = argv[(i+1)-1]
         i++
       }
     default:
-      configFile = os.Args[i]
+      configFile = argv[(i)-1]
     }
   }
 

@@ -1,6 +1,6 @@
 // hoopoo:summary=Check if a Hoopoo update is available.
 
-package main
+package cmd_update_available
 
 import (
 	"fmt"
@@ -12,7 +12,7 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
 	hoopooPath := paths.Hoopoo()
 	
 	latestTag := getRemoteLatestTag(hoopooPath)

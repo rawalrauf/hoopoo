@@ -1136,39 +1136,80 @@ Appearance → Windows → Floating Layout (conditional icon showing current mod
 
 ## 16. Single Binary Migration Plan
 
-**Final-phase goal:** after all bash scripts are migrated and tested, consolidate
-into a single `hoopoo` binary.
+**Final-phase goal:** replace the 245 `cmd/hoopoo-*` binaries and the bash
+dispatcher with a single `hoopoo` binary.
 
 **Before (multi-binary):** 245 standalone binaries × 2–5MB ≈ 500–1000MB total.
 **After (single binary):** one `hoopoo`, ~10–20MB.
 
-**Steps:**
-1. **Rename `cmd/` dirs**, drop the `hoopoo-` prefix
-   (`cmd/hoopoo-notification-send/` → `cmd/notification-send/`).
-2. **Convert `main()` → `Run(args []string)`**:
-   ```go
-   // Before: package main; func main() { args := os.Args[1:] ... }
-   // After:  package notification_send; func Run(args []string) { ... }
-   ```
-3. **Create a smart dispatcher** (`main.go` at repo root) that auto-discovers
-   packages in `cmd/`, converts space-separated args to routes
-   (`notification send` → `notification_send.Run()`), supports multi-level
-   commands, and parses metadata for help.
-4. **Build:**
-   ```bash
-   go build -ldflags="-s -w" -o bin/hoopoo main.go
-   ```
+**Starting state:**
+- 245 `cmd/hoopoo-*/main.go` files, each `package main` with `func main()`;
+  94 files use `os.Args` (259 uses). `os.Args[0]` is used for self-re-exec in
+  `hoopoo-update` and `hoopoo-chromium-ytdlp-host`.
+- The dispatcher is **not in the dev repo** (`bin/` is gitignored). It is the
+  1070-line bash script at `~/.local/share/hoopoo/bin/hoopoo` (in the installed
+  repo on `master`). It scans metadata from `cmd/*/main.go` (first 80 lines),
+  builds route tables (group/name, fallback, aliases), renders help, handles
+  `commands [--json|--check|--all]`, prefix suggestions, `--help`/`--json`,
+  `requires-sudo`/`hidden`, route-collision checks, then `exec`s the binary.
+- 86 distinct Go commands are invoked by dashed name in non-Go files
+  (`default/`, `config/`, `install/`, `applications/`).
+- Special cases: `hoopoo-chromium-ytdlp-host` is a native-messaging host whose
+  manifest `path` cannot pass args; `hoopoo-update` re-execs itself under
+  `script`; `hoopoo-qt` (C++) and `hoopoo-waybar-taskbar.so` stay separate.
 
-**Benefits:** 90–95% smaller; no exec overhead between commands (10–100× faster
-for chained ops); single-file distribution; one binary to build/test/version;
-native space-separated routing.
+**Revised steps:**
 
-**Timeline:** Phase 1 migrate & test (done); Phase 2 verify all ~245 commands
-with multi-binary (done); Phase 3 consolidate (next — 1–2 hours, mostly
-mechanical).
+1. **Capture the legacy contract (Phase 0).** Keep the bash dispatcher as the
+   parity reference; capture golden outputs (`--help`, `commands`,
+   `commands --json`, `commands --check`, group helps, alias resolutions) using
+   the dev `cmd/` metadata.
+2. **Convert commands mechanically (Phase 1a).** Keep directory names
+   (`cmd/hoopoo-*/`; dashes are valid in import paths). Rewrite:
+   - `package main` → unique package name (`package cmd_theme_set`).
+   - `func main()` → `func Run(args []string)` where `args` is the remaining
+     args after the route (equivalent to `os.Args[1:]` of the old binary).
+   - `os.Args[N]`/`os.Args[N:]` (N ≥ 1) → `args[N-1]`; `len(os.Args)` →
+     `len(args)+1`; keep `os.Args[0]` (self-re-exec path).
+   - Special-case helper functions that use `os.Args` (`dev-add-migration`
+     `parseArgs`, `update` `reexecWithLogging`).
+3. **Generate the registry + metadata (Phase 1b).** Go cannot auto-discover
+   packages at runtime. Add `go:generate` tool `tools/genregistry` that scans
+   the `// hoopoo:` headers (same source of truth as the bash dispatcher) and
+   emits a committed registry file with imports, routes, aliases, metadata
+   fields, and `Run` funcs. CI/test verifies the generated file is in sync.
+4. **Port the dispatcher to Go (Phase 1c).** Root `main.go` (package `main`)
+   plus `internal/dispatch` reproduce the bash contract exactly: longest-prefix
+   route resolution (aliases + fallback routes), main/group/command/prefix help,
+   `--help`/`-h`/`--json`, `commands [--json|--check|--all]`, prefix
+   suggestions, requires-args check, `requires-sudo`/`hidden`, route-collision
+   checks, and `argv[0]` basename routing (for `hoopoo-chromium-ytdlp-host`).
+   Do not mutate `os.Args`; the dispatcher invokes `Run(remaining)` in-process.
+   Commands calling each other via `exec.Command("hoopoo", ...)` keep working
+   because the binary spawns itself.
+5. **Sweep non-Go references (Phase 2).** Convert every real command reference
+   from dashed to space form (`hoopoo-system-lock` → `hoopoo system lock`) in:
+   `default/niri/**/*.kdl`, `config/niri/**`, `config/swayidle/swayidle.conf`,
+   `config/waybar/config.jsonc`, `config/walker/config.toml`, waybar indicator
+   scripts, `default/systemd/**/*.service`,
+   `config/systemd/user/hoopoo-battery-monitor.service`, `install/**/*.sh`,
+   `install/helpers/*`, `config/hoopoo/hooks/*.sample`,
+   `config/hoopoo/extensions/menu.sh`, and `applications/` if needed.
+   Leave non-command dashed names alone (package names, unit names, file/dir
+   paths, `hoopoo-qt`, icons). `hoopoo-install-chromium-ytdlp` keeps a
+   `hoopoo-chromium-ytdlp-host` wrapper/symlink or relies on `argv[0]` routing.
+   Update `Makefile` (single `go build -o .../bin/hoopoo .`), `make install`,
+   `test/hoopoo-cli-test.sh` CLI path, and any `bin/hoopoo-*` path references.
+   Add a guard test that no known-command dashed references remain.
+6. **Build, parity, cutover (Phase 3).** Build to
+   `~/.local/share/hoopoo-build/bin/hoopoo`, diff against Phase 0 fixtures,
+   smoke-run representative commands, install as `bin/hoopoo`, remove old
+   `bin/hoopoo-*` binaries. Optional short-term shim: symlinks
+   `bin/hoopoo-*` → `hoopoo` (argv[0] routing) so nothing breaks mid-transition.
 
-**Notes:** keep the bash dispatcher during migration; space-separated format
-already matches the target; packages use underscores, dirs keep dashes.
+**Notes:** renaming `cmd/hoopoo-*` dirs to drop the prefix is cosmetic and
+deferred; the build uses the root package (`go build -o bin/hoopoo .`), not
+`main.go` alone. Keep the bash dispatcher and old binaries until parity passes.
 
 ## 17. Critical Rules & Pitfalls
 

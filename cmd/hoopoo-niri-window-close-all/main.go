@@ -1,12 +1,12 @@
 // hoopoo:summary=Close all open windows
 
-package main
+package cmd_niri_window_close_all
 
 import (
   "hoopoo/pkg/niri"
 )
 
-func main() {
+func Run(argv []string) {
   // Switch to workspace 1
   niri.FocusWorkspace(1)
 

@@ -1,4 +1,4 @@
-package main
+package cmd_webapp_install
 
 // hoopoo:summary=Create a desktop launcher for a web app.
 // hoopoo:args=[name url icon [custom-exec] [mime-types]]
@@ -60,14 +60,14 @@ func downloadIcon(url, destPath string) error {
   return err
 }
 
-func main() {
+func Run(argv []string) {
   iconDir := filepath.Join(os.Getenv("HOME"), ".local/share/icons/hicolor/512x512@2/apps")
   appsDir := paths.UserApplications()
 
   var appName, appURL, iconRef, customExec, mimeTypes string
   interactive := false
 
-  if len(os.Args) < 4 {
+  if (len(argv)+1) < 4 {
     // Interactive mode - check for Chromium browser first
     _, err := browser.FindChromiumBased()
     if err != nil {
@@ -132,14 +132,14 @@ func main() {
     }
   } else {
     // Non-interactive mode with arguments
-    appName = os.Args[1]
-    appURL = os.Args[2]
-    iconRef = os.Args[3]
-    if len(os.Args) > 4 {
-      customExec = os.Args[4]
+    appName = argv[0]
+    appURL = argv[1]
+    iconRef = argv[2]
+    if (len(argv)+1) > 4 {
+      customExec = argv[3]
     }
-    if len(os.Args) > 5 {
-      mimeTypes = os.Args[5]
+    if (len(argv)+1) > 5 {
+      mimeTypes = argv[4]
     }
 
     if !validateURL(appURL) {

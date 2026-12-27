@@ -3,7 +3,7 @@
 // hoopoo:examples=hoopoo terminal confirm Install Go | hoopoo terminal confirm Remove "Brave Origin" | hoopoo terminal confirm Reset "Niri config to defaults"
 // hoopoo:hidden=true
 
-package main
+package cmd_terminal_confirm
 
 import (
 	"fmt"
@@ -12,8 +12,8 @@ import (
 	"strings"
 )
 
-func main() {
-	if len(os.Args) < 3 {
+func Run(argv []string) {
+	if (len(argv)+1) < 3 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo terminal confirm <action> <subject>")
 		fmt.Fprintln(os.Stderr, "")
 		fmt.Fprintln(os.Stderr, "Examples:")
@@ -23,8 +23,8 @@ func main() {
 		os.Exit(1)
 	}
 
-	action := os.Args[1]
-	subject := strings.Join(os.Args[2:], " ")
+	action := argv[0]
+	subject := strings.Join(argv[1:], " ")
 	message := fmt.Sprintf("%s %s?", action, subject)
 
 	cmd := exec.Command("gum", "confirm", message)

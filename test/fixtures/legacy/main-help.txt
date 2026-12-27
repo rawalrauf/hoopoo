@@ -1,0 +1,72 @@
+Hoopoo command center
+
+Usage:
+  hoopoo <command> [args...]
+  hoopoo commands [--all] [--json] [--check]
+  hoopoo <group> --help
+  hoopoo <group> <command> --help
+
+Common commands:
+  hoopoo update              Update Hoopoo and system packages
+  hoopoo theme list          List available themes
+  hoopoo theme set <name>    Apply a theme
+  hoopoo font list           List available fonts
+  hoopoo screenshot          Take a screenshot
+  hoopoo debug               Print debugging information
+
+Groups:
+  ac             AC power detection
+  battery        Battery status helpers
+  branch         Hoopoo git branch management
+  branding       About and system branding
+  brightness     Display and keyboard brightness
+  capture        Screenshots and screen recording
+  channel        Hoopoo release channel management
+  cmd            Command and shortcut helpers
+  config         System configuration helpers
+  debug          Diagnostics and support logs
+  default        Default application selection
+  dev            Hoopoo development tools
+  drive          Drive selection and encryption
+  font           Font management
+  hibernation    Hibernation setup and removal
+  hook           User hook runner
+  hw             Hardware detection and controls
+  install        Optional software installers
+  launch         Application launchers
+  menu           Hoopoo menu commands
+  migrate        Migration runner
+  niri           Niri window, monitor, and toggle controls
+  notification   Notification helpers
+  npx            NPX package wrappers
+  pkg            Package management helpers
+  plymouth       Plymouth boot theme management
+  powerprofiles  Power profile management
+  refresh        Reset config to defaults
+  reinstall      Reinstall and reset workflows
+  reminder       Desktop notification reminders
+  remove         Removal workflows
+  restart        Restart Hoopoo components
+  setup          Interactive setup wizards
+  snapshot       System snapshots
+  sudo           Sudo configuration helpers
+  swayosd        SwayOSD status display helpers
+  system         Reboot, shutdown, logout, and lock
+  theme          Theme management
+  toggle         Toggle Hoopoo features
+  transcode      Image and video transcoding
+  tui            Terminal UI launchers
+  tz             Timezone selection
+  update         Hoopoo and system updates
+  version        Version and channel information
+  voxtype        Voxtype dictation
+  weather        Weather status
+  webapp         Web app launchers
+  wifi           Wi-Fi helpers
+  windows        Windows VM management
+
+Discovery:
+  hoopoo commands            List all commands
+  hoopoo commands --all      Include commands explicitly marked hidden
+  hoopoo commands --json     Machine-readable command list
+  hoopoo commands --check    Validate command metadata and routes

@@ -1,7 +1,7 @@
 // hoopoo:summary=Display a "Done!" or "Failed!" message and wait for user to press any key.
 // hoopoo:args=[exit-code]
 
-package main
+package cmd_show_done
 
 import (
 	"fmt"
@@ -12,10 +12,10 @@ import (
 	"golang.org/x/term"
 )
 
-func main() {
+func Run(argv []string) {
 	code := 0
-	if len(os.Args) > 1 {
-		if c, err := strconv.Atoi(os.Args[1]); err == nil {
+	if (len(argv)+1) > 1 {
+		if c, err := strconv.Atoi(argv[0]); err == nil {
 			code = c
 		}
 	}

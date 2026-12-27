@@ -3,7 +3,7 @@
 // hoopoo:name=monitor internal mirror
 // hoopoo:args=<on|off|toggle>
 
-package main
+package cmd_niri_monitor_internal_mirror
 
 import (
   "fmt"
@@ -95,8 +95,8 @@ func disable() {
   exec.Command("hoopoo", "notification", "send", "-u", "low", "󰍹  Mirroring disabled").Run()
 }
 
-func main() {
-  if len(os.Args) < 2 {
+func Run(argv []string) {
+  if (len(argv)+1) < 2 {
     fmt.Fprintln(os.Stderr, "Usage: hoopoo niri monitor internal mirror {on|off|toggle}")
     os.Exit(1)
   }
@@ -104,7 +104,7 @@ func main() {
   internal, _ := niri.GetInternalDisplay()
   external, _ := niri.GetExternalDisplay()
 
-  switch os.Args[1] {
+  switch argv[0] {
   case "on":
     enable(internal, external)
   case "off":

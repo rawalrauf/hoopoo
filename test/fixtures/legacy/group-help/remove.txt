@@ -1,0 +1,6 @@
+Remove commands — Removal workflows:
+  hoopoo remove browser <chrome|brave|brave-origin|edge|firefox|zen>                                                                                             Remove a supported browser and clean up Hoopoo browser defaults.
+  hoopoo remove dev env <ruby|node|bun|deno|typescript|go|php|laravel|symfony|python|elixir|phoenix|zig|rust|java|kotlin|dotnet|ocaml|clojure|scala|dart|clang>  Remove a development environment that was previously installed via hoopoo install dev env.
+  hoopoo remove security fido2                                                                                                                                   Run the remove security fido2 command
+  hoopoo remove security fingerprint                                                                                                                             Run the remove security fingerprint command
+--- exit 0 ---

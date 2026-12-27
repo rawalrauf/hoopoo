@@ -1,6 +1,6 @@
 // hoopoo:summary=Launch the Hoopoo bluetooth controls TUI (provided by bluetui).
 
-package main
+package cmd_launch_bluetooth
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "syscall"
 )
 
-func main() {
+func Run(argv []string) {
   // Unblock bluetooth radio
   exec.Command("rfkill", "unblock", "bluetooth").Run()
   

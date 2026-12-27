@@ -1,4 +1,4 @@
-package main
+package cmd_sudo_keepalive
 
 // hoopoo:summary=Prompt for sudo once and keep the credential alive in the background.
 // hoopoo:requires-sudo=true
@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-func main() {
+func Run(argv []string) {
 	// Initial sudo prompt
 	cmd := exec.Command("sudo", "-v")
 	cmd.Stdin = os.Stdin

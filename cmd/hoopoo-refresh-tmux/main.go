@@ -1,6 +1,6 @@
 // hoopoo:summary=Overwrite the user tmux config with the Hoopoo default and reload tmux.
 
-package main
+package cmd_refresh_tmux
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "syscall"
 )
 
-func main() {
+func Run(argv []string) {
   // Refresh config
   cmd := exec.Command("hoopoo", "refresh", "config", "tmux/tmux.conf")
   cmd.Stdin = os.Stdin

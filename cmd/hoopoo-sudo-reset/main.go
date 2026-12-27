@@ -1,6 +1,6 @@
 // hoopoo:summary=Reset the sudo lockout/faillock for the current user.
 
-package main
+package cmd_sudo_reset
 
 import (
   "fmt"
@@ -8,7 +8,7 @@ import (
   "os/exec"
 )
 
-func main() {
+func Run(argv []string) {
   user := os.Getenv("USER")
   if user == "" {
     fmt.Fprintf(os.Stderr, "USER environment variable not set\n")

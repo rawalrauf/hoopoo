@@ -1,0 +1,9 @@
+System commands — Reboot, shutdown, logout, and lock:
+  hoopoo system hibernate  Hibernate the system without triggering hyprlock
+  hoopoo system lock       Lock the computer and turn off the display
+  hoopoo system logout     Log out of the current session
+  hoopoo system reboot     Run the system reboot command
+  hoopoo system shutdown   Run the system shutdown command
+  hoopoo system sleep      Turn off keyboard backlight and lock the screen before system sleep
+  hoopoo system wake       Wake displays and restore brightness after idle
+--- exit 0 ---

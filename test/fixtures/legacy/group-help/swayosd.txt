@@ -1,0 +1,5 @@
+Swayosd commands — SwayOSD status display helpers:
+  hoopoo swayosd brightness <0-100>               Display brightness level using SwayOSD on the current monitor.
+  hoopoo swayosd client <swayosd-client-args...>  Wrapper for swayosd-client that targets the currently focused monitor.
+  hoopoo swayosd kbd brightness <0-100>           Display keyboard brightness level using SwayOSD on the current monitor.
+--- exit 0 ---

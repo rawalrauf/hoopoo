@@ -1,6 +1,6 @@
 // hoopoo:summary=Restart Walker and related user services
 
-package main
+package cmd_restart_walker
 
 import (
   "fmt"
@@ -26,7 +26,7 @@ func restartServices() {
   }
 }
 
-func main() {
+func Run(argv []string) {
   // Check if running as root
   if os.Geteuid() == 0 {
     // Get script owner

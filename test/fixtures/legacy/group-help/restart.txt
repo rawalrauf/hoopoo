@@ -1,0 +1,19 @@
+Restart commands — Restart Hoopoo components:
+  hoopoo restart app <application-name> [application-args...]  Restart an application by killing it and relaunching.
+  hoopoo restart bluetooth                                     Unblock and restart the bluetooth service.
+  hoopoo restart btop                                          Reload btop configuration (used by the Hoopoo theme switching).
+  hoopoo restart helix                                         Reload Helix configuration
+  hoopoo restart mako                                          Reload mako configuration (used by the Hoopoo theme switching).
+  hoopoo restart niri                                          Reload the niri compositor configuration
+  hoopoo restart opencode                                      Reload opencode configuration (used by the Hoopoo theme switching).
+  hoopoo restart pipewire                                      Restart the PipeWire audio service to fix audio issues or apply new configuration.
+  hoopoo restart swayidle                                      Restart the swayidle service (used for idle detection and auto-lock).
+  hoopoo restart swayosd                                       Restart the SwayOSD server
+  hoopoo restart terminal                                      Reload supported terminal emulators after config changes
+  hoopoo restart tmux                                          Restart tmux if running with the latest configuration
+  hoopoo restart trackpad                                      Reset the trackpad by unbinding and rebinding its driver.
+  hoopoo restart walker                                        Restart Walker and related user services
+  hoopoo restart waybar                                        Restart Waybar
+  hoopoo restart wifi                                          Unblock and restart the Wi-Fi service.
+  hoopoo restart xcompose                                      Restart the XCompose input method service (fcitx5) to apply new compose key settings.
+--- exit 0 ---

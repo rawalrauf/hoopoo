@@ -1,6 +1,6 @@
 // hoopoo:summary=Returns true if the AUR is up and available.
 
-package main
+package cmd_pkg_aur_accessible
 
 import (
 	"net/http"
@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-func main() {
+func Run(argv []string) {
 	client := &http.Client{
 		Timeout: 30 * time.Second,
 	}

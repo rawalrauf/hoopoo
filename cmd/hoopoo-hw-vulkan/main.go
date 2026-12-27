@@ -1,6 +1,6 @@
 // hoopoo:summary=Detect whether Vulkan is available.
 
-package main
+package cmd_hw_vulkan
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/hardware"
 )
 
-func main() {
+func Run(argv []string) {
   if hardware.HasVulkan() {
     os.Exit(0)
   }

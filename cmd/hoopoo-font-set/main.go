@@ -4,7 +4,7 @@
 // hoopoo:args=<font-name>
 // hoopoo:examples=hoopoo font list | hoopoo font set "CaskaydiaMono Nerd Font"
 
-package main
+package cmd_font_set
 
 import (
   "fmt"
@@ -15,13 +15,13 @@ import (
   "hoopoo/pkg/system/process"
 )
 
-func main() {
-  if len(os.Args) < 2 {
+func Run(argv []string) {
+  if (len(argv)+1) < 2 {
     fmt.Fprintln(os.Stderr, "Usage: hoopoo font set <font-name>")
     os.Exit(1)
   }
 
-  fontName := os.Args[1]
+  fontName := argv[0]
   if err := font.Set(fontName); err != nil {
     fmt.Fprintf(os.Stderr, "Error: %v\n", err)
     os.Exit(1)

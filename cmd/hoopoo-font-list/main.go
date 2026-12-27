@@ -3,7 +3,7 @@
 // hoopoo:name=list
 // hoopoo:examples=hoopoo font list | hoopoo font set "CaskaydiaMono Nerd Font"
 
-package main
+package cmd_font_list
 
 import (
   "fmt"
@@ -13,7 +13,7 @@ import (
   "hoopoo/pkg/font"
 )
 
-func main() {
+func Run(argv []string) {
   fonts, err := font.List()
   if err != nil {
     fmt.Fprintf(os.Stderr, "Error listing fonts: %v\n", err)

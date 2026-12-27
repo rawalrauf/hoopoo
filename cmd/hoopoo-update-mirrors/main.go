@@ -1,4 +1,4 @@
-package main
+package cmd_update_mirrors
 
 // hoopoo:summary=Update pacman mirror list with fastest mirrors.
 // hoopoo:requires-sudo=true
@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-func main() {
+func Run(argv []string) {
 	fmt.Println("Updating mirror list...")
 
 	country := getCountry()

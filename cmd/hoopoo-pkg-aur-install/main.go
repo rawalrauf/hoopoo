@@ -1,4 +1,4 @@
-package main
+package cmd_pkg_aur_install
 
 // hoopoo:summary=Show a fuzzy-finder TUI for picking new AUR packages to install.
 // hoopoo:requires-sudo=true
@@ -11,7 +11,7 @@ import (
   "strings"
 )
 
-func main() {
+func Run(argv []string) {
   // Setup pipe: yay -Slqa | fzf
   listCmd := exec.Command("yay", "-Slqa")
 

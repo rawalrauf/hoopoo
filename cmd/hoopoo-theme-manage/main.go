@@ -2,7 +2,7 @@
 // hoopoo:args=
 // hoopoo:examples=hoopoo theme manage
 
-package main
+package cmd_theme_manage
 
 import (
 	"os"
@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-func main() {
+func Run(argv []string) {
 	options := []string{
 		"Install Theme",
 		"Remove Theme",

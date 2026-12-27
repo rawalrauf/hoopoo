@@ -3,7 +3,7 @@
 // hoopoo:examples=hoopoo theme colors from alacritty ~/.config/hoopoo/themes/my-theme
 // hoopoo:hidden=true
 
-package main
+package cmd_theme_colors_from_alacritty
 
 import (
 	"bufio"
@@ -16,13 +16,13 @@ import (
 
 var colorNames = []string{"black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"}
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo theme colors from alacritty <theme-dir>")
 		os.Exit(1)
 	}
 
-	themeDir := os.Args[1]
+	themeDir := argv[0]
 	colorsOutput := filepath.Join(themeDir, "colors.toml")
 	alacrittyFile := filepath.Join(themeDir, "alacritty.toml")
 

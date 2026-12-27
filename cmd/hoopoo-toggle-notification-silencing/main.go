@@ -1,4 +1,4 @@
-package main
+package cmd_toggle_notification_silencing
 
 import (
   "os/exec"
@@ -9,7 +9,7 @@ import (
 
 // hoopoo:summary=Toggle notification do-not-disturb mode
 
-func main() {
+func Run(argv []string) {
   // Toggle do-not-disturb mode
   exec.Command("makoctl", "mode", "-t", "do-not-disturb").Run()
   

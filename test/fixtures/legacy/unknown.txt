@@ -1,0 +1,2 @@
+Unknown Hoopoo command: hoopoo bogus
+Run 'hoopoo commands --all' to discover available commands.

@@ -4,7 +4,7 @@
 // hoopoo:name=dev env
 // hoopoo:requires-sudo=true
 
-package main
+package cmd_remove_dev_env
 
 import (
 	"fmt"
@@ -60,9 +60,9 @@ func isInstalled(lang string) bool {
 	}
 }
 
-func main() {
+func Run(argv []string) {
 	// --list-installed flag: return space-separated list of installed languages
-	if len(os.Args) >= 2 && os.Args[1] == "--list-installed" {
+	if (len(argv)+1) >= 2 && argv[0] == "--list-installed" {
 		allLanguages := []string{
 			"node", "bun", "deno", "typescript", "python", "java", "go", "rust",
 			"php", "laravel", "symfony", "kotlin", "dotnet", "dart", "ruby",
@@ -97,12 +97,12 @@ func main() {
 		os.Exit(0)
 	}
 
-	if len(os.Args) < 2 {
+	if (len(argv)+1) < 2 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo remove dev env <ruby|node|bun|deno|typescript|go|php|laravel|symfony|python|elixir|phoenix|zig|rust|java|kotlin|dotnet|ocaml|clojure|scala|dart|clang>")
 		os.Exit(1)
 	}
 
-	env := os.Args[1]
+	env := argv[0]
 
 	// Display name mapping (same as install)
 	displayNames := map[string]string{

@@ -1,4 +1,4 @@
-package main
+package cmd_config_direct_boot
 
 import (
   "fmt"
@@ -14,7 +14,7 @@ import (
 // hoopoo:summary=Add or remove an EFI boot entry for the Hoopoo UKI, allowing the system to boot directly
 // hoopoo:requires-sudo=true
 
-func main() {
+func Run(argv []string) {
   // Check if system is booted in UEFI mode
   if _, err := os.Stat("/sys/firmware/efi"); os.IsNotExist(err) {
     fmt.Fprintln(os.Stderr, "Error: System is not booted in UEFI mode")

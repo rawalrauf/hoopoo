@@ -1,4 +1,4 @@
-package main
+package cmd_update_aur_pkgs
 
 // hoopoo:summary=Update AUR packages if any are installed.
 
@@ -8,7 +8,7 @@ import (
 	"os/exec"
 )
 
-func main() {
+func Run(argv []string) {
 	// Check if any AUR packages are installed (foreign packages)
 	if !hasAURPackages() {
 		return // silently exit if no AUR packages

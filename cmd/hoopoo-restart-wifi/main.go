@@ -1,13 +1,13 @@
 // hoopoo:summary=Unblock and restart the Wi-Fi service.
 
-package main
+package cmd_restart_wifi
 
 import (
   "fmt"
   "os/exec"
 )
 
-func main() {
+func Run(argv []string) {
   fmt.Println("Unblocking wifi...\n")
   
   // Unblock wifi

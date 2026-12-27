@@ -1,4 +1,4 @@
-package main
+package cmd_file_select
 
 import (
   "errors"
@@ -13,11 +13,11 @@ import (
 // hoopoo:args=[--title <title>] [--multiple] [--directory] [--extensions "<ext ext...>"]
 // hoopoo:examples=hoopoo file select --title "Send with LocalSend" --multiple | hoopoo file select --title "Pick image" --extensions "png svg" | hoopoo file select --title "Share folder" --directory
 
-func main() {
+func Run(argv []string) {
   opts := portal.FileSelectOptions{}
   
   // Parse arguments
-  args := os.Args[1:]
+  args := argv
   for i := 0; i < len(args); i++ {
     switch args[i] {
     case "--title":

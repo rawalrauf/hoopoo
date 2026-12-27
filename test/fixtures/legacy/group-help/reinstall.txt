@@ -1,0 +1,16 @@
+Usage:
+  hoopoo reinstall [all|git|pkgs|configs]
+
+Reinstall Hoopoo packages, configs, or git source
+
+Arguments:
+  [all|git|pkgs|configs]
+
+Examples:
+  hoopoo reinstall
+  hoopoo reinstall configs
+  hoopoo reinstall pkgs
+
+Binary:
+  hoopoo-reinstall
+--- exit 0 ---

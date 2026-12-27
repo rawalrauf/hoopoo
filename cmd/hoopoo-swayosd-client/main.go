@@ -1,7 +1,7 @@
 // hoopoo:summary=Wrapper for swayosd-client that targets the currently focused monitor.
 // hoopoo:args=<swayosd-client-args...>
 
-package main
+package cmd_swayosd_client
 
 import (
 	"os"
@@ -10,14 +10,14 @@ import (
 	"hoopoo/pkg/niri"
 )
 
-func main() {
+func Run(argv []string) {
 	outputName, err := niri.GetFocusedOutput()
 	if err != nil {
 		os.Exit(1)
 	}
 
 	args := []string{"--monitor", outputName}
-	args = append(args, os.Args[1:]...)
+	args = append(args, argv...)
 
 	cmd := exec.Command("swayosd-client", args...)
 	cmd.Stdout = os.Stdout

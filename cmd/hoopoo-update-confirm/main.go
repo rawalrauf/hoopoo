@@ -1,4 +1,4 @@
-package main
+package cmd_update_confirm
 
 // hoopoo:summary=Prompt for confirmation before starting an update.
 
@@ -8,7 +8,7 @@ import (
 	"os/exec"
 )
 
-func main() {
+func Run(argv []string) {
 	// Show warning box
 	styleCmd := exec.Command("gum", "style",
 		"--border", "normal",

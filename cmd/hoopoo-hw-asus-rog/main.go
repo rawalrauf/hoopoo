@@ -1,6 +1,6 @@
 // hoopoo:summary=Detect whether the computer is an Asus ROG machine.
 
-package main
+package cmd_hw_asus_rog
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/hardware"
 )
 
-func main() {
+func Run(argv []string) {
   if hardware.IsAsusROG() {
     os.Exit(0)
   }

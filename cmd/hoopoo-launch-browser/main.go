@@ -1,7 +1,7 @@
 // hoopoo:summary=Launch the default browser as determined by xdg-settings.
 // hoopoo:args=[url]
 
-package main
+package cmd_launch_browser
 
 import (
   "os"
@@ -11,7 +11,7 @@ import (
   "hoopoo/pkg/browser"
 )
 
-func main() {
+func Run(argv []string) {
   // Get default browser
   defaultBrowser, err := browser.GetDefault()
   if err != nil {
@@ -28,8 +28,8 @@ func main() {
   privateFlag := browser.DetectPrivateFlag(browserExec)
 
   // Replace --private in args with browser-specific flag
-  args := make([]string, 0, len(os.Args)-1)
-  for _, arg := range os.Args[1:] {
+  args := make([]string, 0, (len(argv)+1)-1)
+  for _, arg := range argv {
     if arg == "--private" {
       args = append(args, privateFlag)
     } else {

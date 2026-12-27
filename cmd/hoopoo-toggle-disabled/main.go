@@ -3,7 +3,7 @@
 // hoopoo:name=disabled
 // hoopoo:args=<flag-name>
 
-package main
+package cmd_toggle_disabled
 
 import (
   "fmt"
@@ -12,13 +12,13 @@ import (
   "hoopoo/pkg/toggle"
 )
 
-func main() {
-  if len(os.Args) < 2 {
+func Run(argv []string) {
+  if (len(argv)+1) < 2 {
     fmt.Fprintln(os.Stderr, "Usage: hoopoo toggle disabled <flag-name>")
     os.Exit(1)
   }
 
-  if toggle.Disabled(os.Args[1]) {
+  if toggle.Disabled(argv[0]) {
     os.Exit(0)
   }
   os.Exit(1)

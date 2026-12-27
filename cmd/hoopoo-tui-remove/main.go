@@ -2,7 +2,7 @@
 // hoopoo:group=tui
 // hoopoo:name=remove
 
-package main
+package cmd_tui_remove
 
 import (
 	"bytes"
@@ -14,7 +14,7 @@ import (
 	"strings"
 )
 
-func main() {
+func Run(argv []string) {
 	desktopDir := filepath.Join(os.Getenv("HOME"), ".local/share/applications")
 	iconDir := filepath.Join(os.Getenv("HOME"), ".local/share/icons/hicolor/512x512@2/apps")
 

@@ -1,6 +1,6 @@
 // hoopoo:summary=Detect whether the computer has an Intel CPU.
 
-package main
+package cmd_hw_intel
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/hardware"
 )
 
-func main() {
+func Run(argv []string) {
   if hardware.IsIntelCPU() {
     os.Exit(0)
   }

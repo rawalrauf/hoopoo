@@ -1,7 +1,7 @@
 // hoopoo:summary=Overwrite the user config for the Plymouth drive decryption and boot sequence with the Hoopoo default and rebuild it.
 // hoopoo:requires-sudo=true
 
-package main
+package cmd_refresh_plymouth
 
 import (
   "os/exec"
@@ -10,7 +10,7 @@ import (
   "hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
   // Copy plymouth theme files
   src := filepath.Join(paths.Hoopoo(), "default/plymouth")
   dst := "/usr/share/plymouth/themes/hoopoo/"

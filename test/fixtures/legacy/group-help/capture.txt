@@ -1,0 +1,6 @@
+Capture commands — Screenshots and screen recording:
+  hoopoo capture color                                                          Run the capture color command
+  hoopoo capture screenrecording                                                Run the capture screenrecording command
+  hoopoo capture screenshot [smart|region|window|fullscreen] [--editor=<name>]  Take a screenshot
+  hoopoo capture text extraction                                                Run the capture text extraction command
+--- exit 0 ---

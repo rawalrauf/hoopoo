@@ -2,7 +2,7 @@
 // hoopoo:group=npx
 // hoopoo:name=remove
 
-package main
+package cmd_npx_remove
 
 import (
 	"bufio"
@@ -15,7 +15,7 @@ import (
 	"strings"
 )
 
-func main() {
+func Run(argv []string) {
 	homeDir, _ := os.UserHomeDir()
 	binDir := filepath.Join(homeDir, ".local/bin")
 

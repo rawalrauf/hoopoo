@@ -3,7 +3,7 @@
 // hoopoo:name=keybindings
 // hoopoo:args=[--print|-p]
 
-package main
+package cmd_menu_keybindings
 
 import (
   "bufio"
@@ -33,8 +33,8 @@ var bindingFiles = []string{
   "default/niri/bindings/media.kdl",
 }
 
-func main() {
-  printOnly := len(os.Args) > 1 && (os.Args[1] == "--print" || os.Args[1] == "-p")
+func Run(argv []string) {
+  printOnly := (len(argv)+1) > 1 && (argv[0] == "--print" || argv[0] == "-p")
 
   records := getBindingRecords()
   

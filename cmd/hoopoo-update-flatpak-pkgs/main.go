@@ -1,4 +1,4 @@
-package main
+package cmd_update_flatpak_pkgs
 
 // hoopoo:summary=Update Flatpak packages.
 
@@ -10,7 +10,7 @@ import (
 	"hoopoo/pkg/flatpak"
 )
 
-func main() {
+func Run(argv []string) {
 	// Check if any flatpak apps are installed
 	if !flatpak.HasInstalledApps() {
 		return // silently exit if no flatpaks

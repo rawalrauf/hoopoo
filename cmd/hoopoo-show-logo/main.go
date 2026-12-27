@@ -1,6 +1,6 @@
 // hoopoo:summary=Display the Hoopoo logo in the terminal using green color.
 
-package main
+package cmd_show_logo
 
 import (
   "fmt"
@@ -10,7 +10,7 @@ import (
   "hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
   // Clear screen first
   fmt.Print("\033[H\033[2J")
 

@@ -1,4 +1,4 @@
-package main
+package cmd_waybar_taskbar
 
 import (
 	"encoding/json"
@@ -179,7 +179,7 @@ func findIconInTheme(iconName string) string {
 	return ""
 }
 
-func main() {
+func Run(argv []string) {
 	windows, err := getWindows()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)

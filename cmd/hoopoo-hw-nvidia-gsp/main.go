@@ -1,6 +1,6 @@
 // hoopoo:summary=Detect whether the computer has an NVIDIA GPU with GSP firmware (Turing or newer).
 
-package main
+package cmd_hw_nvidia_gsp
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/hardware"
 )
 
-func main() {
+func Run(argv []string) {
   if hardware.IsNvidiaGSP() {
     os.Exit(0)
   }

@@ -1,0 +1,8 @@
+Usage:
+  hoopoo state
+
+Run the state command
+
+Binary:
+  hoopoo-state
+--- exit 0 ---

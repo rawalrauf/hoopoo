@@ -3,7 +3,7 @@
 // hoopoo:examples=hoopoo theme set keyboard f16
 // hoopoo:hidden=true
 
-package main
+package cmd_theme_set_keyboard_f16
 
 import (
 	"fmt"
@@ -16,7 +16,7 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
 	if _, err := exec.LookPath("qmk_hid"); err != nil {
 		return
 	}

@@ -1,4 +1,4 @@
-package main
+package cmd_update
 
 // hoopoo:summary=Update Hoopoo and system packages.
 // hoopoo:args=[-y]
@@ -17,7 +17,7 @@ const (
 	supportURL       = "https://github.com/rawalrauf/hoopoo/discussions/categories/general"
 )
 
-func main() {
+func Run(argv []string) {
 	// If not already logging, re-exec with script command for session logging
 	if os.Getenv(loggedEnvVar) == "" {
 		reexecWithLogging()
@@ -28,7 +28,7 @@ func main() {
 	// In Go, we handle errors explicitly at each step
 
 	// Check for -y flag (skip confirmation)
-	skipConfirm := len(os.Args) > 1 && os.Args[1] == "-y"
+	skipConfirm := len(argv) > 0 && argv[0] == "-y"
 
 	// Confirm update (unless -y)
 	if !skipConfirm {
@@ -89,10 +89,9 @@ func main() {
 }
 
 func reexecWithLogging() {
-	// Build script command with current binary and args
-	args := append([]string{"-qefc", os.Args[0]}, os.Args[1:]...)
+	args := append([]string{"-qef", updateLog, "--", os.Args[0]}, os.Args[1:]...)
 
-	cmd := exec.Command("script", append(args, updateLog)...)
+	cmd := exec.Command("script", args...)
 	cmd.Env = append(os.Environ(), loggedEnvVar+"=1")
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout

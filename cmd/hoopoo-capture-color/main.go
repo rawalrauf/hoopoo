@@ -1,4 +1,4 @@
-package main
+package cmd_capture_color
 
 import (
   "os"
@@ -10,7 +10,7 @@ import (
 // hoopoo:group=capture
 // hoopoo:examples=hoopoo capture color
 
-func main() {
+func Run(argv []string) {
   // Use niri's built-in color picker
   cmd := exec.Command("niri", "msg", "pick-color")
   output, err := cmd.Output()

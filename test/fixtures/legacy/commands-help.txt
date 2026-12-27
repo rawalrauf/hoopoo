@@ -1,0 +1,10 @@
+Usage:
+  hoopoo commands [--all] [--json] [--markdown] [--check]
+
+List commands known to the Hoopoo command center.
+
+Options:
+  --all       Include commands explicitly marked hidden
+  --json      Emit machine-readable JSON
+  --markdown  Emit a Markdown command table
+  --check     Validate command metadata and route collisions

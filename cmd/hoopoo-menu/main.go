@@ -1,7 +1,7 @@
 // hoopoo:summary=Launch the Hoopoo Menu or jump straight to a submenu
 // hoopoo:args=[submenu]
 
-package main
+package cmd_menu
 
 import (
   "fmt"
@@ -11,13 +11,13 @@ import (
   "hoopoo/pkg/menu"
 )
 
-func main() {
+func Run(argv []string) {
   // Toggle existing menu if already open
   menu.ToggleExistingMenu()
 
   // Direct submenu mode: hoopoo menu trigger
-  if len(os.Args) > 1 {
-    submenu := os.Args[1]
+  if (len(argv)+1) > 1 {
+    submenu := argv[0]
     menuFunc := getSubmenu(submenu)
     if menuFunc == nil {
       fmt.Fprintf(os.Stderr, "Unknown submenu: %s\n", submenu)

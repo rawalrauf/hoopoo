@@ -1,4 +1,4 @@
-package main
+package cmd_voxtype_install
 
 // hoopoo:summary=Install and configure Voxtype dictation.
 // hoopoo:requires-sudo=true
@@ -12,7 +12,7 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
 	// Install packages
 	fmt.Println("Installing Voxtype...")
 	cmd := exec.Command("hoopoo", "pkg", "add", "wtype", "voxtype")

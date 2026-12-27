@@ -2,7 +2,7 @@
 // hoopoo:args=<path-to-image>
 // hoopoo:examples=hoopoo theme bg set ~/Pictures/wallpaper.png
 
-package main
+package cmd_theme_bg_set
 
 import (
 	"fmt"
@@ -14,13 +14,13 @@ import (
 	"hoopoo/pkg/system/process"
 )
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo theme bg set <path-to-image>")
 		os.Exit(1)
 	}
 
-	backgroundPath, err := filepath.Abs(os.Args[1])
+	backgroundPath, err := filepath.Abs(argv[0])
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error resolving path: %v\n", err)
 		os.Exit(1)

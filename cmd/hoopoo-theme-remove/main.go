@@ -2,7 +2,7 @@
 // hoopoo:args=[theme-name]
 // hoopoo:examples=hoopoo theme remove "Tokyo Night"
 
-package main
+package cmd_theme_remove
 
 import (
 	"fmt"
@@ -15,10 +15,10 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
 	themeName := ""
-	if len(os.Args) > 1 {
-		themeName = os.Args[1]
+	if (len(argv)+1) > 1 {
+		themeName = argv[0]
 	}
 
 	themesDir := filepath.Join(paths.UserConfig(), "hoopoo/themes")

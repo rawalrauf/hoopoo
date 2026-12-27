@@ -1,4 +1,4 @@
-package main
+package cmd_install_helix
 
 // hoopoo:summary=Install Helix and configure it to use the current Hoopoo theme.
 
@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 )
 
-func main() {
+func Run(argv []string) {
 	fmt.Println("Installing Helix...")
 
 	// Install Helix package

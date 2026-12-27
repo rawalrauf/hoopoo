@@ -1,6 +1,6 @@
 // hoopoo:summary=Toggle suspend availability in the system menu
 
-package main
+package cmd_toggle_suspend
 
 import (
   "os/exec"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/toggle"
 )
 
-func main() {
+func Run(argv []string) {
   if toggle.Enabled("suspend-off") {
     // Currently disabled, enable it
     toggle.Clear("suspend-off")

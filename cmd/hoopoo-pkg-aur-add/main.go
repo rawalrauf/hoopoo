@@ -1,7 +1,7 @@
 // hoopoo:summary=Add the named packages to the system from the AUR if they're missing. Returns false if it couldn't be done.
 // hoopoo:args=<packages...>
 
-package main
+package cmd_pkg_aur_add
 
 import (
 	"fmt"
@@ -9,12 +9,12 @@ import (
 	"os/exec"
 )
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		os.Exit(1)
 	}
 
-	packages := os.Args[1:]
+	packages := argv
 
 	missingCmd := exec.Command("hoopoo", append([]string{"pkg", "missing"}, packages...)...)
 	if err := missingCmd.Run(); err != nil {

@@ -1,4 +1,4 @@
-package main
+package cmd_drive_password
 
 // hoopoo:summary=Change encryption password for LUKS-encrypted drive.
 // hoopoo:requires-sudo=true
@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-func main() {
+func Run(argv []string) {
 	drives := getEncryptedDrives()
 
 	if len(drives) == 0 {

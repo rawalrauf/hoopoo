@@ -1,0 +1,8 @@
+Usage:
+  hoopoo transcode
+
+Run the transcode command
+
+Binary:
+  hoopoo-transcode
+--- exit 0 ---

@@ -2,14 +2,14 @@
 // hoopoo:examples=hoopoo logout | hoopoo system logout
 // hoopoo:aliases=hoopoo logout
 
-package main
+package cmd_system_logout
 
 import (
 	"os/exec"
 	"time"
 )
 
-func main() {
+func Run(argv []string) {
 	exec.Command("hoopoo", "niri", "window", "close", "all").Run()
 
 	time.Sleep(1 * time.Second)

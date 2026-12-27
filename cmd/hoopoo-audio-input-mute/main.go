@@ -2,7 +2,7 @@
 // hoopoo:args=
 // hoopoo:examples=hoopoo audio input mute
 
-package main
+package cmd_audio_input_mute
 
 import (
 	"os/exec"
@@ -11,7 +11,7 @@ import (
 	"hoopoo/pkg/backlight/config"
 )
 
-func main() {
+func Run(argv []string) {
 	exec.Command("wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle").Run()
 
 	output, _ := exec.Command("pactl", "get-source-mute", "@DEFAULT_SOURCE@").Output()

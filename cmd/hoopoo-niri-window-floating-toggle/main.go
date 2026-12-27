@@ -1,4 +1,4 @@
-package main
+package cmd_niri_window_floating_toggle
 
 import (
 	"fmt"
@@ -73,7 +73,7 @@ func positionWindow(windowID, width, height, screenWidth, screenHeight int) {
 }
 
 
-func main() {
+func Run(argv []string) {
 	// Trigger smooth screen transition at the start
 	niri.DoScreenTransition(250)
 

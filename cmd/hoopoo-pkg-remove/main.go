@@ -1,4 +1,4 @@
-package main
+package cmd_pkg_remove
 
 // hoopoo:summary=Show a fuzzy-finder TUI for picking installed packages to remove.
 // hoopoo:requires-sudo=true
@@ -11,7 +11,7 @@ import (
   "strings"
 )
 
-func main() {
+func Run(argv []string) {
   // Setup pipe: yay -Qqe | fzf  (explicitly installed packages)
   listCmd := exec.Command("yay", "-Qqe")
 

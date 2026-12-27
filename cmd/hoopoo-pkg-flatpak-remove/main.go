@@ -2,7 +2,7 @@
 // hoopoo:group=pkg
 // hoopoo:name=flatpak remove
 
-package main
+package cmd_pkg_flatpak_remove
 
 import (
   "bytes"
@@ -15,9 +15,9 @@ import (
   "hoopoo/pkg/flatpak"
 )
 
-func main() {
+func Run(argv []string) {
   // --list mode: output installed apps for piping to fzf
-  if len(os.Args) >= 2 && os.Args[1] == "--list" {
+  if (len(argv)+1) >= 2 && argv[0] == "--list" {
     apps, err := flatpak.InstalledApps()
     if err != nil {
       os.Exit(1)
@@ -34,8 +34,8 @@ func main() {
   }
 
   // --preview mode: show app details
-  if len(os.Args) >= 3 && os.Args[1] == "--preview" {
-    fmt.Print(flatpak.InstalledPreview(os.Args[2]))
+  if (len(argv)+1) >= 3 && argv[0] == "--preview" {
+    fmt.Print(flatpak.InstalledPreview(argv[1]))
     return
   }
 

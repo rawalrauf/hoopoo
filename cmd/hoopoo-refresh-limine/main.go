@@ -1,7 +1,7 @@
 // hoopoo:summary=Overwrite the user config for the Limine bootloader and rebuild it.
 // hoopoo:requires-sudo=true
 
-package main
+package cmd_refresh_limine
 
 import (
   "fmt"
@@ -13,7 +13,7 @@ import (
   "hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
   // Cleanup extra UKI if both exist
   machineID, _ := os.ReadFile("/etc/machine-id")
   machineIDStr := strings.TrimSpace(string(machineID))

@@ -1,6 +1,6 @@
 // hoopoo:summary=Detect ASUS ExpertBook B9406 series laptops on Intel Panther Lake.
 
-package main
+package cmd_hw_asus_expertbook_b9406
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/hardware"
 )
 
-func main() {
+func Run(argv []string) {
   if hardware.MatchHardware("B9406") && hardware.IsIntelPantherLake() {
     os.Exit(0)
   }

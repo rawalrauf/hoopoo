@@ -1,4 +1,4 @@
-package main
+package cmd_tz_select
 
 // hoopoo:summary=Select and set the system timezone.
 // hoopoo:requires-sudo=true
@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-func main() {
+func Run(argv []string) {
 	timezones := getTimezones()
 	if len(timezones) == 0 {
 		fmt.Fprintln(os.Stderr, "Failed to get timezone list")

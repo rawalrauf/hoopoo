@@ -1,0 +1,2467 @@
+=== hoopoo-audio-input-mute ===
+Usage:
+  hoopoo audio input mute
+
+Toggle microphone mute with hardware LED indicator.
+
+Examples:
+  hoopoo audio input mute
+
+Binary:
+  hoopoo-audio-input-mute
+--- exit 0 ---
+=== hoopoo-audio-output-mute ===
+Usage:
+  hoopoo audio output mute
+
+Toggle speaker mute with hardware LED indicator.
+
+Examples:
+  hoopoo audio output mute
+
+Binary:
+  hoopoo-audio-output-mute
+--- exit 0 ---
+=== hoopoo-audio-output-switch ===
+Usage:
+  hoopoo audio output switch
+
+Switch between audio outputs while preserving the mute status. By default mapped to Super + Mute.
+
+Binary:
+  hoopoo-audio-output-switch
+--- exit 0 ---
+=== hoopoo-battery-present ===
+Usage:
+  hoopoo battery present
+
+Returns true if a battery is present on the system.
+
+Binary:
+  hoopoo-battery-present
+--- exit 0 ---
+=== hoopoo-battery-remaining ===
+Usage:
+  hoopoo battery remaining
+
+Returns the battery percentage remaining as an integer.
+
+Binary:
+  hoopoo-battery-remaining
+--- exit 0 ---
+=== hoopoo-brightness-display ===
+Usage:
+  hoopoo brightness display <+N%|N%-|N%|off|on>
+
+Adjust brightness on the most likely display device.
+
+Arguments:
+  <+N%|N%-|N%|off|on>
+
+Examples:
+  hoopoo brightness display +5%
+  hoopoo brightness display 5%-
+  hoopoo brightness display 50%
+  hoopoo brightness display off
+  hoopoo brightness display on
+
+Binary:
+  hoopoo-brightness-display
+--- exit 0 ---
+=== hoopoo-brightness-keyboard ===
+Usage:
+  hoopoo brightness keyboard <up|down|cycle|off|restore>
+
+Adjust keyboard backlight brightness using available steps.
+
+Arguments:
+  <up|down|cycle|off|restore>
+
+Binary:
+  hoopoo-brightness-keyboard
+--- exit 0 ---
+=== hoopoo-capture-color ===
+Usage:
+  hoopoo capture color
+
+Run the capture color command
+
+Binary:
+  hoopoo-capture-color
+--- exit 0 ---
+=== hoopoo-capture-screenrecording ===
+Usage:
+  hoopoo capture screenrecording
+
+Run the capture screenrecording command
+
+Binary:
+  hoopoo-capture-screenrecording
+--- exit 0 ---
+=== hoopoo-capture-screenshot ===
+Usage:
+  hoopoo capture screenshot [smart|region|window|fullscreen] [--editor=<name>]
+
+Take a screenshot
+
+Arguments:
+  [smart|region|window|fullscreen] [--editor=<name>]
+
+Examples:
+  hoopoo screenshot
+  hoopoo capture screenshot region
+
+Aliases:
+  hoopoo screenshot
+
+Binary:
+  hoopoo-capture-screenshot
+--- exit 0 ---
+=== hoopoo-capture-text-extraction ===
+Usage:
+  hoopoo capture text extraction
+
+Run the capture text extraction command
+
+Binary:
+  hoopoo-capture-text-extraction
+--- exit 0 ---
+=== hoopoo-cmd-missing ===
+Usage:
+  hoopoo cmd missing <command>...
+
+Check whether any required commands are missing.
+
+Arguments:
+  <command>...
+
+Binary:
+  hoopoo-cmd-missing
+--- exit 0 ---
+=== hoopoo-cmd-present ===
+Usage:
+  hoopoo cmd present <command>...
+
+Check whether all required commands are available.
+
+Arguments:
+  <command>...
+
+Binary:
+  hoopoo-cmd-present
+--- exit 0 ---
+=== hoopoo-config-direct-boot ===
+Usage:
+  hoopoo config direct boot
+
+Run the config direct boot command
+
+Binary:
+  hoopoo-config-direct-boot
+--- exit 0 ---
+=== hoopoo-debug ===
+Usage:
+  hoopoo debug [--no-sudo] [--print]
+
+Print debugging information.
+
+Arguments:
+  [--no-sudo] [--print]
+
+Examples:
+  hoopoo debug --print --no-sudo
+
+Binary:
+  hoopoo-debug
+--- exit 0 ---
+=== hoopoo-default-browser ===
+Usage:
+  hoopoo default browser [chromium|chrome|brave|brave-origin|edge|firefox|zen|vivaldi]
+
+Set the default browser for Hoopoo and XDG handlers
+
+Arguments:
+  [chromium|chrome|brave|brave-origin|edge|firefox|zen|vivaldi]
+
+Examples:
+  hoopoo default browser firefox
+  hoopoo default browser brave
+
+Binary:
+  hoopoo-default-browser
+--- exit 0 ---
+=== hoopoo-default-editor ===
+Usage:
+  hoopoo default editor [code|cursor|zed|sublime_text|helix|vim|emacs|nvim]
+
+Set the default editor for $EDITOR
+
+Arguments:
+  [code|cursor|zed|sublime_text|helix|vim|emacs|nvim]
+
+Examples:
+  hoopoo default editor
+  hoopoo default editor code
+  hoopoo default editor helix
+
+Binary:
+  hoopoo-default-editor
+--- exit 0 ---
+=== hoopoo-default-terminal ===
+Usage:
+  hoopoo default terminal [alacritty|foot|ghostty|kitty]
+
+Set the default terminal used by xdg-terminal-exec
+
+Arguments:
+  [alacritty|foot|ghostty|kitty]
+
+Examples:
+  hoopoo default terminal ghostty
+  hoopoo default terminal kitty
+
+Binary:
+  hoopoo-default-terminal
+--- exit 0 ---
+=== hoopoo-dev-add-migration ===
+Usage:
+  hoopoo dev add migration [--no-edit] [description]
+
+Creates a new Hoopoo migration named after the unix timestamp of the last commit.
+
+Arguments:
+  [--no-edit] [description]
+
+Examples:
+  hoopoo dev add migration --no-edit
+  hoopoo dev add migration "switch brave to stable"
+
+Binary:
+  hoopoo-dev-add-migration
+--- exit 0 ---
+=== hoopoo-drive-info ===
+Usage:
+  hoopoo drive info
+
+Run the drive info command
+
+Binary:
+  hoopoo-drive-info
+--- exit 0 ---
+=== hoopoo-drive-password ===
+Usage:
+  hoopoo drive password
+
+Run the drive password command
+
+Binary:
+  hoopoo-drive-password
+--- exit 0 ---
+=== hoopoo-drive-select ===
+Usage:
+  hoopoo drive select
+
+Run the drive select command
+
+Binary:
+  hoopoo-drive-select
+--- exit 0 ---
+=== hoopoo-file-select ===
+Usage:
+  hoopoo file select
+
+Run the file select command
+
+Binary:
+  hoopoo-file-select
+--- exit 0 ---
+=== hoopoo-first-run ===
+Usage:
+  hoopoo first run
+
+Finish the installation of Hoopoo with items that can only be done after logging in.
+
+Binary:
+  hoopoo-first-run
+--- exit 0 ---
+=== hoopoo-font-current ===
+Usage:
+  hoopoo font current
+
+Show current monospace font
+
+Examples:
+  hoopoo font current
+
+Binary:
+  hoopoo-font-current
+--- exit 0 ---
+=== hoopoo-font-list ===
+Usage:
+  hoopoo font list
+
+List available monospace fonts
+
+Examples:
+  hoopoo font list
+  hoopoo font set "CaskaydiaMono Nerd Font"
+
+Binary:
+  hoopoo-font-list
+--- exit 0 ---
+=== hoopoo-font-set ===
+Usage:
+  hoopoo font set <font-name>
+
+Set the system monospace font
+
+Arguments:
+  <font-name>
+
+Examples:
+  hoopoo font list
+  hoopoo font set "CaskaydiaMono Nerd Font"
+
+Binary:
+  hoopoo-font-set
+--- exit 0 ---
+=== hoopoo-hibernation-available ===
+Usage:
+  hoopoo hibernation available
+
+Check if hibernation is supported
+
+Binary:
+  hoopoo-hibernation-available
+--- exit 0 ---
+=== hoopoo-hibernation-remove ===
+Usage:
+  hoopoo hibernation remove
+
+Remove hibernation setup including swap and boot resume settings
+
+Binary:
+  hoopoo-hibernation-remove
+--- exit 0 ---
+=== hoopoo-hibernation-setup ===
+Usage:
+  hoopoo hibernation setup [--force] [--no-rebuild]
+
+Set up hibernation with swap and boot resume configuration
+
+Arguments:
+  [--force] [--no-rebuild]
+
+Binary:
+  hoopoo-hibernation-setup
+--- exit 0 ---
+=== hoopoo-hook ===
+Usage:
+  hoopoo hook [name] [args...]
+
+Run a named hook from ~/.config/hoopoo/hooks/<name> and ~/.config/hoopoo/hooks/<name>.d/.
+
+Arguments:
+  [name] [args...]
+
+Binary:
+  hoopoo-hook
+
+Related commands:
+  hoopoo hook install <type> <file>  Install a hook into ~/.config/hoopoo/hooks/<type>.d/
+--- exit 0 ---
+=== hoopoo-hook-install ===
+Usage:
+  hoopoo hook install <type> <file>
+
+Install a hook into ~/.config/hoopoo/hooks/<type>.d/
+
+Arguments:
+  <type> <file>
+
+Examples:
+  hoopoo hook install post-update ~/my-hook
+
+Binary:
+  hoopoo-hook-install
+--- exit 0 ---
+=== hoopoo-hw-asus-expertbook-b9406 ===
+Usage:
+  hoopoo hw asus expertbook b9406
+
+Detect ASUS ExpertBook B9406 series laptops on Intel Panther Lake.
+
+Binary:
+  hoopoo-hw-asus-expertbook-b9406
+--- exit 0 ---
+=== hoopoo-hw-asus-rog ===
+Usage:
+  hoopoo hw asus rog
+
+Detect whether the computer is an Asus ROG machine.
+
+Binary:
+  hoopoo-hw-asus-rog
+--- exit 0 ---
+=== hoopoo-hw-asus-zenbook-ux5406aa ===
+Usage:
+  hoopoo hw asus zenbook ux5406aa
+
+Detect ASUS Zenbook UX5406AA series laptops on Intel Panther Lake.
+
+Binary:
+  hoopoo-hw-asus-zenbook-ux5406aa
+--- exit 0 ---
+=== hoopoo-hw-dell-xps-oled ===
+Usage:
+  hoopoo hw dell xps oled
+
+Match Dell XPS systems with LG OLED panel on Intel Panther Lake (Xe3) GPU.
+
+Binary:
+  hoopoo-hw-dell-xps-oled
+--- exit 0 ---
+=== hoopoo-hw-external-monitors ===
+Usage:
+  hoopoo hw external monitors
+
+Returns true when an external monitor is physically connected.
+
+Binary:
+  hoopoo-hw-external-monitors
+--- exit 0 ---
+=== hoopoo-hw-framework16 ===
+Usage:
+  hoopoo hw framework16
+
+Detect whether the computer is a Framework Laptop 16.
+
+Binary:
+  hoopoo-hw-framework16
+--- exit 0 ---
+=== hoopoo-hw-hybrid-gpu ===
+Usage:
+  hoopoo hw hybrid gpu
+
+Detect whether the system has an active hybrid GPU configuration
+
+Binary:
+  hoopoo-hw-hybrid-gpu
+--- exit 0 ---
+=== hoopoo-hw-intel ===
+Usage:
+  hoopoo hw intel
+
+Detect whether the computer has an Intel CPU.
+
+Binary:
+  hoopoo-hw-intel
+--- exit 0 ---
+=== hoopoo-hw-intel-ptl ===
+Usage:
+  hoopoo hw intel ptl
+
+Detect whether the computer has an Intel Panther Lake GPU.
+
+Binary:
+  hoopoo-hw-intel-ptl
+--- exit 0 ---
+=== hoopoo-hw-match ===
+Usage:
+  hoopoo hw match <pattern>
+
+Match against the computer's DMI product name or product family (case-insensitive).
+
+Arguments:
+  <pattern>
+
+Binary:
+  hoopoo-hw-match
+--- exit 0 ---
+=== hoopoo-hw-nvidia-gsp ===
+Usage:
+  hoopoo hw nvidia gsp
+
+Detect whether the computer has an NVIDIA GPU with GSP firmware (Turing or newer).
+
+Binary:
+  hoopoo-hw-nvidia-gsp
+--- exit 0 ---
+=== hoopoo-hw-nvidia-without-gsp ===
+Usage:
+  hoopoo hw nvidia without gsp
+
+Detect whether the computer has an NVIDIA GPU without GSP firmware (Maxwell/Pascal/Volta).
+
+Binary:
+  hoopoo-hw-nvidia-without-gsp
+--- exit 0 ---
+=== hoopoo-hw-surface ===
+Usage:
+  hoopoo hw surface
+
+Detect whether the computer is a Microsoft Surface device.
+
+Binary:
+  hoopoo-hw-surface
+--- exit 0 ---
+=== hoopoo-hw-touchpad ===
+Usage:
+  hoopoo hw touchpad
+
+Check if a touchpad or trackpad device is present
+
+Binary:
+  hoopoo-hw-touchpad
+--- exit 0 ---
+=== hoopoo-hw-touchscreen ===
+Usage:
+  hoopoo hw touchscreen
+
+Check if a touchscreen or touch device is present
+
+Binary:
+  hoopoo-hw-touchscreen
+--- exit 0 ---
+=== hoopoo-hw-vulkan ===
+Usage:
+  hoopoo hw vulkan
+
+Detect whether Vulkan is available.
+
+Binary:
+  hoopoo-hw-vulkan
+--- exit 0 ---
+=== hoopoo-install-browser ===
+Usage:
+  hoopoo install browser
+
+Run the install browser command
+
+Binary:
+  hoopoo-install-browser
+--- exit 0 ---
+=== hoopoo-install-chromium-ytdlp ===
+Usage:
+  hoopoo install chromium ytdlp
+
+Install the native messaging host for the yt-dlp Chromium extension
+
+Binary:
+  hoopoo-install-chromium-ytdlp
+--- exit 0 ---
+=== hoopoo-install-dev-env ===
+Usage:
+  hoopoo install dev env
+
+Run the install dev env command
+
+Binary:
+  hoopoo-install-dev-env
+--- exit 0 ---
+=== hoopoo-install-docker-dbs ===
+Usage:
+  hoopoo install docker dbs
+
+Run the install docker dbs command
+
+Binary:
+  hoopoo-install-docker-dbs
+--- exit 0 ---
+=== hoopoo-install-helix ===
+Usage:
+  hoopoo install helix
+
+Run the install helix command
+
+Binary:
+  hoopoo-install-helix
+--- exit 0 ---
+=== hoopoo-install-terminal ===
+Usage:
+  hoopoo install terminal
+
+Run the install terminal command
+
+Binary:
+  hoopoo-install-terminal
+--- exit 0 ---
+=== hoopoo-install-vscode ===
+Usage:
+  hoopoo install vscode
+
+Run the install vscode command
+
+Binary:
+  hoopoo-install-vscode
+--- exit 0 ---
+=== hoopoo-install-zed ===
+Usage:
+  hoopoo install zed
+
+Run the install zed command
+
+Binary:
+  hoopoo-install-zed
+--- exit 0 ---
+=== hoopoo-kbd-backlight-regenerate-config ===
+Usage:
+  hoopoo kbd backlight regenerate config
+
+Regenerate keyboard backlight hardware configuration.
+
+Binary:
+  hoopoo-kbd-backlight-regenerate-config
+--- exit 0 ---
+=== hoopoo-launch-about ===
+Usage:
+  hoopoo launch about
+
+Launch the fastfetch TUI that gives information about the current system.
+
+Binary:
+  hoopoo-launch-about
+--- exit 0 ---
+=== hoopoo-launch-audio ===
+Usage:
+  hoopoo launch audio
+
+Launch the Hoopoo audio controls TUI (provided by wiremix).
+
+Binary:
+  hoopoo-launch-audio
+--- exit 0 ---
+=== hoopoo-launch-bluetooth ===
+Usage:
+  hoopoo launch bluetooth
+
+Launch the Hoopoo bluetooth controls TUI (provided by bluetui).
+
+Binary:
+  hoopoo-launch-bluetooth
+--- exit 0 ---
+=== hoopoo-launch-browser ===
+Usage:
+  hoopoo launch browser [url]
+
+Launch the default browser as determined by xdg-settings.
+
+Arguments:
+  [url]
+
+Binary:
+  hoopoo-launch-browser
+--- exit 0 ---
+=== hoopoo-launch-docker-tui ===
+Usage:
+  hoopoo launch docker tui
+
+Run the launch docker tui command
+
+Binary:
+  hoopoo-launch-docker-tui
+--- exit 0 ---
+=== hoopoo-launch-editor ===
+Usage:
+  hoopoo launch editor <path>
+
+Launch the default editor as determined by Hoopoo defaults.
+
+Arguments:
+  <path>
+
+Binary:
+  hoopoo-launch-editor
+--- exit 0 ---
+=== hoopoo-launch-floating-terminal-with-presentation ===
+Usage:
+  hoopoo launch floating terminal with presentation <command>
+
+Launch a floating terminal with the Hoopoo presentation wrapper
+
+Arguments:
+  <command>
+
+Binary:
+  hoopoo-launch-floating-terminal-with-presentation
+--- exit 0 ---
+=== hoopoo-launch-or-focus ===
+Usage:
+  hoopoo launch or focus <app-id> [launch-command]
+
+Launch an app or focus an existing window matching a pattern
+
+Arguments:
+  <app-id> [launch-command]
+
+Binary:
+  hoopoo-launch-or-focus
+--- exit 0 ---
+=== hoopoo-launch-or-focus-tui ===
+Usage:
+  hoopoo launch or focus tui [--app-id=ID] [--title=TITLE] <command> [args...]
+
+Launch or focus a TUI window matching base, float, or tile mode
+
+Arguments:
+  [--app-id=ID] [--title=TITLE] <command> [args...]
+
+Binary:
+  hoopoo-launch-or-focus-tui
+--- exit 0 ---
+=== hoopoo-launch-or-focus-webapp ===
+Usage:
+  hoopoo launch or focus webapp <url> [flags...]
+
+Construct app-id and launch or focus a web app in Niri
+
+Arguments:
+  <url> [flags...]
+
+Binary:
+  hoopoo-launch-or-focus-webapp
+--- exit 0 ---
+=== hoopoo-launch-tui ===
+Usage:
+  hoopoo launch tui [--app-id=ID] [--title=TITLE] <command> [args...]
+
+Launch a TUI command in default terminal
+
+Arguments:
+  [--app-id=ID] [--title=TITLE] <command> [args...]
+
+Binary:
+  hoopoo-launch-tui
+--- exit 0 ---
+=== hoopoo-launch-walker ===
+Usage:
+  hoopoo launch walker
+
+Launch Walker and ensure its Elephant data provider is running
+
+Binary:
+  hoopoo-launch-walker
+--- exit 0 ---
+=== hoopoo-launch-webapp ===
+Usage:
+  hoopoo launch webapp <url>
+
+Launch a URL as a web app in the default supported browser
+
+Arguments:
+  <url>
+
+Binary:
+  hoopoo-launch-webapp
+--- exit 0 ---
+=== hoopoo-launch-wifi ===
+Usage:
+  hoopoo launch wifi
+
+Launch the Hoopoo wifi controls (provided by the Impala TUI).
+
+Binary:
+  hoopoo-launch-wifi
+--- exit 0 ---
+=== hoopoo-menu ===
+Usage:
+  hoopoo menu [submenu]
+
+Launch the Hoopoo Menu or jump straight to a submenu
+
+Arguments:
+  [submenu]
+
+Binary:
+  hoopoo-menu
+
+Related commands:
+  hoopoo menu input prompt [walker args...]                    Prompt for text input with Walker.
+  hoopoo menu keybindings [--print|-p]                         Display niri keybindings defined in your configuration using walker for an interactive search menu
+  hoopoo menu tmux-keybindings [--print|-p] [--config <path>]  Display annotated Tmux keybindings using an interactive search menu
+--- exit 0 ---
+=== hoopoo-menu-input ===
+Usage:
+  hoopoo menu input prompt [walker args...]
+
+Prompt for text input with Walker.
+
+Arguments:
+  prompt [walker args...]
+
+Examples:
+  hoopoo menu input Reminder
+  hoopoo menu input "Reminder in minutes" --width 400
+
+Binary:
+  hoopoo-menu-input
+--- exit 0 ---
+=== hoopoo-menu-keybindings ===
+Usage:
+  hoopoo menu keybindings [--print|-p]
+
+Display niri keybindings defined in your configuration using walker for an interactive search menu
+
+Arguments:
+  [--print|-p]
+
+Binary:
+  hoopoo-menu-keybindings
+--- exit 0 ---
+=== hoopoo-menu-tmux-keybindings ===
+Usage:
+  hoopoo menu tmux-keybindings [--print|-p] [--config <path>]
+
+Display annotated Tmux keybindings using an interactive search menu
+
+Arguments:
+  [--print|-p] [--config <path>]
+
+Binary:
+  hoopoo-menu-tmux-keybindings
+
+Filename route:
+  hoopoo menu tmux keybindings
+--- exit 0 ---
+=== hoopoo-migrate ===
+Usage:
+  hoopoo migrate
+
+Run all pending migrations to bring the system in line with the installed version.
+
+Binary:
+  hoopoo-migrate
+--- exit 0 ---
+=== hoopoo-niri-event-stream ===
+Usage:
+  hoopoo niri event stream
+
+Central niri event stream dispatcher with fan-out to multiple handlers
+
+Binary:
+  hoopoo-niri-event-stream
+--- exit 0 ---
+=== hoopoo-niri-monitor-internal ===
+Usage:
+  hoopoo niri monitor internal <on|off|toggle|recover>
+
+Enable, disable, or toggle the internal laptop display
+
+Arguments:
+  <on|off|toggle|recover>
+
+Binary:
+  hoopoo-niri-monitor-internal
+--- exit 0 ---
+=== hoopoo-niri-monitor-internal-mirror ===
+Usage:
+  hoopoo niri monitor internal mirror <on|off|toggle>
+
+Control mirroring the internal laptop display to an external monitor via wl-mirror
+
+Arguments:
+  <on|off|toggle>
+
+Binary:
+  hoopoo-niri-monitor-internal-mirror
+--- exit 0 ---
+=== hoopoo-niri-monitor-resolution-apply-with-confirm ===
+Usage:
+  hoopoo niri monitor resolution apply-with-confirm --output <name> --new <resolution> --current <resolution>
+
+Apply resolution with confirmation (10sec timeout, revert if not confirmed)
+
+Arguments:
+  --output <name> --new <resolution> --current <resolution>
+
+Binary:
+  hoopoo-niri-monitor-resolution-apply-with-confirm
+
+Filename route:
+  hoopoo niri monitor resolution apply with confirm
+--- exit 0 ---
+=== hoopoo-niri-monitor-resolution-set ===
+Usage:
+  hoopoo niri monitor resolution set --output <name> <resolution>
+
+Set niri output resolution (mode)
+
+Arguments:
+  --output <name> <resolution>
+
+Binary:
+  hoopoo-niri-monitor-resolution-set
+--- exit 0 ---
+=== hoopoo-niri-monitor-scaling-cycle ===
+Usage:
+  hoopoo niri monitor scaling cycle [--output <name>] [--set <scale>|--reverse|--current]
+
+Set or cycle niri output scaling through 1x, 1.25x, 1.5x, 2x
+
+Arguments:
+  [--output <name>] [--set <scale>|--reverse|--current]
+
+Binary:
+  hoopoo-niri-monitor-scaling-cycle
+--- exit 0 ---
+=== hoopoo-niri-monitor-transform-set ===
+Usage:
+  hoopoo niri monitor transform set --output <name> <transform>
+
+Set niri output transform (rotation)
+
+Arguments:
+  --output <name> <transform>
+
+Binary:
+  hoopoo-niri-monitor-transform-set
+--- exit 0 ---
+=== hoopoo-niri-toggle-clear ===
+Usage:
+  hoopoo niri toggle clear <flag-name>
+
+Clear a niri toggle flag (remove state file)
+
+Arguments:
+  <flag-name>
+
+Binary:
+  hoopoo-niri-toggle-clear
+--- exit 0 ---
+=== hoopoo-niri-toggle-disabled ===
+Usage:
+  hoopoo niri toggle disabled <flag-name>
+
+Check if a niri toggle flag is currently disabled.
+
+Arguments:
+  <flag-name>
+
+Binary:
+  hoopoo-niri-toggle-disabled
+--- exit 0 ---
+=== hoopoo-niri-toggle-enabled ===
+Usage:
+  hoopoo niri toggle enabled <flag-name>
+
+Check if a niri toggle flag is currently enabled.
+
+Arguments:
+  <flag-name>
+
+Binary:
+  hoopoo-niri-toggle-enabled
+--- exit 0 ---
+=== hoopoo-niri-window-close-all ===
+Usage:
+  hoopoo niri window close all
+
+Close all open windows
+
+Binary:
+  hoopoo-niri-window-close-all
+--- exit 0 ---
+=== hoopoo-niri-window-floating-toggle ===
+Usage:
+  hoopoo niri window floating toggle
+
+Run the niri window floating toggle command
+
+Binary:
+  hoopoo-niri-window-floating-toggle
+--- exit 0 ---
+=== hoopoo-niri-window-gaps-toggle ===
+Usage:
+  hoopoo niri window gaps toggle
+
+Toggle window gaps on/off in niri
+
+Binary:
+  hoopoo-niri-window-gaps-toggle
+--- exit 0 ---
+=== hoopoo-niri-window-roundcorners-toggle ===
+Usage:
+  hoopoo niri window roundcorners toggle
+
+Toggle window round corners on/off in niri
+
+Binary:
+  hoopoo-niri-window-roundcorners-toggle
+--- exit 0 ---
+=== hoopoo-niri-window-transparency-toggle ===
+Usage:
+  hoopoo niri window transparency toggle
+
+Toggle window transparency on/off in niri
+
+Binary:
+  hoopoo-niri-window-transparency-toggle
+--- exit 0 ---
+=== hoopoo-notification-dismiss ===
+Usage:
+  hoopoo notification dismiss <summary>
+
+Dismiss a mako notification on the basis of its summary. Used by the first-run notifications to dismiss them after clicking for action.
+
+Arguments:
+  <summary>
+
+Binary:
+  hoopoo-notification-dismiss
+--- exit 0 ---
+=== hoopoo-notification-send ===
+Usage:
+  hoopoo notification send <headline> [description] [options]
+
+Send a desktop notification
+
+Arguments:
+  <headline> [description] [options]
+
+Examples:
+  hoopoo notification send -g "󰔛" "Reminder" "5 minutes are up" -u critical
+
+Binary:
+  hoopoo-notification-send
+--- exit 0 ---
+=== hoopoo-npx-install ===
+Usage:
+  hoopoo npx install <package> [command-name]
+
+Install an npx wrapper for a given npm package.
+
+Arguments:
+  <package> [command-name]
+
+Binary:
+  hoopoo-npx-install
+--- exit 0 ---
+=== hoopoo-npx-remove ===
+Usage:
+  hoopoo npx remove
+
+Remove selected npx wrappers.
+
+Binary:
+  hoopoo-npx-remove
+--- exit 0 ---
+=== hoopoo-pkg-add ===
+Usage:
+  hoopoo pkg add <packages...>
+
+Install Arch packages if they are missing
+
+Arguments:
+  <packages...>
+
+Examples:
+  hoopoo pkg add jq ripgrep
+
+Binary:
+  hoopoo-pkg-add
+--- exit 0 ---
+=== hoopoo-pkg-aur-accessible ===
+Usage:
+  hoopoo pkg aur accessible
+
+Returns true if the AUR is up and available.
+
+Binary:
+  hoopoo-pkg-aur-accessible
+--- exit 0 ---
+=== hoopoo-pkg-aur-add ===
+Usage:
+  hoopoo pkg aur add <packages...>
+
+Add the named packages to the system from the AUR if they're missing. Returns false if it couldn't be done.
+
+Arguments:
+  <packages...>
+
+Binary:
+  hoopoo-pkg-aur-add
+--- exit 0 ---
+=== hoopoo-pkg-aur-install ===
+Usage:
+  hoopoo pkg aur install
+
+Run the pkg aur install command
+
+Binary:
+  hoopoo-pkg-aur-install
+--- exit 0 ---
+=== hoopoo-pkg-drop ===
+Usage:
+  hoopoo pkg drop <packages...>
+
+Remove all the named packages from the system if they're installed (otherwise ignore).
+
+Arguments:
+  <packages...>
+
+Binary:
+  hoopoo-pkg-drop
+--- exit 0 ---
+=== hoopoo-pkg-flatpak-install ===
+Usage:
+  hoopoo pkg flatpak install
+
+Install Flatpak applications from Flathub.
+
+Binary:
+  hoopoo-pkg-flatpak-install
+--- exit 0 ---
+=== hoopoo-pkg-flatpak-remove ===
+Usage:
+  hoopoo pkg flatpak remove
+
+Remove installed Flatpak applications.
+
+Binary:
+  hoopoo-pkg-flatpak-remove
+--- exit 0 ---
+=== hoopoo-pkg-install ===
+Usage:
+  hoopoo pkg install
+
+Run the pkg install command
+
+Binary:
+  hoopoo-pkg-install
+--- exit 0 ---
+=== hoopoo-pkg-missing ===
+Usage:
+  hoopoo pkg missing <packages...>
+
+Returns true if any of the named packages are missing from the system (or false if they're all there).
+
+Arguments:
+  <packages...>
+
+Binary:
+  hoopoo-pkg-missing
+--- exit 0 ---
+=== hoopoo-pkg-present ===
+Usage:
+  hoopoo pkg present <packages...>
+
+Returns true if all of the named packages are installed on the system (or false if any of them are missing).
+
+Arguments:
+  <packages...>
+
+Binary:
+  hoopoo-pkg-present
+--- exit 0 ---
+=== hoopoo-pkg-remove ===
+Usage:
+  hoopoo pkg remove
+
+Run the pkg remove command
+
+Binary:
+  hoopoo-pkg-remove
+--- exit 0 ---
+=== hoopoo-plymouth-preview ===
+Usage:
+  hoopoo plymouth preview <background-hex> <text-hex> <path-to-logo.png> <output-path>
+
+Preview a Plymouth boot screen with custom colors and logo
+
+Arguments:
+  <background-hex> <text-hex> <path-to-logo.png> <output-path>
+
+Examples:
+  hoopoo plymouth preview '#1d2021' '#ebdbb2' ~/.config/hoopoo/current/theme/plymouth/logo.png /tmp/plymouth-preview.png
+
+Binary:
+  hoopoo-plymouth-preview
+--- exit 0 ---
+=== hoopoo-plymouth-reset ===
+Usage:
+  hoopoo plymouth reset
+
+Restore the default Hoopoo Plymouth boot theme and SDDM login screen
+
+Binary:
+  hoopoo-plymouth-reset
+--- exit 0 ---
+=== hoopoo-plymouth-set ===
+Usage:
+  hoopoo plymouth set <background-hex> <text-hex> <path-to-logo.png> [surface-hex]
+
+Set the Plymouth boot theme colors and logo
+
+Arguments:
+  <background-hex> <text-hex> <path-to-logo.png> [surface-hex]
+
+Examples:
+  hoopoo plymouth set '#1d2021' '#ebdbb2' ~/.config/hoopoo/current/theme/plymouth/logo.png
+
+Binary:
+  hoopoo-plymouth-set
+--- exit 0 ---
+=== hoopoo-plymouth-set-by-theme ===
+Usage:
+  hoopoo plymouth set by theme <theme-name>
+
+Set the Plymouth boot theme from an Hoopoo theme
+
+Arguments:
+  <theme-name>
+
+Binary:
+  hoopoo-plymouth-set-by-theme
+--- exit 0 ---
+=== hoopoo-powerprofiles-set ===
+Usage:
+  hoopoo powerprofiles set [autodetect|ac|battery]
+
+Set power profile based on AC/battery state
+
+Arguments:
+  [autodetect|ac|battery]
+
+Binary:
+  hoopoo-powerprofiles-set
+--- exit 0 ---
+=== hoopoo-refresh-applications ===
+Usage:
+  hoopoo refresh applications
+
+Ensure all default .desktop, web apps, TUIs, and npx wrappers are installed.
+
+Binary:
+  hoopoo-refresh-applications
+--- exit 0 ---
+=== hoopoo-refresh-chromium ===
+Usage:
+  hoopoo refresh chromium
+
+Refresh the ~/.config/chromium-flags.conf file from the Hoopoo defaults.
+
+Binary:
+  hoopoo-refresh-chromium
+--- exit 0 ---
+=== hoopoo-refresh-config ===
+Usage:
+  hoopoo refresh config <config-path>
+
+Copies the named config from ~/.local/share/hoopoo/config/X/Y/Z -> ~/.config/X/Y/Z.
+
+Arguments:
+  <config-path>
+
+Binary:
+  hoopoo-refresh-config
+--- exit 0 ---
+=== hoopoo-refresh-fastfetch ===
+Usage:
+  hoopoo refresh fastfetch
+
+Overwrite the user config for fastfetch with the Hoopoo default.
+
+Binary:
+  hoopoo-refresh-fastfetch
+--- exit 0 ---
+=== hoopoo-refresh-hyprlock ===
+Usage:
+  hoopoo refresh hyprlock
+
+Overwrite the user config for hyprlock with the Hoopoo default.
+
+Binary:
+  hoopoo-refresh-hyprlock
+--- exit 0 ---
+=== hoopoo-refresh-limine ===
+Usage:
+  hoopoo refresh limine
+
+Overwrite the user config for the Limine bootloader and rebuild it.
+
+Binary:
+  hoopoo-refresh-limine
+--- exit 0 ---
+=== hoopoo-refresh-niri ===
+Usage:
+  hoopoo refresh niri
+
+Reset niri user configs to Hoopoo defaults
+
+Binary:
+  hoopoo-refresh-niri
+--- exit 0 ---
+=== hoopoo-refresh-pacman ===
+Usage:
+  hoopoo refresh pacman
+
+Overwrite the package configuration for /etc/pacman with the Hoopoo default of using its dedicated mirrors and repositories, then update all packages.
+
+Binary:
+  hoopoo-refresh-pacman
+--- exit 0 ---
+=== hoopoo-refresh-plymouth ===
+Usage:
+  hoopoo refresh plymouth
+
+Overwrite the user config for the Plymouth drive decryption and boot sequence with the Hoopoo default and rebuild it.
+
+Binary:
+  hoopoo-refresh-plymouth
+--- exit 0 ---
+=== hoopoo-refresh-sddm ===
+Usage:
+  hoopoo refresh sddm
+
+Refresh the SDDM theme from default
+
+Binary:
+  hoopoo-refresh-sddm
+--- exit 0 ---
+=== hoopoo-refresh-swayidle ===
+Usage:
+  hoopoo refresh swayidle
+
+Overwrite the user config for swayidle with the Hoopoo default and restart the service.
+
+Binary:
+  hoopoo-refresh-swayidle
+--- exit 0 ---
+=== hoopoo-refresh-swayosd ===
+Usage:
+  hoopoo refresh swayosd
+
+Overwrite the user configs for swayosd (controls on-screen feedback for changing volume/songs etc) with the Hoopoo defaults and restart the service.
+
+Binary:
+  hoopoo-refresh-swayosd
+--- exit 0 ---
+=== hoopoo-refresh-tmux ===
+Usage:
+  hoopoo refresh tmux
+
+Overwrite the user tmux config with the Hoopoo default and reload tmux.
+
+Binary:
+  hoopoo-refresh-tmux
+--- exit 0 ---
+=== hoopoo-refresh-walker ===
+Usage:
+  hoopoo refresh walker
+
+Overwrite the user configs for the Walker application launcher (which also powers the Hoopoo Menu) and restart the services.
+
+Binary:
+  hoopoo-refresh-walker
+--- exit 0 ---
+=== hoopoo-refresh-waybar ===
+Usage:
+  hoopoo refresh waybar
+
+Reset Waybar config to Hoopoo defaults
+
+Examples:
+  hoopoo refresh waybar
+
+Binary:
+  hoopoo-refresh-waybar
+--- exit 0 ---
+=== hoopoo-reinstall ===
+Usage:
+  hoopoo reinstall [all|git|pkgs|configs]
+
+Reinstall Hoopoo packages, configs, or git source
+
+Arguments:
+  [all|git|pkgs|configs]
+
+Examples:
+  hoopoo reinstall
+  hoopoo reinstall configs
+  hoopoo reinstall pkgs
+
+Binary:
+  hoopoo-reinstall
+--- exit 0 ---
+=== hoopoo-reminder ===
+Usage:
+  hoopoo reminder <minutes> [message] | show | clear
+
+Set and show lightweight desktop notification reminders
+
+Arguments:
+  <minutes> [message] | show | clear
+
+Examples:
+  hoopoo reminder 5
+  hoopoo reminder 30 "Check the oven"
+  hoopoo reminder show
+  hoopoo reminder clear
+
+Binary:
+  hoopoo-reminder
+--- exit 0 ---
+=== hoopoo-remove-browser ===
+Usage:
+  hoopoo remove browser <chrome|brave|brave-origin|edge|firefox|zen>
+
+Remove a supported browser and clean up Hoopoo browser defaults.
+
+Arguments:
+  <chrome|brave|brave-origin|edge|firefox|zen>
+
+Examples:
+  hoopoo remove browser firefox
+  hoopoo remove browser brave
+
+Binary:
+  hoopoo-remove-browser
+--- exit 0 ---
+=== hoopoo-remove-dev-env ===
+Usage:
+  hoopoo remove dev env <ruby|node|bun|deno|typescript|go|php|laravel|symfony|python|elixir|phoenix|zig|rust|java|kotlin|dotnet|ocaml|clojure|scala|dart|clang>
+
+Remove a development environment that was previously installed via hoopoo install dev env.
+
+Arguments:
+  <ruby|node|bun|deno|typescript|go|php|laravel|symfony|python|elixir|phoenix|zig|rust|java|kotlin|dotnet|ocaml|clojure|scala|dart|clang>
+
+Binary:
+  hoopoo-remove-dev-env
+--- exit 0 ---
+=== hoopoo-remove-security-fido2 ===
+Usage:
+  hoopoo remove security fido2
+
+Run the remove security fido2 command
+
+Binary:
+  hoopoo-remove-security-fido2
+--- exit 0 ---
+=== hoopoo-remove-security-fingerprint ===
+Usage:
+  hoopoo remove security fingerprint
+
+Run the remove security fingerprint command
+
+Binary:
+  hoopoo-remove-security-fingerprint
+--- exit 0 ---
+=== hoopoo-restart-app ===
+Usage:
+  hoopoo restart app <application-name> [application-args...]
+
+Restart an application by killing it and relaunching.
+
+Arguments:
+  <application-name> [application-args...]
+
+Binary:
+  hoopoo-restart-app
+--- exit 0 ---
+=== hoopoo-restart-bluetooth ===
+Usage:
+  hoopoo restart bluetooth
+
+Unblock and restart the bluetooth service.
+
+Binary:
+  hoopoo-restart-bluetooth
+--- exit 0 ---
+=== hoopoo-restart-btop ===
+Usage:
+  hoopoo restart btop
+
+Reload btop configuration (used by the Hoopoo theme switching).
+
+Binary:
+  hoopoo-restart-btop
+--- exit 0 ---
+=== hoopoo-restart-helix ===
+Usage:
+  hoopoo restart helix
+
+Reload Helix configuration
+
+Binary:
+  hoopoo-restart-helix
+--- exit 0 ---
+=== hoopoo-restart-mako ===
+Usage:
+  hoopoo restart mako
+
+Reload mako configuration (used by the Hoopoo theme switching).
+
+Binary:
+  hoopoo-restart-mako
+--- exit 0 ---
+=== hoopoo-restart-niri ===
+Usage:
+  hoopoo restart niri
+
+Reload the niri compositor configuration
+
+Binary:
+  hoopoo-restart-niri
+--- exit 0 ---
+=== hoopoo-restart-opencode ===
+Usage:
+  hoopoo restart opencode
+
+Reload opencode configuration (used by the Hoopoo theme switching).
+
+Binary:
+  hoopoo-restart-opencode
+--- exit 0 ---
+=== hoopoo-restart-pipewire ===
+Usage:
+  hoopoo restart pipewire
+
+Restart the PipeWire audio service to fix audio issues or apply new configuration.
+
+Binary:
+  hoopoo-restart-pipewire
+--- exit 0 ---
+=== hoopoo-restart-swayidle ===
+Usage:
+  hoopoo restart swayidle
+
+Restart the swayidle service (used for idle detection and auto-lock).
+
+Binary:
+  hoopoo-restart-swayidle
+--- exit 0 ---
+=== hoopoo-restart-swayosd ===
+Usage:
+  hoopoo restart swayosd
+
+Restart the SwayOSD server
+
+Binary:
+  hoopoo-restart-swayosd
+--- exit 0 ---
+=== hoopoo-restart-terminal ===
+Usage:
+  hoopoo restart terminal
+
+Reload supported terminal emulators after config changes
+
+Binary:
+  hoopoo-restart-terminal
+--- exit 0 ---
+=== hoopoo-restart-tmux ===
+Usage:
+  hoopoo restart tmux
+
+Restart tmux if running with the latest configuration
+
+Binary:
+  hoopoo-restart-tmux
+--- exit 0 ---
+=== hoopoo-restart-trackpad ===
+Usage:
+  hoopoo restart trackpad
+
+Reset the trackpad by unbinding and rebinding its driver.
+
+Binary:
+  hoopoo-restart-trackpad
+--- exit 0 ---
+=== hoopoo-restart-walker ===
+Usage:
+  hoopoo restart walker
+
+Restart Walker and related user services
+
+Binary:
+  hoopoo-restart-walker
+--- exit 0 ---
+=== hoopoo-restart-waybar ===
+Usage:
+  hoopoo restart waybar
+
+Restart Waybar
+
+Examples:
+  hoopoo restart waybar
+
+Binary:
+  hoopoo-restart-waybar
+--- exit 0 ---
+=== hoopoo-restart-wifi ===
+Usage:
+  hoopoo restart wifi
+
+Unblock and restart the Wi-Fi service.
+
+Binary:
+  hoopoo-restart-wifi
+--- exit 0 ---
+=== hoopoo-restart-xcompose ===
+Usage:
+  hoopoo restart xcompose
+
+Restart the XCompose input method service (fcitx5) to apply new compose key settings.
+
+Binary:
+  hoopoo-restart-xcompose
+--- exit 0 ---
+=== hoopoo-setup-dns ===
+Usage:
+  hoopoo setup dns
+
+Run the setup dns command
+
+Binary:
+  hoopoo-setup-dns
+--- exit 0 ---
+=== hoopoo-setup-security-fido2 ===
+Usage:
+  hoopoo setup security fido2
+
+Run the setup security fido2 command
+
+Binary:
+  hoopoo-setup-security-fido2
+--- exit 0 ---
+=== hoopoo-setup-security-fingerprint ===
+Usage:
+  hoopoo setup security fingerprint
+
+Run the setup security fingerprint command
+
+Binary:
+  hoopoo-setup-security-fingerprint
+--- exit 0 ---
+=== hoopoo-share ===
+Usage:
+  hoopoo share
+
+Run the share command
+
+Binary:
+  hoopoo-share
+--- exit 0 ---
+=== hoopoo-show-done ===
+Usage:
+  hoopoo show done [exit-code]
+
+Display a "Done!" or "Failed!" message and wait for user to press any key.
+
+Arguments:
+  [exit-code]
+
+Binary:
+  hoopoo-show-done
+--- exit 0 ---
+=== hoopoo-show-logo ===
+Usage:
+  hoopoo show logo
+
+Display the Hoopoo logo in the terminal using green color.
+
+Binary:
+  hoopoo-show-logo
+--- exit 0 ---
+=== hoopoo-snapshot ===
+Usage:
+  hoopoo snapshot <create|restore>
+
+Create or restore system snapshots with snapper.
+
+Arguments:
+  <create|restore>
+
+Binary:
+  hoopoo-snapshot
+--- exit 0 ---
+=== hoopoo-state ===
+Usage:
+  hoopoo state
+
+Run the state command
+
+Binary:
+  hoopoo-state
+--- exit 0 ---
+=== hoopoo-sudo-docker ===
+Usage:
+  hoopoo sudo docker
+
+Run the sudo docker command
+
+Binary:
+  hoopoo-sudo-docker
+--- exit 0 ---
+=== hoopoo-sudo-keepalive ===
+Usage:
+  hoopoo sudo keepalive
+
+Run the sudo keepalive command
+
+Binary:
+  hoopoo-sudo-keepalive
+--- exit 0 ---
+=== hoopoo-sudo-passwordless ===
+Usage:
+  hoopoo sudo passwordless
+
+Run the sudo passwordless command
+
+Binary:
+  hoopoo-sudo-passwordless
+--- exit 0 ---
+=== hoopoo-sudo-reset ===
+Usage:
+  hoopoo sudo reset
+
+Reset the sudo lockout/faillock for the current user.
+
+Binary:
+  hoopoo-sudo-reset
+--- exit 0 ---
+=== hoopoo-swayosd-brightness ===
+Usage:
+  hoopoo swayosd brightness <0-100>
+
+Display brightness level using SwayOSD on the current monitor.
+
+Arguments:
+  <0-100>
+
+Examples:
+  hoopoo swayosd brightness 0
+  hoopoo swayosd brightness 50
+  hoopoo swayosd brightness 100
+
+Binary:
+  hoopoo-swayosd-brightness
+--- exit 0 ---
+=== hoopoo-swayosd-client ===
+Usage:
+  hoopoo swayosd client <swayosd-client-args...>
+
+Wrapper for swayosd-client that targets the currently focused monitor.
+
+Arguments:
+  <swayosd-client-args...>
+
+Binary:
+  hoopoo-swayosd-client
+--- exit 0 ---
+=== hoopoo-swayosd-kbd-brightness ===
+Usage:
+  hoopoo swayosd kbd brightness <0-100>
+
+Display keyboard brightness level using SwayOSD on the current monitor.
+
+Arguments:
+  <0-100>
+
+Examples:
+  hoopoo swayosd kbd brightness 0
+  hoopoo swayosd kbd brightness 50
+  hoopoo swayosd kbd brightness 100
+
+Binary:
+  hoopoo-swayosd-kbd-brightness
+--- exit 0 ---
+=== hoopoo-system-hibernate ===
+Usage:
+  hoopoo system hibernate
+
+Hibernate the system without triggering hyprlock
+
+Examples:
+  hoopoo system hibernate
+
+Binary:
+  hoopoo-system-hibernate
+--- exit 0 ---
+=== hoopoo-system-lock ===
+Usage:
+  hoopoo system lock
+
+Lock the computer and turn off the display
+
+Examples:
+  hoopoo system lock
+
+Binary:
+  hoopoo-system-lock
+--- exit 0 ---
+=== hoopoo-system-logout ===
+Usage:
+  hoopoo system logout
+
+Log out of the current session
+
+Examples:
+  hoopoo logout
+  hoopoo system logout
+
+Aliases:
+  hoopoo logout
+
+Binary:
+  hoopoo-system-logout
+--- exit 0 ---
+=== hoopoo-system-reboot ===
+Usage:
+  hoopoo system reboot
+
+Run the system reboot command
+
+Binary:
+  hoopoo-system-reboot
+--- exit 0 ---
+=== hoopoo-system-shutdown ===
+Usage:
+  hoopoo system shutdown
+
+Run the system shutdown command
+
+Binary:
+  hoopoo-system-shutdown
+--- exit 0 ---
+=== hoopoo-system-sleep ===
+Usage:
+  hoopoo system sleep
+
+Turn off keyboard backlight and lock the screen before system sleep
+
+Examples:
+  hoopoo system sleep
+
+Binary:
+  hoopoo-system-sleep
+--- exit 0 ---
+=== hoopoo-system-wake ===
+Usage:
+  hoopoo system wake
+
+Wake displays and restore brightness after idle
+
+Examples:
+  hoopoo system wake
+
+Binary:
+  hoopoo-system-wake
+--- exit 0 ---
+=== hoopoo-theme-bg-install ===
+Usage:
+  hoopoo theme bg install [image-paths-or-urls...]
+
+Install background images to the current theme
+
+Arguments:
+  [image-paths-or-urls...]
+
+Examples:
+  hoopoo theme bg install
+  hoopoo theme bg install ~/Pictures/wallpaper.jpg
+  hoopoo theme bg install https://example.com/bg.jpg
+
+Binary:
+  hoopoo-theme-bg-install
+--- exit 0 ---
+=== hoopoo-theme-bg-next ===
+Usage:
+  hoopoo theme bg next
+
+Cycle to the next background for the current theme.
+
+Examples:
+  hoopoo theme bg next
+
+Binary:
+  hoopoo-theme-bg-next
+--- exit 0 ---
+=== hoopoo-theme-bg-set ===
+Usage:
+  hoopoo theme bg set <path-to-image>
+
+Set the current background image.
+
+Arguments:
+  <path-to-image>
+
+Examples:
+  hoopoo theme bg set ~/Pictures/wallpaper.png
+
+Binary:
+  hoopoo-theme-bg-set
+--- exit 0 ---
+=== hoopoo-theme-current ===
+Usage:
+  hoopoo theme current
+
+Show current theme.
+
+Examples:
+  hoopoo theme current
+
+Binary:
+  hoopoo-theme-current
+--- exit 0 ---
+=== hoopoo-theme-install ===
+Usage:
+  hoopoo theme install
+
+Install a new theme interactively.
+
+Examples:
+  hoopoo theme install
+
+Binary:
+  hoopoo-theme-install
+--- exit 0 ---
+=== hoopoo-theme-list ===
+Usage:
+  hoopoo theme list
+
+List available themes.
+
+Examples:
+  hoopoo theme list
+  hoopoo theme set "Tokyo Night"
+
+Binary:
+  hoopoo-theme-list
+--- exit 0 ---
+=== hoopoo-theme-manage ===
+Usage:
+  hoopoo theme manage
+
+Manage installed themes (install, remove, update).
+
+Examples:
+  hoopoo theme manage
+
+Binary:
+  hoopoo-theme-manage
+--- exit 0 ---
+=== hoopoo-theme-refresh ===
+Usage:
+  hoopoo theme refresh
+
+Refresh the current theme from its templates.
+
+Examples:
+  hoopoo theme refresh
+
+Binary:
+  hoopoo-theme-refresh
+--- exit 0 ---
+=== hoopoo-theme-remove ===
+Usage:
+  hoopoo theme remove [theme-name]
+
+Remove a user-installed theme.
+
+Arguments:
+  [theme-name]
+
+Examples:
+  hoopoo theme remove "Tokyo Night"
+
+Binary:
+  hoopoo-theme-remove
+--- exit 0 ---
+=== hoopoo-theme-set ===
+Usage:
+  hoopoo theme set <theme-name>
+
+Apply an Hoopoo theme.
+
+Arguments:
+  <theme-name>
+
+Examples:
+  hoopoo theme list
+  hoopoo theme set "Tokyo Night"
+
+Binary:
+  hoopoo-theme-set
+--- exit 0 ---
+=== hoopoo-theme-update ===
+Usage:
+  hoopoo theme update
+
+Update user-installed git themes.
+
+Examples:
+  hoopoo theme update
+
+Binary:
+  hoopoo-theme-update
+--- exit 0 ---
+=== hoopoo-toggle ===
+Usage:
+  hoopoo toggle [--enabled-notification <text>] [--disabled-notification <text>] <flag-name>
+
+Toggle Hoopoo features between enabled and disabled
+
+Arguments:
+  [--enabled-notification <text>] [--disabled-notification <text>] <flag-name>
+
+Binary:
+  hoopoo-toggle
+
+Related commands:
+  hoopoo toggle clear <flag-name>       Clear a hoopoo toggle flag (remove state file)
+  hoopoo toggle disabled <flag-name>    Check if a hoopoo toggle flag is currently disabled
+  hoopoo toggle enabled <flag-name>     Check if a toggle is enabled (flag file exists)
+  hoopoo toggle hybrid gpu              Run the toggle hybrid gpu command
+  hoopoo toggle idle                    Run the toggle idle command
+  hoopoo toggle notification silencing  Run the toggle notification silencing command
+  hoopoo toggle suspend                 Toggle suspend availability in the system menu
+  hoopoo toggle touchpad                Toggle the touchpad on/off
+  hoopoo toggle touchscreen             Toggle the touch functionality of the screen on/off
+  hoopoo toggle waybar                  Toggle Waybar visibility
+  hoopoo toggle waybar position         Toggle Waybar position between top and bottom
+  hoopoo toggle waybar transparency     Toggle Waybar background transparency
+--- exit 0 ---
+=== hoopoo-toggle-clear ===
+Usage:
+  hoopoo toggle clear <flag-name>
+
+Clear a hoopoo toggle flag (remove state file)
+
+Arguments:
+  <flag-name>
+
+Binary:
+  hoopoo-toggle-clear
+--- exit 0 ---
+=== hoopoo-toggle-disabled ===
+Usage:
+  hoopoo toggle disabled <flag-name>
+
+Check if a hoopoo toggle flag is currently disabled
+
+Arguments:
+  <flag-name>
+
+Binary:
+  hoopoo-toggle-disabled
+--- exit 0 ---
+=== hoopoo-toggle-enabled ===
+Usage:
+  hoopoo toggle enabled <flag-name>
+
+Check if a toggle is enabled (flag file exists)
+
+Arguments:
+  <flag-name>
+
+Binary:
+  hoopoo-toggle-enabled
+--- exit 0 ---
+=== hoopoo-toggle-hybrid-gpu ===
+Usage:
+  hoopoo toggle hybrid gpu
+
+Run the toggle hybrid gpu command
+
+Binary:
+  hoopoo-toggle-hybrid-gpu
+--- exit 0 ---
+=== hoopoo-toggle-idle ===
+Usage:
+  hoopoo toggle idle
+
+Run the toggle idle command
+
+Binary:
+  hoopoo-toggle-idle
+--- exit 0 ---
+=== hoopoo-toggle-notification-silencing ===
+Usage:
+  hoopoo toggle notification silencing
+
+Run the toggle notification silencing command
+
+Binary:
+  hoopoo-toggle-notification-silencing
+--- exit 0 ---
+=== hoopoo-toggle-suspend ===
+Usage:
+  hoopoo toggle suspend
+
+Toggle suspend availability in the system menu
+
+Binary:
+  hoopoo-toggle-suspend
+--- exit 0 ---
+=== hoopoo-toggle-touchpad ===
+Usage:
+  hoopoo toggle touchpad
+
+Toggle the touchpad on/off
+
+Binary:
+  hoopoo-toggle-touchpad
+--- exit 0 ---
+=== hoopoo-toggle-touchscreen ===
+Usage:
+  hoopoo toggle touchscreen
+
+Toggle the touch functionality of the screen on/off
+
+Binary:
+  hoopoo-toggle-touchscreen
+--- exit 0 ---
+=== hoopoo-toggle-waybar ===
+Usage:
+  hoopoo toggle waybar
+
+Toggle Waybar visibility
+
+Examples:
+  hoopoo toggle waybar
+
+Binary:
+  hoopoo-toggle-waybar
+--- exit 0 ---
+=== hoopoo-toggle-waybar-position ===
+Usage:
+  hoopoo toggle waybar position
+
+Toggle Waybar position between top and bottom
+
+Examples:
+  hoopoo toggle waybar position
+
+Binary:
+  hoopoo-toggle-waybar-position
+--- exit 0 ---
+=== hoopoo-toggle-waybar-transparency ===
+Usage:
+  hoopoo toggle waybar transparency
+
+Toggle Waybar background transparency
+
+Examples:
+  hoopoo toggle waybar-transparency
+
+Binary:
+  hoopoo-toggle-waybar-transparency
+--- exit 0 ---
+=== hoopoo-transcode ===
+Usage:
+  hoopoo transcode
+
+Run the transcode command
+
+Binary:
+  hoopoo-transcode
+--- exit 0 ---
+=== hoopoo-tui-install ===
+Usage:
+  hoopoo tui install
+
+Run the tui install command
+
+Binary:
+  hoopoo-tui-install
+--- exit 0 ---
+=== hoopoo-tui-remove ===
+Usage:
+  hoopoo tui remove
+
+Remove selected TUI desktop shortcuts.
+
+Binary:
+  hoopoo-tui-remove
+--- exit 0 ---
+=== hoopoo-tz-select ===
+Usage:
+  hoopoo tz select
+
+Run the tz select command
+
+Binary:
+  hoopoo-tz-select
+--- exit 0 ---
+=== hoopoo-update ===
+Usage:
+  hoopoo update
+
+Run the update command
+
+Binary:
+  hoopoo-update
+
+Related commands:
+  hoopoo update analyze logs     Run the update analyze logs command
+  hoopoo update aur pkgs         Run the update aur pkgs command
+  hoopoo update available        Check if a Hoopoo update is available.
+  hoopoo update available reset  Run the update available reset command
+  hoopoo update branch <branch>  Switch Hoopoo branches and update from the selected branch.
+  hoopoo update confirm          Run the update confirm command
+  hoopoo update firmware         Run the update firmware command
+  hoopoo update flatpak pkgs     Run the update flatpak pkgs command
+  hoopoo update git              Run the update git command
+  hoopoo update keyring          Run the update keyring command
+  hoopoo update mirrors          Run the update mirrors command
+  hoopoo update orphan pkgs      Run the update orphan pkgs command
+  hoopoo update perform          Run the update perform command
+  hoopoo update restart          Run the update restart command
+  hoopoo update system pkgs      Run the update system pkgs command
+  hoopoo update time             Run the update time command
+--- exit 0 ---
+=== hoopoo-update-analyze-logs ===
+Usage:
+  hoopoo update analyze logs
+
+Run the update analyze logs command
+
+Binary:
+  hoopoo-update-analyze-logs
+--- exit 0 ---
+=== hoopoo-update-aur-pkgs ===
+Usage:
+  hoopoo update aur pkgs
+
+Run the update aur pkgs command
+
+Binary:
+  hoopoo-update-aur-pkgs
+--- exit 0 ---
+=== hoopoo-update-available ===
+Usage:
+  hoopoo update available
+
+Check if a Hoopoo update is available.
+
+Binary:
+  hoopoo-update-available
+--- exit 0 ---
+=== hoopoo-update-available-reset ===
+Usage:
+  hoopoo update available reset
+
+Run the update available reset command
+
+Binary:
+  hoopoo-update-available-reset
+--- exit 0 ---
+=== hoopoo-update-branch ===
+Usage:
+  hoopoo update branch <branch>
+
+Switch Hoopoo branches and update from the selected branch.
+
+Arguments:
+  <branch>
+
+Binary:
+  hoopoo-update-branch
+--- exit 0 ---
+=== hoopoo-update-confirm ===
+Usage:
+  hoopoo update confirm
+
+Run the update confirm command
+
+Binary:
+  hoopoo-update-confirm
+--- exit 0 ---
+=== hoopoo-update-firmware ===
+Usage:
+  hoopoo update firmware
+
+Run the update firmware command
+
+Binary:
+  hoopoo-update-firmware
+--- exit 0 ---
+=== hoopoo-update-flatpak-pkgs ===
+Usage:
+  hoopoo update flatpak pkgs
+
+Run the update flatpak pkgs command
+
+Binary:
+  hoopoo-update-flatpak-pkgs
+--- exit 0 ---
+=== hoopoo-update-git ===
+Usage:
+  hoopoo update git
+
+Run the update git command
+
+Binary:
+  hoopoo-update-git
+--- exit 0 ---
+=== hoopoo-update-keyring ===
+Usage:
+  hoopoo update keyring
+
+Run the update keyring command
+
+Binary:
+  hoopoo-update-keyring
+--- exit 0 ---
+=== hoopoo-update-mirrors ===
+Usage:
+  hoopoo update mirrors
+
+Run the update mirrors command
+
+Binary:
+  hoopoo-update-mirrors
+--- exit 0 ---
+=== hoopoo-update-orphan-pkgs ===
+Usage:
+  hoopoo update orphan pkgs
+
+Run the update orphan pkgs command
+
+Binary:
+  hoopoo-update-orphan-pkgs
+--- exit 0 ---
+=== hoopoo-update-perform ===
+Usage:
+  hoopoo update perform
+
+Run the update perform command
+
+Binary:
+  hoopoo-update-perform
+--- exit 0 ---
+=== hoopoo-update-restart ===
+Usage:
+  hoopoo update restart
+
+Run the update restart command
+
+Binary:
+  hoopoo-update-restart
+--- exit 0 ---
+=== hoopoo-update-system-pkgs ===
+Usage:
+  hoopoo update system pkgs
+
+Run the update system pkgs command
+
+Binary:
+  hoopoo-update-system-pkgs
+--- exit 0 ---
+=== hoopoo-update-time ===
+Usage:
+  hoopoo update time
+
+Run the update time command
+
+Binary:
+  hoopoo-update-time
+--- exit 0 ---
+=== hoopoo-version ===
+Usage:
+  hoopoo version
+
+Print the installed Hoopoo version
+
+Binary:
+  hoopoo-version
+
+Related commands:
+  hoopoo version branch   Print the current Hoopoo git branch
+  hoopoo version channel  Print the active Hoopoo channel based on current git branch.
+  hoopoo version pkgs     Print when system packages were last upgraded
+--- exit 0 ---
+=== hoopoo-version-branch ===
+Usage:
+  hoopoo version branch
+
+Print the current Hoopoo git branch
+
+Binary:
+  hoopoo-version-branch
+--- exit 0 ---
+=== hoopoo-version-channel ===
+Usage:
+  hoopoo version channel
+
+Print the active Hoopoo channel based on current git branch.
+
+Binary:
+  hoopoo-version-channel
+--- exit 0 ---
+=== hoopoo-version-pkgs ===
+Usage:
+  hoopoo version pkgs
+
+Print when system packages were last upgraded
+
+Binary:
+  hoopoo-version-pkgs
+--- exit 0 ---
+=== hoopoo-voxtype-install ===
+Usage:
+  hoopoo voxtype install
+
+Run the voxtype install command
+
+Binary:
+  hoopoo-voxtype-install
+--- exit 0 ---
+=== hoopoo-voxtype-remove ===
+Usage:
+  hoopoo voxtype remove
+
+Run the voxtype remove command
+
+Binary:
+  hoopoo-voxtype-remove
+--- exit 0 ---
+=== hoopoo-voxtype-status ===
+Usage:
+  hoopoo voxtype status
+
+Clean up the voxtype --follow child when Waybar reloads.
+
+Binary:
+  hoopoo-voxtype-status
+--- exit 0 ---
+=== hoopoo-waybar-taskbar ===
+Usage:
+  hoopoo waybar taskbar
+
+Run the waybar taskbar command
+
+Binary:
+  hoopoo-waybar-taskbar
+--- exit 0 ---
+=== hoopoo-webapp-install ===
+Usage:
+  hoopoo webapp install
+
+Run the webapp install command
+
+Binary:
+  hoopoo-webapp-install
+--- exit 0 ---
+=== hoopoo-webapp-remove ===
+Usage:
+  hoopoo webapp remove
+
+Remove web app desktop launchers.
+
+Binary:
+  hoopoo-webapp-remove
+--- exit 0 ---
+=== hoopoo-wifi-powersave ===
+Usage:
+  hoopoo wifi powersave <on|off>
+
+Set Wi-Fi power save mode on wireless interfaces.
+
+Arguments:
+  <on|off>
+
+Binary:
+  hoopoo-wifi-powersave
+--- exit 0 ---

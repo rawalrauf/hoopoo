@@ -1,6 +1,6 @@
 // hoopoo:summary=Toggle window transparency on/off in niri
 
-package main
+package cmd_niri_window_transparency_toggle
 
 import (
 	"os"
@@ -18,7 +18,7 @@ const kdlContent = `window-rule {
     opacity 1.0
 }`
 
-func main() {
+func Run(argv []string) {
 	// Check if currently disabled (inverted logic)
 	isDisabled := exec.Command("hoopoo", "niri", "toggle", "enabled", toggleFile).Run() == nil
 

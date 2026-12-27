@@ -1,7 +1,7 @@
 // hoopoo:summary=Refresh the SDDM theme from default
 // hoopoo:requires-sudo=true
 
-package main
+package cmd_refresh_sddm
 
 import (
   "os/exec"
@@ -10,7 +10,7 @@ import (
   "hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
   sddmThemeDir := "/usr/share/sddm/themes/hoopoo"
   defaultSddmTheme := filepath.Join(paths.Hoopoo(), "default/sddm/hoopoo")
 

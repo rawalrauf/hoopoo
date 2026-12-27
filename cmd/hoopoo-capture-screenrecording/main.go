@@ -1,4 +1,4 @@
-package main
+package cmd_capture_screenrecording
 
 import (
   "os"
@@ -17,7 +17,7 @@ import (
 // hoopoo:examples=hoopoo screenrecord | hoopoo capture screenrecording --with-desktop-audio
 // hoopoo:aliases=hoopoo screenrecord
 
-func main() {
+func Run(argv []string) {
   // Get output directory
   outputDir := os.Getenv("HOOPOO_SCREENRECORD_DIR")
   if outputDir == "" {
@@ -46,7 +46,7 @@ func main() {
   
   stopRecording := false
   
-  for _, arg := range os.Args[1:] {
+  for _, arg := range argv {
     switch {
     case arg == "--with-desktop-audio":
       opts.DesktopAudio = true

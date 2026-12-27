@@ -2,7 +2,7 @@
 // hoopoo:args=<0-100>
 // hoopoo:examples=hoopoo swayosd brightness 0 | hoopoo swayosd brightness 50 | hoopoo swayosd brightness 100
 
-package main
+package cmd_swayosd_brightness
 
 import (
 	"fmt"
@@ -11,12 +11,12 @@ import (
 	"strconv"
 )
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		os.Exit(1)
 	}
 
-	percent, err := strconv.Atoi(os.Args[1])
+	percent, err := strconv.Atoi(argv[0])
 	if err != nil || percent < 0 || percent > 100 {
 		os.Exit(1)
 	}

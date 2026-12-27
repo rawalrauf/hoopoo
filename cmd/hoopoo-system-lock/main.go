@@ -3,7 +3,7 @@
 // hoopoo:name=lock
 // hoopoo:examples=hoopoo system lock
 
-package main
+package cmd_system_lock
 
 import (
 	"os"
@@ -14,7 +14,7 @@ import (
 	"hoopoo/pkg/system/process"
 )
 
-func main() {
+func Run(argv []string) {
 	if process.IsRunning("keepassxc") {
 		cmd := exec.Command("keepassxc", "--lock")
 		cmd.Stdout = nil

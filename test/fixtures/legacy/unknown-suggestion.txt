@@ -1,0 +1,3 @@
+Unknown Hoopoo command: hoopoo the
+Did you mean: hoopoo theme ?
+Run 'hoopoo commands --all' to discover available commands.

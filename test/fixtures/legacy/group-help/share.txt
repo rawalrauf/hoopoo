@@ -1,0 +1,8 @@
+Usage:
+  hoopoo share
+
+Run the share command
+
+Binary:
+  hoopoo-share
+--- exit 0 ---

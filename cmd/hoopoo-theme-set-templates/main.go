@@ -3,7 +3,7 @@
 // hoopoo:examples=hoopoo theme set templates
 // hoopoo:hidden=true
 
-package main
+package cmd_theme_set_templates
 
 import (
 	"bufio"
@@ -17,7 +17,7 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
 	templatesDir := filepath.Join(paths.Hoopoo(), "default/themed")
 	userTemplatesDir := filepath.Join(paths.UserConfig(), "hoopoo/themed")
 	nextThemeDir := filepath.Join(paths.UserConfig(), "hoopoo/current/next-theme")

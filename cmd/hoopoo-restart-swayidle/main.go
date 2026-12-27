@@ -1,6 +1,6 @@
 // hoopoo:summary=Restart the swayidle service (used for idle detection and auto-lock).
 
-package main
+package cmd_restart_swayidle
 
 import (
   "os"
@@ -11,7 +11,7 @@ import (
   "hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
   configPath := filepath.Join(paths.UserConfig(), "swayidle/swayidle.conf")
   
   // Call hoopoo restart app with swayidle

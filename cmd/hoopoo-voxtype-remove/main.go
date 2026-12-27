@@ -1,4 +1,4 @@
-package main
+package cmd_voxtype_remove
 
 // hoopoo:summary=Remove Voxtype dictation and its configuration.
 // hoopoo:requires-sudo=true
@@ -13,7 +13,7 @@ import (
 	"hoopoo/pkg/system/systemd"
 )
 
-func main() {
+func Run(argv []string) {
 	// Check if voxtype is installed
 	if _, err := exec.LookPath("voxtype"); err != nil {
 		fmt.Println("Voxtype is not installed.")

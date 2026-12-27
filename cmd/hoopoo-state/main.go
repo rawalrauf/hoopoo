@@ -1,4 +1,4 @@
-package main
+package cmd_state
 
 import (
 	"fmt"
@@ -12,14 +12,14 @@ import (
 // hoopoo:args=<set|clear> <state-name-or-pattern>
 // hoopoo:hidden=true
 
-func main() {
-	if len(os.Args) < 3 {
+func Run(argv []string) {
+	if (len(argv)+1) < 3 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo state <set|clear> <state-name-or-pattern>")
 		os.Exit(1)
 	}
 
-	command := os.Args[1]
-	stateName := os.Args[2]
+	command := argv[0]
+	stateName := argv[1]
 
 	stateDir := paths.State()
 	if err := os.MkdirAll(stateDir, 0755); err != nil {

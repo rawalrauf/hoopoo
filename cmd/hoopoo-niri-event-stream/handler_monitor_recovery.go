@@ -1,6 +1,6 @@
 // Stateless handler: processes WorkspacesChanged events and returns immediately
 
-package main
+package cmd_niri_event_stream
 
 import (
 	"os/exec"

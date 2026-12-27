@@ -1,4 +1,4 @@
-package main
+package cmd_sudo_passwordless
 
 import (
   "fmt"
@@ -12,16 +12,16 @@ import (
 // hoopoo:args=[MINUTES]
 // hoopoo:requires-sudo=true
 
-func main() {
+func Run(argv []string) {
   user := os.Getenv("USER")
   nopasswdFile := "/etc/sudoers.d/99-hoopoo-nopasswd-" + user
   timerName := "hoopoo-nopasswd-expire-" + user
   flagFile := "/tmp/hoopoo-sudo-passwordless-" + user
   
   minutes := 15
-  if len(os.Args) > 1 {
+  if (len(argv)+1) > 1 {
     var err error
-    minutes, err = strconv.Atoi(os.Args[1])
+    minutes, err = strconv.Atoi(argv[0])
     if err != nil {
       fmt.Fprintln(os.Stderr, "Usage: hoopoo sudo passwordless [MINUTES]")
       os.Exit(1)
@@ -44,7 +44,7 @@ func main() {
   
   if fileExists {
     // Passwordless sudo is enabled
-    if len(os.Args) > 1 {
+    if (len(argv)+1) > 1 {
       // Update timer duration
       exec.Command("systemctl", "stop", timerName+".timer").Run()
       if !armExpiry(user, nopasswdFile, flagFile, timerName, minutes) {

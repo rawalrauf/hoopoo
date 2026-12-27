@@ -2,7 +2,7 @@
 // hoopoo:args=[image-paths-or-urls...]
 // hoopoo:examples=hoopoo theme bg install | hoopoo theme bg install ~/Pictures/wallpaper.jpg | hoopoo theme bg install https://example.com/bg.jpg
 
-package main
+package cmd_theme_bg_install
 
 import (
 	"fmt"
@@ -17,7 +17,7 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
 	themeNamePath := filepath.Join(paths.UserConfig(), "hoopoo", "current", "theme.name")
 	themeName, err := os.ReadFile(themeNamePath)
 	if err != nil {
@@ -30,7 +30,7 @@ func main() {
 
 	var files []string
 
-	if len(os.Args) == 1 {
+	if (len(argv)+1) == 1 {
 		selected, err := portal.SelectFiles(portal.FileSelectOptions{
 			Title:      "Select background images",
 			Extensions: []string{"jpg", "jpeg", "png", "webp", "gif", "bmp", "avif"},
@@ -41,7 +41,7 @@ func main() {
 		}
 		files = selected
 	} else {
-		files = os.Args[1:]
+		files = argv
 	}
 
 	var lastInstalled string

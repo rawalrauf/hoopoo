@@ -1,4 +1,4 @@
-package main
+package cmd_setup_dns
 
 // hoopoo:summary=Configure the system DNS provider.
 // hoopoo:args=[Cloudflare|Google|DHCP|Custom]
@@ -121,11 +121,11 @@ func restartServices() error {
   return cmd.Run()
 }
 
-func main() {
+func Run(argv []string) {
   var dns string
 
-  if len(os.Args) > 1 {
-    dns = os.Args[1]
+  if (len(argv)+1) > 1 {
+    dns = argv[0]
   } else {
     cmd := exec.Command("gum", "choose", "--height", "6", "--header", "Select DNS provider", "Cloudflare", "Google", "DHCP", "Custom")
     cmd.Stdin = os.Stdin

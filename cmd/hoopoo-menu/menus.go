@@ -1,4 +1,4 @@
-package main
+package cmd_menu
 
 import (
   "fmt"

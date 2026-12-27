@@ -3,13 +3,13 @@
 // hoopoo:name=wake
 // hoopoo:examples=hoopoo system wake
 
-package main
+package cmd_system_wake
 
 import (
 	"os/exec"
 )
 
-func main() {
+func Run(argv []string) {
 	exec.Command("hoopoo", "brightness", "display", "on").Run()
 	exec.Command("hoopoo", "brightness", "keyboard", "restore").Run()
 }

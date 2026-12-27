@@ -1,6 +1,6 @@
 // hoopoo:summary=Detect whether the computer is a Framework Laptop 16.
 
-package main
+package cmd_hw_framework16
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/hardware"
 )
 
-func main() {
+func Run(argv []string) {
   if hardware.IsFramework16() {
     os.Exit(0)
   }

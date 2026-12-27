@@ -1,0 +1,5 @@
+Default commands — Default application selection:
+  hoopoo default browser [chromium|chrome|brave|brave-origin|edge|firefox|zen|vivaldi]  Set the default browser for Hoopoo and XDG handlers
+  hoopoo default editor [code|cursor|zed|sublime_text|helix|vim|emacs|nvim]             Set the default editor for $EDITOR
+  hoopoo default terminal [alacritty|foot|ghostty|kitty]                                Set the default terminal used by xdg-terminal-exec
+--- exit 0 ---

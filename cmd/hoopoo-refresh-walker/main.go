@@ -1,6 +1,6 @@
 // hoopoo:summary=Overwrite the user configs for the Walker application launcher (which also powers the Hoopoo Menu) and restart the services.
 
-package main
+package cmd_refresh_walker
 
 import (
   "os"
@@ -12,7 +12,7 @@ import (
   "hoopoo/pkg/system/systemd"
 )
 
-func main() {
+func Run(argv []string) {
   userConfig := paths.UserConfig()
   hoopooPath := paths.Hoopoo()
 

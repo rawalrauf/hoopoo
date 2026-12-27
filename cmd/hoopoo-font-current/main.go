@@ -3,7 +3,7 @@
 // hoopoo:name=current
 // hoopoo:examples=hoopoo font current
 
-package main
+package cmd_font_current
 
 import (
   "fmt"
@@ -11,7 +11,7 @@ import (
   "hoopoo/pkg/font"
 )
 
-func main() {
+func Run(argv []string) {
   current := font.Current()
   if current == "" {
     fmt.Println("No font configured")

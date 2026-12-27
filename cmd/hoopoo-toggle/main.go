@@ -1,7 +1,7 @@
 // hoopoo:summary=Toggle Hoopoo features between enabled and disabled
 // hoopoo:args=[--enabled-notification <text>] [--disabled-notification <text>] <flag-name>
 
-package main
+package cmd_toggle
 
 import (
 	"fmt"
@@ -11,9 +11,9 @@ import (
 	"hoopoo/pkg/toggle"
 )
 
-func main() {
+func Run(argv []string) {
 	var enabledNotification, disabledNotification string
-	args := os.Args[1:]
+	args := argv
 
 	for len(args) > 1 {
 		switch args[0] {

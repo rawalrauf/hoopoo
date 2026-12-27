@@ -1,4 +1,4 @@
-package main
+package cmd_update_system_pkgs
 
 // hoopoo:summary=Update system packages with pacman.
 // hoopoo:requires-sudo=true
@@ -9,7 +9,7 @@ import (
 	"os/exec"
 )
 
-func main() {
+func Run(argv []string) {
 	// Update pacman packages
 	fmt.Println("\033[32m\nUpdate system packages\033[0m")
 

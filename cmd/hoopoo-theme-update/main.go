@@ -2,7 +2,7 @@
 // hoopoo:args=
 // hoopoo:examples=hoopoo theme update
 
-package main
+package cmd_theme_update
 
 import (
 	"fmt"
@@ -13,7 +13,7 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
 	themesDir := filepath.Join(paths.UserConfig(), "hoopoo/themes")
 
 	entries, err := os.ReadDir(themesDir)

@@ -1,7 +1,7 @@
 // hoopoo:summary=Track keyboard backlight changes via polling (universal fallback).
 // hoopoo:hidden=true
 
-package main
+package cmd_kbd_track_polling
 
 import (
 	"os"
@@ -11,7 +11,7 @@ import (
 	"hoopoo/pkg/backlight/keyboard"
 )
 
-func main() {
+func Run(argv []string) {
 	cfg, err := config.Load()
 	if err != nil {
 		os.Exit(0)

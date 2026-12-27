@@ -1,0 +1,8 @@
+Usage:
+  hoopoo migrate
+
+Run all pending migrations to bring the system in line with the installed version.
+
+Binary:
+  hoopoo-migrate
+--- exit 0 ---

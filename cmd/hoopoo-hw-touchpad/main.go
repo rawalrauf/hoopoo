@@ -1,6 +1,6 @@
 // hoopoo:summary=Check if a touchpad or trackpad device is present
 
-package main
+package cmd_hw_touchpad
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/hardware"
 )
 
-func main() {
+func Run(argv []string) {
   if hardware.HasTouchpad() {
     os.Exit(0)
   }

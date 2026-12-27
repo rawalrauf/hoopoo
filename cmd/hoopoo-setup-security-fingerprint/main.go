@@ -1,4 +1,4 @@
-package main
+package cmd_setup_security_fingerprint
 
 // hoopoo:summary=Set up fingerprint authentication for sudo, polkit, and lock screen.
 // hoopoo:requires-sudo=true
@@ -95,7 +95,7 @@ func addHyprlockFingerprintIcon() error {
   return nil
 }
 
-func main() {
+func Run(argv []string) {
   fmt.Printf("%sSetting up fingerprint scanner for authentication.\n\n%s", colorGreen, colorReset)
 
   // Install required packages

@@ -2,7 +2,7 @@
 // hoopoo:args=
 // hoopoo:examples=hoopoo theme refresh
 
-package main
+package cmd_theme_refresh
 
 import (
 	"os"
@@ -12,7 +12,7 @@ import (
 	"hoopoo/pkg/theme"
 )
 
-func main() {
+func Run(argv []string) {
 	content, err := os.ReadFile(theme.CurrentThemeNamePath())
 	if err != nil {
 		return

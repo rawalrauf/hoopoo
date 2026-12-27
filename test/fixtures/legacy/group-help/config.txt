@@ -1,0 +1,3 @@
+Config commands — System configuration helpers:
+  hoopoo config direct boot  Run the config direct boot command
+--- exit 0 ---

@@ -1,7 +1,7 @@
 // hoopoo:summary=Install an npx wrapper for a given npm package.
 // hoopoo:args=<package> [command-name]
 
-package main
+package cmd_npx_install
 
 import (
 	"fmt"
@@ -9,16 +9,16 @@ import (
 	"path/filepath"
 )
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo npx install <package> [command-name]")
 		os.Exit(1)
 	}
 
-	pkg := os.Args[1]
+	pkg := argv[0]
 	command := pkg
-	if len(os.Args) > 2 {
-		command = os.Args[2]
+	if (len(argv)+1) > 2 {
+		command = argv[1]
 	}
 
 	homeDir, _ := os.UserHomeDir()

@@ -2,7 +2,7 @@
 // hoopoo:args=[--no-edit] [description]
 // hoopoo:examples=hoopoo dev add migration --no-edit | hoopoo dev add migration "switch brave to stable"
 
-package main
+package cmd_dev_add_migration
 
 import (
 	"fmt"
@@ -17,8 +17,8 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
-	noEdit, description := parseArgs()
+func Run(argv []string) {
+	noEdit, description := parseArgs(argv)
 	timestamp := getLastCommitTimestamp()
 	migrationsDir := filepath.Join(paths.Hoopoo(), "migrations")
 	os.MkdirAll(migrationsDir, 0755)
@@ -30,10 +30,10 @@ func main() {
 	fmt.Println(migrationPath)
 }
 
-func parseArgs() (bool, string) {
+func parseArgs(argv []string) (bool, string) {
 	var noEdit bool
 	var parts []string
-	for _, arg := range os.Args[1:] {
+	for _, arg := range argv {
 		if arg == "--no-edit" {
 			noEdit = true
 		} else {

@@ -1,4 +1,4 @@
-package main
+package cmd_update_keyring
 
 // hoopoo:summary=Ensure the Hoopoo and Arch keyring packages are installed and populated.
 // hoopoo:requires-sudo=true
@@ -11,7 +11,7 @@ import (
 
 const hoopooKeyID = "D3931CBE26A484582489EEB7394AFBE6E502DB8F"
 
-func main() {
+func Run(argv []string) {
 	// Check if hoopoo-keyring needs setup
 	if needsHoopooKeyring() {
 		setupHoopooKeyring()

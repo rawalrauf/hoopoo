@@ -1,6 +1,6 @@
 // hoopoo:summary=Toggle window gaps on/off in niri
 
-package main
+package cmd_niri_window_gaps_toggle
 
 import (
   "os/exec"
@@ -15,7 +15,7 @@ const kdlContent = `layout {
     gaps 12
 }`
 
-func main() {
+func Run(argv []string) {
   // Check if currently enabled
   isEnabled := exec.Command("hoopoo", "niri", "toggle", "enabled", toggleFile).Run() == nil
 

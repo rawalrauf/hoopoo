@@ -1,4 +1,4 @@
-package main
+package cmd_capture_text_extraction
 
 import (
   "bytes"
@@ -11,7 +11,7 @@ import (
 // hoopoo:group=capture
 // hoopoo:examples=hoopoo capture text extraction
 
-func main() {
+func Run(argv []string) {
   // Get selection region with slurp
   cmd := exec.Command("slurp")
   output, err := cmd.Output()

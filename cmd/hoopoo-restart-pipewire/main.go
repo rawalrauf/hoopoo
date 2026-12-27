@@ -1,6 +1,6 @@
 // hoopoo:summary=Restart the PipeWire audio service to fix audio issues or apply new configuration.
 
-package main
+package cmd_restart_pipewire
 
 import (
   "fmt"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/system/systemd"
 )
 
-func main() {
+func Run(argv []string) {
   fmt.Println("Restarting PipeWire audio services...\n")
   
   // Restart wireplumber and pipewire

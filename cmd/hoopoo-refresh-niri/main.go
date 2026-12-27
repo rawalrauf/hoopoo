@@ -1,6 +1,6 @@
 // hoopoo:summary=Reset niri user configs to Hoopoo defaults
 
-package main
+package cmd_refresh_niri
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "syscall"
 )
 
-func main() {
+func Run(argv []string) {
   // Refresh all niri config files
   configs := []string{
     "niri/config.kdl",

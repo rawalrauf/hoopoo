@@ -1,7 +1,7 @@
 // hoopoo:summary=Reset the trackpad by unbinding and rebinding its driver.
 // hoopoo:requires-sudo=true
 
-package main
+package cmd_restart_trackpad
 
 import (
   "fmt"
@@ -18,7 +18,7 @@ func writeToSysfs(path, value string) {
   cmd.Run()
 }
 
-func main() {
+func Run(argv []string) {
   // Reset i2c_hid_acpi devices
   pattern := "/sys/bus/i2c/drivers/i2c_hid_acpi/i2c-*"
   matches, _ := filepath.Glob(pattern)

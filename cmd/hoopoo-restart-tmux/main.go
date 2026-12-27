@@ -1,6 +1,6 @@
 // hoopoo:summary=Restart tmux if running with the latest configuration
 
-package main
+package cmd_restart_tmux
 
 import (
   "os/exec"
@@ -10,7 +10,7 @@ import (
   "hoopoo/pkg/system/process"
 )
 
-func main() {
+func Run(argv []string) {
   // Check if tmux is running
   if process.IsRunning("tmux") {
     configPath := filepath.Join(paths.UserConfig(), "tmux/tmux.conf")

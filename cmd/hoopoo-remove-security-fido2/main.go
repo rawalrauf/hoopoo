@@ -1,4 +1,4 @@
-package main
+package cmd_remove_security_fido2
 
 // hoopoo:summary=Remove FIDO2 authentication from sudo and polkit.
 // hoopoo:requires-sudo=true
@@ -50,7 +50,7 @@ func removeFIDO2Config() error {
 	return nil
 }
 
-func main() {
+func Run(argv []string) {
 	fmt.Println("\033[32mRemoving FIDO2 device from authentication.\n\033[0m")
 
 	// Remove PAM configuration

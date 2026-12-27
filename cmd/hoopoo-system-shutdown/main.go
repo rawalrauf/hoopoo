@@ -1,4 +1,4 @@
-package main
+package cmd_system_shutdown
 
 import (
 	"os/exec"
@@ -10,7 +10,7 @@ import (
 // hoopoo:examples=hoopoo shutdown | hoopoo system shutdown
 // hoopoo:aliases=hoopoo shutdown
 
-func main() {
+func Run(argv []string) {
 	exec.Command("hoopoo", "state", "clear", "re*-required").Run()
 
 	cmd := exec.Command("bash", "-c", "sleep 2 && systemctl poweroff --no-wall")

@@ -1,7 +1,7 @@
 // hoopoo:summary=Detect keyboard backlight hardware and generate config.
 // hoopoo:hidden=true
 
-package main
+package cmd_kbd_backlight_detect
 
 import (
 	"fmt"
@@ -10,7 +10,7 @@ import (
 	"hoopoo/pkg/backlight/config"
 )
 
-func main() {
+func Run(argv []string) {
 	cfg, err := config.Detect()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

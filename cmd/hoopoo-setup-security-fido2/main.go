@@ -1,4 +1,4 @@
-package main
+package cmd_setup_security_fido2
 
 // hoopoo:summary=Set up FIDO2 authentication for sudo and polkit.
 // hoopoo:requires-sudo=true
@@ -76,7 +76,7 @@ session   required pam_unix.so
   return nil
 }
 
-func main() {
+func Run(argv []string) {
   fmt.Printf("%sSetting up FIDO2 device for authentication.\n\n%s", colorGreen, colorReset)
 
   // Install required packages

@@ -1,4 +1,4 @@
-package main
+package cmd_toggle_idle
 
 import (
   "os/exec"
@@ -10,7 +10,7 @@ import (
 
 // hoopoo:summary=Toggle swayidle idle locking
 
-func main() {
+func Run(argv []string) {
   if process.IsRunning("swayidle") {
     // Stop idle locking
     process.KillByName("swayidle")

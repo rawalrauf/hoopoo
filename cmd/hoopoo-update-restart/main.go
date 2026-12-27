@@ -1,4 +1,4 @@
-package main
+package cmd_update_restart
 
 // hoopoo:summary=Prompt for required reboot or service restarts after updates.
 
@@ -12,7 +12,7 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
 	fmt.Println()
 
 	// Check for kernel update

@@ -1,4 +1,4 @@
-package main
+package cmd_install_vscode
 
 // hoopoo:summary=Install VS Code and configure Hoopoo defaults for secrets, updates, and theme.
 
@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 )
 
-func main() {
+func Run(argv []string) {
 	fmt.Println("Installing VSCode...")
 
 	// Install VSCode package

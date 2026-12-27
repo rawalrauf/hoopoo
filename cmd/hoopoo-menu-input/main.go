@@ -4,22 +4,22 @@
 // hoopoo:args=prompt [walker args...]
 // hoopoo:examples=hoopoo menu input Reminder | hoopoo menu input "Reminder in minutes" --width 400
 
-package main
+package cmd_menu_input
 
 import (
 	"os"
 	"os/exec"
 )
 
-func main() {
+func Run(argv []string) {
 	prompt := "Input"
-	if len(os.Args) > 1 {
-		prompt = os.Args[1]
+	if (len(argv)+1) > 1 {
+		prompt = argv[0]
 	}
 
 	args := []string{"--dmenu", "--inputonly", "--width", "295", "--minheight", "1", "--maxheight", "1", "-p", prompt + "…"}
-	if len(os.Args) > 2 {
-		args = append(args, os.Args[2:]...)
+	if (len(argv)+1) > 2 {
+		args = append(args, argv[1:]...)
 	}
 
 	cmd := exec.Command("hoopoo", "launch", "walker")

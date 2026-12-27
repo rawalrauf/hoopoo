@@ -1,6 +1,6 @@
 // hoopoo:summary=Switch between audio outputs while preserving the mute status. By default mapped to Super + Mute.
 
-package main
+package cmd_audio_output_switch
 
 import (
 	"encoding/json"
@@ -21,7 +21,7 @@ type Sink struct {
 	Properties  map[string]string      `json:"properties"`
 }
 
-func main() {
+func Run(argv []string) {
 	sinks := getAvailableSinks()
 	if len(sinks) == 0 {
 		exec.Command("hoopoo", "swayosd", "client", "--custom-message", "No audio devices found").Run()

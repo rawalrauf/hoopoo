@@ -1,7 +1,7 @@
 // hoopoo:summary=Launch a TUI command in default terminal
 // hoopoo:args=[--app-id=ID] [--title=TITLE] <command> [args...]
 
-package main
+package cmd_launch_tui
 
 import (
   "fmt"
@@ -12,13 +12,13 @@ import (
   "syscall"
 )
 
-func main() {
-  if len(os.Args) < 2 {
+func Run(argv []string) {
+  if (len(argv)+1) < 2 {
     fmt.Fprintln(os.Stderr, "Usage: hoopoo launch tui [--app-id=ID] [--title=TITLE] <command> [args...]")
     os.Exit(1)
   }
 
-  args := os.Args[1:]
+  args := argv
   appID := ""
   title := ""
 

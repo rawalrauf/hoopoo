@@ -1,13 +1,11 @@
 // hoopoo:summary=Launch Walker and ensure its Elephant data provider is running
 
-package main
+package cmd_launch_walker
 
 import (
-  "os"
-
   "hoopoo/pkg/walker"
 )
 
-func main() {
-  walker.Launch(os.Args[1:])
+func Run(argv []string) {
+  walker.Launch(argv)
 }

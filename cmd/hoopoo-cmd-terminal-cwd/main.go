@@ -1,7 +1,7 @@
 // hoopoo:summary=Print the current working directory of the active terminal window.
 // hoopoo:hidden=true
 
-package main
+package cmd_cmd_terminal_cwd
 
 import (
 	"encoding/json"
@@ -18,7 +18,7 @@ type FocusedWindow struct {
 	PID int `json:"pid"`
 }
 
-func main() {
+func Run(argv []string) {
 	home := os.Getenv("HOME")
 	if home == "" {
 		home = "/"

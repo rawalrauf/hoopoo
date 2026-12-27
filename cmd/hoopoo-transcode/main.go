@@ -1,4 +1,4 @@
-package main
+package cmd_transcode
 
 import (
   "fmt"
@@ -17,14 +17,14 @@ import (
 // hoopoo:args=[input] [format] [resolution]
 // hoopoo:examples=hoopoo transcode|hoopoo transcode ~/Videos/demo.mov mp4 1080p|hoopoo transcode ~/Pictures/wallpaper.heic jpg medium
 
-func main() {
+func Run(argv []string) {
   var input, format, resolution string
   var positional []string
   
   // Parse arguments
   i := 1
-  for i < len(os.Args) {
-    arg := os.Args[i]
+  for i < (len(argv)+1) {
+    arg := argv[(i)-1]
     
     switch arg {
     case "--help", "-h":

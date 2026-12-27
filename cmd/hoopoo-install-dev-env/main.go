@@ -1,4 +1,4 @@
-package main
+package cmd_install_dev_env
 
 // hoopoo:summary=Install a supported development environment.
 // hoopoo:name=dev-env
@@ -74,13 +74,13 @@ func installNode() error {
 	return runCommand("mise", "use", "--global", "node")
 }
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo install dev-env <ruby|node|bun|deno|go|laravel|symfony|php|python|elixir|rust|java|kotlin|zig|ocaml|dotnet|clojure|scala|typescript|dart>")
 		os.Exit(1)
 	}
 
-	lang := os.Args[1]
+	lang := argv[0]
 
 	// Validate language
 	langNames := map[string]string{

@@ -1,0 +1,35 @@
+=== hoopoo screenshot (hoopoo-capture-screenshot) ===
+Usage:
+  hoopoo capture screenshot [smart|region|window|fullscreen] [--editor=<name>]
+
+Take a screenshot
+
+Arguments:
+  [smart|region|window|fullscreen] [--editor=<name>]
+
+Examples:
+  hoopoo screenshot
+  hoopoo capture screenshot region
+
+Aliases:
+  hoopoo screenshot
+
+Binary:
+  hoopoo-capture-screenshot
+--- exit 0 ---
+=== hoopoo logout (hoopoo-system-logout) ===
+Usage:
+  hoopoo system logout
+
+Log out of the current session
+
+Examples:
+  hoopoo logout
+  hoopoo system logout
+
+Aliases:
+  hoopoo logout
+
+Binary:
+  hoopoo-system-logout
+--- exit 0 ---

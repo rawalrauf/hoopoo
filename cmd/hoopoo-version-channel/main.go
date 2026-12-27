@@ -2,7 +2,7 @@
 // hoopoo:group=version
 // hoopoo:name=channel
 
-package main
+package cmd_version_channel
 
 import (
 	"fmt"
@@ -10,6 +10,6 @@ import (
 	"hoopoo/pkg/system/channels"
 )
 
-func main() {
+func Run(argv []string) {
 	fmt.Println(channels.GetCurrentChannel())
 }

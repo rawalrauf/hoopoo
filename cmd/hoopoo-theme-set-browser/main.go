@@ -3,7 +3,7 @@
 // hoopoo:examples=hoopoo theme set browser
 // hoopoo:hidden=true
 
-package main
+package cmd_theme_set_browser
 
 import (
 	"fmt"
@@ -17,7 +17,7 @@ import (
 	"hoopoo/pkg/system/process"
 )
 
-func main() {
+func Run(argv []string) {
 	chromiumTheme := filepath.Join(paths.UserConfig(), "hoopoo/current/theme/chromium.theme")
 	
 	var themeHex string

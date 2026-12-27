@@ -1,0 +1,6 @@
+Sudo commands — Sudo configuration helpers:
+  hoopoo sudo docker        Run the sudo docker command
+  hoopoo sudo keepalive     Run the sudo keepalive command
+  hoopoo sudo passwordless  Run the sudo passwordless command
+  hoopoo sudo reset         Reset the sudo lockout/faillock for the current user.
+--- exit 0 ---

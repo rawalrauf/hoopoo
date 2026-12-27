@@ -1,6 +1,6 @@
 // Stateful handler: resizes and randomly positions new floating windows.
 
-package main
+package cmd_niri_event_stream
 
 import (
 	"math"

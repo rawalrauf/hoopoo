@@ -1,7 +1,7 @@
 // hoopoo:summary=Finish the installation of Hoopoo with items that can only be done after logging in.
 // hoopoo:requires-sudo=true
 
-package main
+package cmd_first_run
 
 import (
 	"os"
@@ -11,7 +11,7 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
 	homeDir, _ := os.UserHomeDir()
 	firstRunMarker := filepath.Join(homeDir, ".local/state/hoopoo/first-run.mode")
 

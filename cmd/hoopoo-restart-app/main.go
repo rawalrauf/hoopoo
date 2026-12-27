@@ -1,7 +1,7 @@
 // hoopoo:summary=Restart an application by killing it and relaunching.
 // hoopoo:args=<application-name> [application-args...]
 
-package main
+package cmd_restart_app
 
 import (
   "fmt"
@@ -12,19 +12,19 @@ import (
   "hoopoo/pkg/system/process"
 )
 
-func main() {
-  if len(os.Args) < 2 {
+func Run(argv []string) {
+  if (len(argv)+1) < 2 {
     fmt.Fprintln(os.Stderr, "Usage: hoopoo restart app <application-name> [application-args...]")
     os.Exit(1)
   }
 
-  appName := os.Args[1]
+  appName := argv[0]
 
   // Kill existing instances
   process.Kill(appName)
 
   // Relaunch application
-  cmd := exec.Command(os.Args[1], os.Args[2:]...)
+  cmd := exec.Command(argv[0], argv[1:]...)
   cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
   cmd.Start()
 }

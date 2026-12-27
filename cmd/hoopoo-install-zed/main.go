@@ -1,4 +1,4 @@
-package main
+package cmd_install_zed
 
 // hoopoo:summary=Install Zed Editor and configure it with the current Hoopoo theme.
 
@@ -8,7 +8,7 @@ import (
 	"os/exec"
 )
 
-func main() {
+func Run(argv []string) {
 	fmt.Println("Installing Zed Editor...")
 	
 	// Install zed and zedtheme packages

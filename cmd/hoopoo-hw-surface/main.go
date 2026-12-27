@@ -1,6 +1,6 @@
 // hoopoo:summary=Detect whether the computer is a Microsoft Surface device.
 
-package main
+package cmd_hw_surface
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/hardware"
 )
 
-func main() {
+func Run(argv []string) {
   if hardware.IsSurface() {
     os.Exit(0)
   }

@@ -2,7 +2,7 @@
 // hoopoo:requires-sudo=true
 // hoopoo:args=[--force] [--no-rebuild]
 
-package main
+package cmd_hibernation_setup
 
 import (
 	"fmt"
@@ -12,11 +12,11 @@ import (
 	"time"
 )
 
-func main() {
+func Run(argv []string) {
 	force := false
 	noRebuild := false
 
-	for _, arg := range os.Args[1:] {
+	for _, arg := range argv {
 		switch arg {
 		case "--force":
 			force = true

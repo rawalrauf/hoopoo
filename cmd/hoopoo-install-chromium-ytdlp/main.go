@@ -1,6 +1,6 @@
 // hoopoo:summary=Install the native messaging host for the yt-dlp Chromium extension
 
-package main
+package cmd_install_chromium_ytdlp
 
 import (
   "fmt"
@@ -11,7 +11,7 @@ import (
   "hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
   hostName := "net.hoopoo.ytdlp"
   hostPath := filepath.Join(paths.Hoopoo(), "bin", "hoopoo-chromium-ytdlp-host")
   templatePath := filepath.Join(paths.Hoopoo(), "default", "chromium", "native-messaging-hosts", hostName+".json")

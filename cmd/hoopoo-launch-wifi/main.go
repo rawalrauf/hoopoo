@@ -1,6 +1,6 @@
 // hoopoo:summary=Launch the Hoopoo wifi controls (provided by the Impala TUI).
 
-package main
+package cmd_launch_wifi
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "syscall"
 )
 
-func main() {
+func Run(argv []string) {
   // Unblock wifi radio
   exec.Command("rfkill", "unblock", "wifi").Run()
   

@@ -2,7 +2,7 @@
 // hoopoo:args=[chromium|chrome|brave|brave-origin|edge|firefox|zen|vivaldi]
 // hoopoo:examples=hoopoo default browser firefox | hoopoo default browser brave
 
-package main
+package cmd_default_browser
 
 import (
 	"fmt"
@@ -11,15 +11,15 @@ import (
 	"hoopoo/pkg/browser"
 )
 
-func main() {
+func Run(argv []string) {
 	// Get current browser
-	if len(os.Args) == 1 {
+	if (len(argv)+1) == 1 {
 		fmt.Println(browser.GetDefaultName())
 		return
 	}
 
 	// Set browser
-	browserName := os.Args[1]
+	browserName := argv[0]
 	if _, ok := browser.SupportedBrowsers[browserName]; !ok {
 		fmt.Fprintf(os.Stderr, "Usage: hoopoo default browser <chromium|chrome|brave|brave-origin|edge|firefox|zen|vivaldi>\n")
 		os.Exit(1)

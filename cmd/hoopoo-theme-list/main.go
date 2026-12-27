@@ -2,7 +2,7 @@
 // hoopoo:args=
 // hoopoo:examples=hoopoo theme list | hoopoo theme set "Tokyo Night"
 
-package main
+package cmd_theme_list
 
 import (
 	"fmt"
@@ -12,7 +12,7 @@ import (
 	"hoopoo/pkg/theme"
 )
 
-func main() {
+func Run(argv []string) {
 	seenThemes := make(map[string]bool)
 	var themes []string
 

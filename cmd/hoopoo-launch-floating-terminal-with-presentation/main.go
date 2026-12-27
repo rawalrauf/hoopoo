@@ -1,7 +1,7 @@
 // hoopoo:summary=Launch a floating terminal with the Hoopoo presentation wrapper
 // hoopoo:args=<command>
 
-package main
+package cmd_launch_floating_terminal_with_presentation
 
 import (
   "fmt"
@@ -11,14 +11,14 @@ import (
   "syscall"
 )
 
-func main() {
-  if len(os.Args) < 2 {
+func Run(argv []string) {
+  if (len(argv)+1) < 2 {
     fmt.Fprintln(os.Stderr, "Usage: hoopoo launch floating terminal with presentation <command>")
     os.Exit(1)
   }
 
   // Join all args into a single command string
-  cmdStr := strings.Join(os.Args[1:], " ")
+  cmdStr := strings.Join(argv, " ")
 
   // Build the bash wrapper command with parallel logo display
   // Logo and command start simultaneously - fzf wins the race ~80% of the time in kitty

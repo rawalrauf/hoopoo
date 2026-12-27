@@ -1,6 +1,6 @@
 // hoopoo:summary=Detect ASUS Zenbook UX5406AA series laptops on Intel Panther Lake.
 
-package main
+package cmd_hw_asus_zenbook_ux5406aa
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/hardware"
 )
 
-func main() {
+func Run(argv []string) {
   if hardware.MatchHardware("ux5406aa") && hardware.IsIntelPantherLake() {
     os.Exit(0)
   }

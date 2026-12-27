@@ -1,0 +1,3 @@
+Tz commands — Timezone selection:
+  hoopoo tz select  Run the tz select command
+--- exit 0 ---

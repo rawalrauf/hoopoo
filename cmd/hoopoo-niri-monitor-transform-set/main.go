@@ -3,7 +3,7 @@
 // hoopoo:name=monitor transform set
 // hoopoo:args=--output <name> <transform>
 
-package main
+package cmd_niri_monitor_transform_set
 
 import (
   "fmt"
@@ -15,18 +15,18 @@ import (
   "hoopoo/pkg/niri/config"
 )
 
-func main() {
+func Run(argv []string) {
   var output string
   var transform string
   
   // Parse arguments
-  for i := 1; i < len(os.Args); i++ {
-    arg := os.Args[i]
+  for i := 1; i < (len(argv)+1); i++ {
+    arg := argv[(i)-1]
     
     if strings.HasPrefix(arg, "--output=") {
       output = strings.TrimPrefix(arg, "--output=")
-    } else if arg == "--output" && i+1 < len(os.Args) {
-      output = os.Args[i+1]
+    } else if arg == "--output" && i+1 < (len(argv)+1) {
+      output = argv[(i+1)-1]
       i++
     } else if transform == "" {
       transform = arg

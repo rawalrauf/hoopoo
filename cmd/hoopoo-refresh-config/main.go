@@ -1,7 +1,7 @@
 // hoopoo:summary=Copies the named config from ~/.local/share/hoopoo/config/X/Y/Z -> ~/.config/X/Y/Z.
 // hoopoo:args=<config-path>
 
-package main
+package cmd_refresh_config
 
 import (
   "bytes"
@@ -14,8 +14,8 @@ import (
   "hoopoo/pkg/system/paths"
 )
 
-func main() {
-  if len(os.Args) < 2 {
+func Run(argv []string) {
+  if (len(argv)+1) < 2 {
     fmt.Fprintf(os.Stderr, `  Usage: %s [config_file]
 
   Must provide a file path from the .config directory to be refreshed.
@@ -26,7 +26,7 @@ func main() {
     os.Exit(1)
   }
 
-  configFile := os.Args[1]
+  configFile := argv[0]
   
   userConfigFile := filepath.Join(paths.UserConfig(), configFile)
   defaultConfigFile := filepath.Join(paths.Hoopoo(), "config", configFile)

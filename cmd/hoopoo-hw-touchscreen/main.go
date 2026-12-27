@@ -1,6 +1,6 @@
 // hoopoo:summary=Check if a touchscreen or touch device is present
 
-package main
+package cmd_hw_touchscreen
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "hoopoo/pkg/hardware"
 )
 
-func main() {
+func Run(argv []string) {
   if hardware.HasTouchscreen() {
     os.Exit(0)
   }

@@ -3,7 +3,7 @@
 // hoopoo:examples=hoopoo theme set vscode
 // hoopoo:hidden=true
 
-package main
+package cmd_theme_set_vscode
 
 import (
 	"encoding/json"
@@ -22,7 +22,7 @@ type VSCodeTheme struct {
 	Extension string `json:"extension"`
 }
 
-func main() {
+func Run(argv []string) {
 	vsCodeTheme := filepath.Join(paths.UserConfig(), "hoopoo/current/theme/vscode.json")
 
 	if !toggle.Enabled("skip-vscode-theme-changes") {

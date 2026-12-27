@@ -2,7 +2,7 @@
 // hoopoo:args=<+N%|N%-|N%|off|on>
 // hoopoo:examples=hoopoo brightness display +5% | hoopoo brightness display 5%- | hoopoo brightness display 50% | hoopoo brightness display off | hoopoo brightness display on
 
-package main
+package cmd_brightness_display
 
 import (
 	"fmt"
@@ -62,12 +62,12 @@ func showOSD(device string) {
 	exec.Command("hoopoo", "swayosd", "brightness", strconv.Itoa(current)).Run()
 }
 
-func main() {
-	if len(os.Args) < 2 {
-		os.Args = append(os.Args, "+5%")
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
+		argv = append(argv, "+5%")
 	}
 
-	step := os.Args[1]
+	step := argv[0]
 
 	if step == "off" {
 		exec.Command("niri", "msg", "action", "power-off-monitors").Run()

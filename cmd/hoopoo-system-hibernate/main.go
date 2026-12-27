@@ -3,7 +3,7 @@
 // hoopoo:name=hibernate
 // hoopoo:examples=hoopoo system hibernate
 
-package main
+package cmd_system_hibernate
 
 import (
 	"os"
@@ -15,7 +15,7 @@ import (
 	"hoopoo/pkg/niri"
 )
 
-func main() {
+func Run(argv []string) {
 	os.WriteFile("/tmp/hoopoo-hibernating", []byte{}, 0644)
 
 	overlayCmd := exec.Command("hoopoo-qt", "hibernation")

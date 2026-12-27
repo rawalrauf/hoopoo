@@ -1,0 +1,4 @@
+Tui commands — Terminal UI launchers:
+  hoopoo tui install  Run the tui install command
+  hoopoo tui remove   Remove selected TUI desktop shortcuts.
+--- exit 0 ---

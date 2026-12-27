@@ -2,7 +2,7 @@
 // hoopoo:args=
 // hoopoo:examples=hoopoo theme bg next
 
-package main
+package cmd_theme_bg_next
 
 import (
 	"fmt"
@@ -16,7 +16,7 @@ import (
 	"hoopoo/pkg/system/process"
 )
 
-func main() {
+func Run(argv []string) {
 	themeNamePath := filepath.Join(paths.UserConfig(), "hoopoo/current/theme.name")
 	themeNameBytes, err := os.ReadFile(themeNamePath)
 	if err != nil {

@@ -1,6 +1,6 @@
 // hoopoo:summary=Print the current Hoopoo git branch
 
-package main
+package cmd_version_branch
 
 import (
   "fmt"
@@ -11,7 +11,7 @@ import (
   "hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
   cmd := exec.Command("git", "-C", paths.Hoopoo(), "rev-parse", "--abbrev-ref", "HEAD")
   output, err := cmd.Output()
   if err != nil {

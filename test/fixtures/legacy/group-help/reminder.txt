@@ -1,0 +1,17 @@
+Usage:
+  hoopoo reminder <minutes> [message] | show | clear
+
+Set and show lightweight desktop notification reminders
+
+Arguments:
+  <minutes> [message] | show | clear
+
+Examples:
+  hoopoo reminder 5
+  hoopoo reminder 30 "Check the oven"
+  hoopoo reminder show
+  hoopoo reminder clear
+
+Binary:
+  hoopoo-reminder
+--- exit 0 ---

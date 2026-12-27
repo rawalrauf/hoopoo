@@ -1,7 +1,7 @@
 // hoopoo:summary=Reset Waybar config to Hoopoo defaults
 // hoopoo:examples=hoopoo refresh waybar
 
-package main
+package cmd_refresh_waybar
 
 import (
   "os"
@@ -9,7 +9,7 @@ import (
   "syscall"
 )
 
-func main() {
+func Run(argv []string) {
   // Refresh config files
   configs := []string{"waybar/config.jsonc", "waybar/style.css"}
   

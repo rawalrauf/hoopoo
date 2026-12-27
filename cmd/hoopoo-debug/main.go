@@ -3,7 +3,7 @@
 // hoopoo:examples=hoopoo debug --print --no-sudo
 // hoopoo:requires-sudo=true
 
-package main
+package cmd_debug
 
 import (
 	"bytes"
@@ -16,11 +16,11 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
 	noSudo := false
 	printOnly := false
 
-	for _, arg := range os.Args[1:] {
+	for _, arg := range argv {
 		switch arg {
 		case "--no-sudo":
 			noSudo = true

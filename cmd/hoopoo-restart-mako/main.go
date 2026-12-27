@@ -1,6 +1,6 @@
 // hoopoo:summary=Reload mako configuration (used by the Hoopoo theme switching).
 
-package main
+package cmd_restart_mako
 
 import (
   "fmt"
@@ -9,7 +9,7 @@ import (
   "hoopoo/pkg/notification"
 )
 
-func main() {
+func Run(argv []string) {
   err := notification.ReloadMako()
   if err != nil {
     fmt.Fprintf(os.Stderr, "Error reloading mako: %v\n", err)

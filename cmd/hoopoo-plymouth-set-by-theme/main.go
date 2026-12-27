@@ -2,7 +2,7 @@
 // hoopoo:args=<theme-name>
 // hoopoo:requires-sudo=true
 
-package main
+package cmd_plymouth_set_by_theme
 
 import (
 	"bufio"
@@ -15,13 +15,13 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo plymouth set-by-theme <theme-name>")
 		os.Exit(1)
 	}
 
-	theme := os.Args[1]
+	theme := argv[0]
 
 	userThemeDir := filepath.Join(paths.UserConfig(), "hoopoo", "themes", theme)
 	var themeDir string

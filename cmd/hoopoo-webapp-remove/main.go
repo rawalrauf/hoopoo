@@ -2,7 +2,7 @@
 // hoopoo:group=webapp
 // hoopoo:name=remove
 
-package main
+package cmd_webapp_remove
 
 import (
 	"bytes"
@@ -14,7 +14,7 @@ import (
 	"strings"
 )
 
-func main() {
+func Run(argv []string) {
 	desktopDir := filepath.Join(os.Getenv("HOME"), ".local/share/applications")
 
 	// Find all webapp desktop files

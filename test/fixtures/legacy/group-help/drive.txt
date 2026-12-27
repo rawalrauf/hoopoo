@@ -1,0 +1,5 @@
+Drive commands — Drive selection and encryption:
+  hoopoo drive info      Run the drive info command
+  hoopoo drive password  Run the drive password command
+  hoopoo drive select    Run the drive select command
+--- exit 0 ---

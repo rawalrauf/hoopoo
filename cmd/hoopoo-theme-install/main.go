@@ -2,7 +2,7 @@
 // hoopoo:args=
 // hoopoo:examples=hoopoo theme install
 
-package main
+package cmd_theme_install
 
 import (
 	"fmt"
@@ -14,7 +14,7 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
 	fmt.Println("\033[32mInstall themes from Git URLs or local directories.\n\033[0m")
 
 	options := []string{

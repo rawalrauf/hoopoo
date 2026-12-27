@@ -1,7 +1,7 @@
 // hoopoo:summary=Native messaging host: download the URL sent by the yt-dlp Chromium extension
 // hoopoo:hidden=true
 
-package main
+package cmd_chromium_ytdlp_host
 
 import (
   "encoding/binary"
@@ -24,13 +24,13 @@ type nativeMessage struct {
   URL string `json:"url"`
 }
 
-func main() {
-  if len(os.Args) > 1 && os.Args[1] == "--download" {
-    if len(os.Args) < 3 {
+func Run(argv []string) {
+  if (len(argv)+1) > 1 && argv[0] == "--download" {
+    if (len(argv)+1) < 3 {
       fmt.Fprintln(os.Stderr, "Error: --download requires URL argument")
       os.Exit(1)
     }
-    downloadURL(os.Args[2])
+    downloadURL(argv[1])
     return
   }
 
@@ -66,7 +66,7 @@ func handleNativeMessaging() {
   binary.Write(os.Stdout, binary.LittleEndian, responseLen)
   os.Stdout.Write(response)
 
-  cmd := exec.Command(os.Args[0], "--download", msg.URL)
+  cmd := exec.Command("hoopoo", "chromium", "ytdlp", "host", "--download", msg.URL)
   cmd.Stdin = nil
   cmd.Stdout = nil
   cmd.Stderr = nil

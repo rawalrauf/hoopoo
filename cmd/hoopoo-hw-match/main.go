@@ -1,7 +1,7 @@
 // hoopoo:summary=Match against the computer's DMI product name or product family (case-insensitive).
 // hoopoo:args=<pattern>
 
-package main
+package cmd_hw_match
 
 import (
   "fmt"
@@ -10,13 +10,13 @@ import (
   "hoopoo/pkg/hardware"
 )
 
-func main() {
-  if len(os.Args) < 2 {
+func Run(argv []string) {
+  if (len(argv)+1) < 2 {
     fmt.Fprintln(os.Stderr, "Usage: hoopoo hw match <pattern>")
     os.Exit(1)
   }
 
-  if hardware.MatchHardware(os.Args[1]) {
+  if hardware.MatchHardware(argv[0]) {
     os.Exit(0)
   }
   os.Exit(1)

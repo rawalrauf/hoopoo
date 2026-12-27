@@ -1,6 +1,6 @@
 // hoopoo:summary=Restart the XCompose input method service (fcitx5) to apply new compose key settings.
 
-package main
+package cmd_restart_xcompose
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "syscall"
 )
 
-func main() {
+func Run(argv []string) {
   // Call hoopoo restart app with fcitx5
   cmd := exec.Command(
     "hoopoo",

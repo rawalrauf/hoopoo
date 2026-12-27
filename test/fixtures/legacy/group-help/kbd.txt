@@ -1,0 +1,3 @@
+Kbd commands:
+  hoopoo kbd backlight regenerate config  Regenerate keyboard backlight hardware configuration.
+--- exit 0 ---

@@ -1,4 +1,4 @@
-package main
+package cmd_tui_install
 
 // hoopoo:summary=Create a desktop launcher for a terminal UI app.
 // hoopoo:args=[name command window-style icon-url]
@@ -44,14 +44,14 @@ func downloadIcon(url, destPath string) error {
   return err
 }
 
-func main() {
+func Run(argv []string) {
   desktopDir := filepath.Join(os.Getenv("HOME"), ".local/share/applications")
   iconDir := filepath.Join(os.Getenv("HOME"), ".local/share/icons/hicolor/512x512@2/apps")
 
   var appName, appExec, windowStyle, iconURL string
   interactive := false
 
-  if len(os.Args) != 5 {
+  if (len(argv)+1) != 5 {
     interactive = true
     fmt.Println("\033[32mLet's create a TUI shortcut you can start with the app launcher.\n\033[0m")
 
@@ -95,10 +95,10 @@ func main() {
     }
     iconURL = strings.TrimSpace(string(iconOutput))
   } else {
-    appName = os.Args[1]
-    appExec = os.Args[2]
-    windowStyle = os.Args[3]
-    iconURL = os.Args[4]
+    appName = argv[0]
+    appExec = argv[1]
+    windowStyle = argv[2]
+    iconURL = argv[3]
   }
 
   if appName == "" || appExec == "" || iconURL == "" {

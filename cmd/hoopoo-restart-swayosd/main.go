@@ -1,13 +1,13 @@
 // hoopoo:summary=Restart the SwayOSD server
 
-package main
+package cmd_restart_swayosd
 
 import (
   "hoopoo/pkg/system/process"
   "hoopoo/pkg/system/systemd"
 )
 
-func main() {
+func Run(argv []string) {
   // Daemon reload
   systemd.DaemonReload()
   

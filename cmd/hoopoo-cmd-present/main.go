@@ -1,19 +1,19 @@
 // hoopoo:summary=Check whether all required commands are available.
 // hoopoo:args=<command>...
 
-package main
+package cmd_cmd_present
 
 import (
 	"os"
 	"os/exec"
 )
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		os.Exit(0)
 	}
 
-	for _, cmd := range os.Args[1:] {
+	for _, cmd := range argv {
 		if _, err := exec.LookPath(cmd); err != nil {
 			os.Exit(1)
 		}

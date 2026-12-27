@@ -1,6 +1,6 @@
 // hoopoo:summary=Toggle window round corners on/off in niri
 
-package main
+package cmd_niri_window_roundcorners_toggle
 
 import (
   "os/exec"
@@ -16,7 +16,7 @@ const kdlContent = `window-rule {
     geometry-corner-radius 8
 }`
 
-func main() {
+func Run(argv []string) {
   // Check if currently enabled
   isEnabled := exec.Command("hoopoo", "niri", "toggle", "enabled", toggleFile).Run() == nil
 

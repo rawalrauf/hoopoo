@@ -1,7 +1,7 @@
 // hoopoo:summary=Launch an app or focus an existing window matching a pattern
 // hoopoo:args=<app-id> [launch-command]
 
-package main
+package cmd_launch_or_focus
 
 import (
   "os"
@@ -12,16 +12,16 @@ import (
   "hoopoo/pkg/niri"
 )
 
-func main() {
-  if len(os.Args) < 2 {
+func Run(argv []string) {
+  if (len(argv)+1) < 2 {
     fmt.Fprintln(os.Stderr, "Usage: hoopoo launch or focus <app-id> [launch-command]")
     os.Exit(1)
   }
 
-  appID := os.Args[1]
+  appID := argv[0]
   launchCommand := appID
-  if len(os.Args) > 2 {
-    launchCommand = os.Args[2]
+  if (len(argv)+1) > 2 {
+    launchCommand = argv[1]
   }
 
   windows, err := niri.GetWindows()

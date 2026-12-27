@@ -1,6 +1,6 @@
 // hoopoo:summary=Overwrite the user configs for swayosd (controls on-screen feedback for changing volume/songs etc) with the Hoopoo defaults and restart the service.
 
-package main
+package cmd_refresh_swayosd
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "syscall"
 )
 
-func main() {
+func Run(argv []string) {
   // Refresh config files
   configs := []string{"swayosd/config.toml", "swayosd/style.css"}
   

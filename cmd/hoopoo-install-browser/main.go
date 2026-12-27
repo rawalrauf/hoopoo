@@ -1,4 +1,4 @@
-package main
+package cmd_install_browser
 
 // hoopoo:summary=Install a supported browser.
 // hoopoo:args=<chrome|brave|brave-origin|edge|firefox|zen>
@@ -118,13 +118,13 @@ func setupFirefoxBrowser(browserName string) {
 	setupFirefoxWayland()
 }
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo install browser <chrome|brave|brave-origin|edge|firefox|zen>")
 		os.Exit(1)
 	}
 
-	browserName := os.Args[1]
+	browserName := argv[0]
 
 	// Validate browser
 	browserInfo, ok := browser.SupportedBrowsers[browserName]

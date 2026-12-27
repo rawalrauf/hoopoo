@@ -1,6 +1,6 @@
 // hoopoo:summary=Ensure all default .desktop, web apps, TUIs, and npx wrappers are installed.
 
-package main
+package cmd_refresh_applications
 
 import (
 	"os"
@@ -10,7 +10,7 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
 	homeDir, _ := os.UserHomeDir()
 	hoopooPath := paths.Hoopoo()
 

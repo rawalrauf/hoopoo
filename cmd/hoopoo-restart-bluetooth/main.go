@@ -1,13 +1,13 @@
 // hoopoo:summary=Unblock and restart the bluetooth service.
 
-package main
+package cmd_restart_bluetooth
 
 import (
   "fmt"
   "os/exec"
 )
 
-func main() {
+func Run(argv []string) {
   fmt.Println("Unblocking bluetooth...\n")
   
   // Unblock bluetooth

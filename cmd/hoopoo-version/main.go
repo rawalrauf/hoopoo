@@ -1,6 +1,6 @@
 // hoopoo:summary=Print the installed Hoopoo version
 
-package main
+package cmd_version
 
 import (
   "fmt"
@@ -9,7 +9,7 @@ import (
   "hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
   versionFile := paths.Hoopoo() + "/version"
   data, err := os.ReadFile(versionFile)
   if err != nil {

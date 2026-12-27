@@ -1,4 +1,4 @@
-package main
+package cmd_remove_security_fingerprint
 
 // hoopoo:summary=Remove fingerprint authentication from sudo, polkit, and lock screen.
 // hoopoo:requires-sudo=true
@@ -89,7 +89,7 @@ func removeHyprlockFingerprint() error {
 	return nil
 }
 
-func main() {
+func Run(argv []string) {
 	fmt.Println("\033[32mRemoving fingerprint scanner from authentication.\n\033[0m")
 
 	// Remove PAM configuration

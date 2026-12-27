@@ -3,7 +3,7 @@
 // hoopoo:name=clear
 // hoopoo:args=<flag-name>
 
-package main
+package cmd_toggle_clear
 
 import (
   "fmt"
@@ -12,13 +12,13 @@ import (
   "hoopoo/pkg/toggle"
 )
 
-func main() {
-  if len(os.Args) < 2 {
+func Run(argv []string) {
+  if (len(argv)+1) < 2 {
     fmt.Fprintln(os.Stderr, "Usage: hoopoo toggle clear <flag-name>")
     os.Exit(1)
   }
 
-  if err := toggle.Clear(os.Args[1]); err != nil {
+  if err := toggle.Clear(argv[0]); err != nil {
     fmt.Fprintf(os.Stderr, "Error clearing toggle: %v\n", err)
     os.Exit(1)
   }

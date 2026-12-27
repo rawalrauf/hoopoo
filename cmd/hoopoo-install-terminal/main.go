@@ -1,4 +1,4 @@
-package main
+package cmd_install_terminal
 
 // hoopoo:summary=Install one of the approved terminals and set it as the default for Hoopoo (Super + Return etc).
 // hoopoo:args=<alacritty|foot|ghostty|kitty>
@@ -14,13 +14,13 @@ import (
 	"hoopoo/pkg/terminal"
 )
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo install terminal <alacritty|foot|ghostty|kitty>")
 		os.Exit(1)
 	}
 
-	terminalName := os.Args[1]
+	terminalName := argv[0]
 
 	// Validate terminal name
 	terminalInfo, ok := terminal.SupportedTerminals[terminalName]

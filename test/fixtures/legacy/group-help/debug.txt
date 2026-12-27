@@ -1,0 +1,14 @@
+Usage:
+  hoopoo debug [--no-sudo] [--print]
+
+Print debugging information.
+
+Arguments:
+  [--no-sudo] [--print]
+
+Examples:
+  hoopoo debug --print --no-sudo
+
+Binary:
+  hoopoo-debug
+--- exit 0 ---

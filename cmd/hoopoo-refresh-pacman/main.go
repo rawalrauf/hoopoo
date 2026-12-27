@@ -1,7 +1,7 @@
 // hoopoo:summary=Overwrite the package configuration for /etc/pacman with the Hoopoo default of using its dedicated mirrors and repositories, then update all packages.
 // hoopoo:requires-sudo=true
 
-package main
+package cmd_refresh_pacman
 
 import (
   "fmt"
@@ -12,10 +12,10 @@ import (
   "hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
   channel := "stable"
-  if len(os.Args) > 1 {
-    channel = os.Args[1]
+  if (len(argv)+1) > 1 {
+    channel = argv[0]
   }
 
   if channel != "stable" && channel != "edge" {

@@ -3,7 +3,7 @@
 // hoopoo:name=monitor scaling cycle
 // hoopoo:args=[--output <name>] [--set <scale>|--reverse|--current]
 
-package main
+package cmd_niri_monitor_scaling_cycle
 
 import (
   "fmt"
@@ -54,25 +54,25 @@ func updateConfigFile(output string, newScale float64) error {
   return config.SetProperty("monitors.kdl", "output", output, "scale", fmt.Sprintf("%g", newScale))
 }
 
-func main() {
+func Run(argv []string) {
   var explicitOutput string
   var setScale string
   var reverse bool
   var current bool
   
   // Parse arguments
-  for i := 1; i < len(os.Args); i++ {
-    arg := os.Args[i]
+  for i := 1; i < (len(argv)+1); i++ {
+    arg := argv[(i)-1]
     
     if strings.HasPrefix(arg, "--output=") {
       explicitOutput = strings.TrimPrefix(arg, "--output=")
-    } else if arg == "--output" && i+1 < len(os.Args) {
-      explicitOutput = os.Args[i+1]
+    } else if arg == "--output" && i+1 < (len(argv)+1) {
+      explicitOutput = argv[(i+1)-1]
       i++
     } else if strings.HasPrefix(arg, "--set=") {
       setScale = strings.TrimPrefix(arg, "--set=")
-    } else if arg == "--set" && i+1 < len(os.Args) {
-      setScale = os.Args[i+1]
+    } else if arg == "--set" && i+1 < (len(argv)+1) {
+      setScale = argv[(i+1)-1]
       i++
     } else if arg == "--reverse" {
       reverse = true

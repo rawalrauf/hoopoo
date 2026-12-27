@@ -4,7 +4,7 @@
 // hoopoo:args=<type> <file>
 // hoopoo:examples=hoopoo hook install post-update ~/my-hook
 
-package main
+package cmd_hook_install
 
 import (
 	"fmt"
@@ -12,14 +12,14 @@ import (
 	"path/filepath"
 )
 
-func main() {
-	if len(os.Args) != 3 {
+func Run(argv []string) {
+	if (len(argv)+1) != 3 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo hook install <type> <file>")
 		os.Exit(1)
 	}
 
-	hookType := os.Args[1]
-	hookFile := os.Args[2]
+	hookType := argv[0]
+	hookFile := argv[1]
 
 	if _, err := os.Stat(hookFile); os.IsNotExist(err) {
 		fmt.Fprintf(os.Stderr, "Hook file not found: %s\n", hookFile)

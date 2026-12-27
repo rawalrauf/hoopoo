@@ -1,7 +1,7 @@
 // hoopoo:summary=Toggle Waybar position between top and bottom
 // hoopoo:examples=hoopoo toggle waybar position
 
-package main
+package cmd_toggle_waybar_position
 
 import (
   "os"
@@ -16,7 +16,7 @@ import (
 
 const positionToggleFile = "waybar-position-bottom"
 
-func main() {
+func Run(argv []string) {
   configPath := filepath.Join(paths.UserConfig(), "waybar/config.jsonc")
   
   // Read config file

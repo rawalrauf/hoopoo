@@ -3,7 +3,7 @@
 // hoopoo:examples=hoopoo theme set foot
 // hoopoo:hidden=true
 
-package main
+package cmd_theme_set_foot
 
 import (
 	"bufio"
@@ -16,7 +16,7 @@ import (
 	"hoopoo/pkg/system/process"
 )
 
-func main() {
+func Run(argv []string) {
 	footTheme := filepath.Join(paths.UserConfig(), "hoopoo/current/theme/foot.ini")
 	
 	if _, err := os.Stat(footTheme); os.IsNotExist(err) {

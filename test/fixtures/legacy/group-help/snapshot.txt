@@ -1,0 +1,11 @@
+Usage:
+  hoopoo snapshot <create|restore>
+
+Create or restore system snapshots with snapper.
+
+Arguments:
+  <create|restore>
+
+Binary:
+  hoopoo-snapshot
+--- exit 0 ---

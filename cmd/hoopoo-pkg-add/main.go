@@ -3,7 +3,7 @@
 // hoopoo:examples=hoopoo pkg add jq ripgrep
 // hoopoo:requires-sudo=true
 
-package main
+package cmd_pkg_add
 
 import (
 	"fmt"
@@ -11,12 +11,12 @@ import (
 	"os/exec"
 )
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		os.Exit(1)
 	}
 
-	packages := os.Args[1:]
+	packages := argv
 
 	missingCmd := exec.Command("hoopoo", append([]string{"pkg", "missing"}, packages...)...)
 	if err := missingCmd.Run(); err != nil {

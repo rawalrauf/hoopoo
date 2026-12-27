@@ -2,7 +2,7 @@
 // hoopoo:args=[install|this-boot|last-boot|installed|system-info]
 // hoopoo:hidden=true
 
-package main
+package cmd_upload_log
 
 import (
 	"bytes"
@@ -12,10 +12,10 @@ import (
 	"strings"
 )
 
-func main() {
+func Run(argv []string) {
 	logType := "install"
-	if len(os.Args) > 1 {
-		logType = os.Args[1]
+	if (len(argv)+1) > 1 {
+		logType = argv[0]
 	}
 
 	tempLog := "/tmp/upload-log.txt"

@@ -3,7 +3,7 @@
 // hoopoo:examples=hoopoo theme set gnome
 // hoopoo:hidden=true
 
-package main
+package cmd_theme_set_gnome
 
 import (
 	"os"
@@ -14,7 +14,7 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
 	themeDir := filepath.Join(paths.UserConfig(), "hoopoo/current/theme")
 	lightModePath := filepath.Join(themeDir, "light.mode")
 

@@ -1,0 +1,14 @@
+Usage:
+  hoopoo hook [name] [args...]
+
+Run a named hook from ~/.config/hoopoo/hooks/<name> and ~/.config/hoopoo/hooks/<name>.d/.
+
+Arguments:
+  [name] [args...]
+
+Binary:
+  hoopoo-hook
+
+Related commands:
+  hoopoo hook install <type> <file>  Install a hook into ~/.config/hoopoo/hooks/<type>.d/
+--- exit 0 ---

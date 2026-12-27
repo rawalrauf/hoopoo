@@ -1,6 +1,6 @@
 // hoopoo:summary=Toggle the touch functionality of the screen on/off
 
-package main
+package cmd_toggle_touchscreen
 
 import (
   "os/exec"
@@ -16,7 +16,7 @@ const kdlContent = `input {
     }
 }`
 
-func main() {
+func Run(argv []string) {
   // Check if currently disabled
   isDisabled := exec.Command("hoopoo", "niri", "toggle", "enabled", toggleFile).Run() == nil
 

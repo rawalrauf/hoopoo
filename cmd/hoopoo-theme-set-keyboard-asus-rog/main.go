@@ -3,7 +3,7 @@
 // hoopoo:examples=hoopoo theme set keyboard asus rog
 // hoopoo:hidden=true
 
-package main
+package cmd_theme_set_keyboard_asus_rog
 
 import (
 	"os"
@@ -14,7 +14,7 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
+func Run(argv []string) {
 	if _, err := exec.LookPath("asusctl"); err != nil {
 		return
 	}

@@ -1,7 +1,7 @@
 // hoopoo:summary=Remove hibernation setup including swap and boot resume settings
 // hoopoo:requires-sudo=true
 
-package main
+package cmd_hibernation_remove
 
 import (
 	"fmt"
@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-func main() {
+func Run(argv []string) {
 	mkinitcpioConf := "/etc/mkinitcpio.conf.d/hoopoo_resume.conf"
 
 	// Check if hibernation is configured

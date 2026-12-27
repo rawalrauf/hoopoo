@@ -1,4 +1,4 @@
-package main
+package cmd_update_time
 
 // hoopoo:summary=Restart system time synchronization.
 // hoopoo:requires-sudo=true
@@ -9,7 +9,7 @@ import (
 	"os/exec"
 )
 
-func main() {
+func Run(argv []string) {
 	fmt.Println("Updating time...")
 
 	cmd := exec.Command("sudo", "systemctl", "restart", "systemd-timesyncd")

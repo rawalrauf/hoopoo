@@ -3,7 +3,7 @@
 // hoopoo:name=monitor internal
 // hoopoo:args=<on|off|toggle|recover>
 
-package main
+package cmd_niri_monitor_internal
 
 import (
   "fmt"
@@ -67,8 +67,8 @@ func recover(internal string) {
   }
 }
 
-func main() {
-  if len(os.Args) < 2 {
+func Run(argv []string) {
+  if (len(argv)+1) < 2 {
     fmt.Fprintln(os.Stderr, "Usage: hoopoo niri monitor internal {on|off|toggle|recover}")
     os.Exit(1)
   }
@@ -79,7 +79,7 @@ func main() {
     os.Exit(1)
   }
 
-  switch os.Args[1] {
+  switch argv[0] {
   case "on":
     enable(internal)
   case "off":

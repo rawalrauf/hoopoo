@@ -1,7 +1,7 @@
 // hoopoo:summary=Construct app-id and launch or focus a web app in Niri
 // hoopoo:args=<url> [flags...]
 
-package main
+package cmd_launch_or_focus_webapp
 
 import (
   "fmt"
@@ -15,13 +15,13 @@ import (
   "hoopoo/pkg/niri"
 )
 
-func main() {
-  if len(os.Args) < 2 {
+func Run(argv []string) {
+  if (len(argv)+1) < 2 {
     fmt.Fprintln(os.Stderr, "Usage: hoopoo launch or focus webapp <url> [flags...]")
     os.Exit(1)
   }
 
-  url := os.Args[1]
+  url := argv[0]
 
   // Extract clean domain
   cleanDomain := browser.ExtractDomain(url)
@@ -52,7 +52,7 @@ func main() {
 
   // Build launch command
   launchArgs := []string{"hoopoo", "launch", "webapp"}
-  launchArgs = append(launchArgs, os.Args[1:]...)
+  launchArgs = append(launchArgs, argv...)
   launchCommand := strings.Join(launchArgs, " ")
 
   // Call hoopoo launch or focus

@@ -1,7 +1,7 @@
 // hoopoo:summary=Designed to be run by systemd timer every 30 seconds and alerts if battery is low
 // hoopoo:hidden=true
 
-package main
+package cmd_battery_monitor
 
 import (
   "fmt"
@@ -16,7 +16,7 @@ const (
   batteryThreshold = 15
 )
 
-func main() {
+func Run(argv []string) {
   flagPath := fmt.Sprintf("%s/hoopoo_battery_notified", paths.Runtime())
 
   batteryLevel, err := battery.CombinedCapacity()

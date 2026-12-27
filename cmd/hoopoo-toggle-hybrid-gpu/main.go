@@ -1,4 +1,4 @@
-package main
+package cmd_toggle_hybrid_gpu
 
 import (
   "fmt"
@@ -23,7 +23,7 @@ const supergfxdConfig = `{
 }
 `
 
-func main() {
+func Run(argv []string) {
   // Check if supergfxctl is installed
   if exec.Command("command", "-v", "supergfxctl").Run() != nil {
     fmt.Println("Installing supergfxctl...")

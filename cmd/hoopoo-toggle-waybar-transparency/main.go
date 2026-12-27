@@ -1,7 +1,7 @@
 // hoopoo:summary=Toggle Waybar background transparency
 // hoopoo:examples=hoopoo toggle waybar-transparency
 
-package main
+package cmd_toggle_waybar_transparency
 
 import (
 	"os"
@@ -13,7 +13,7 @@ import (
 	"hoopoo/pkg/toggle"
 )
 
-func main() {
+func Run(argv []string) {
 	styleCSS := filepath.Join(paths.UserConfig(), "waybar", "style.css")
 	transparentCSS := filepath.Join(paths.UserConfig(), "waybar", "transparent.css")
 

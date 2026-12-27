@@ -3,14 +3,14 @@
 // hoopoo:name=sleep
 // hoopoo:examples=hoopoo system sleep
 
-package main
+package cmd_system_sleep
 
 import (
 	"os"
 	"os/exec"
 )
 
-func main() {
+func Run(argv []string) {
 	exec.Command("hoopoo", "brightness", "keyboard", "off").Run()
 
 	if _, err := os.Stat("/tmp/hoopoo-hibernating"); err == nil {

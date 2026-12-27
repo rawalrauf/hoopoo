@@ -1,7 +1,7 @@
 // hoopoo:summary=Adjust keyboard backlight brightness using available steps.
 // hoopoo:args=<up|down|cycle|off|restore>
 
-package main
+package cmd_brightness_keyboard
 
 import (
 	"fmt"
@@ -12,12 +12,12 @@ import (
 	"hoopoo/pkg/backlight/keyboard"
 )
 
-func main() {
-	if len(os.Args) < 2 {
-		os.Args = append(os.Args, "up")
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
+		argv = append(argv, "up")
 	}
 
-	direction := os.Args[1]
+	direction := argv[0]
 
 	device, err := keyboard.GetDeviceName()
 	if err != nil {

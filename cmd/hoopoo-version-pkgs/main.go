@@ -1,6 +1,6 @@
 // hoopoo:summary=Print when system packages were last upgraded
 
-package main
+package cmd_version_pkgs
 
 import (
   "fmt"
@@ -10,7 +10,7 @@ import (
   "strings"
 )
 
-func main() {
+func Run(argv []string) {
   data, err := os.ReadFile("/var/log/pacman.log")
   if err != nil {
     fmt.Fprintf(os.Stderr, "Error reading pacman log: %v\n", err)

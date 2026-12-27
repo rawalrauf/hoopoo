@@ -1,6 +1,6 @@
 // hoopoo:summary=Reload the niri compositor configuration
 
-package main
+package cmd_restart_niri
 
 import (
   "fmt"
@@ -9,7 +9,7 @@ import (
   "hoopoo/pkg/niri"
 )
 
-func main() {
+func Run(argv []string) {
   err := niri.Reload()
   if err != nil {
     fmt.Fprintf(os.Stderr, "Error reloading niri: %v\n", err)

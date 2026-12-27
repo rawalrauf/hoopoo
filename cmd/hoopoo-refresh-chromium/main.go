@@ -1,6 +1,6 @@
 // hoopoo:summary=Refresh the ~/.config/chromium-flags.conf file from the Hoopoo defaults.
 
-package main
+package cmd_refresh_chromium
 
 import (
   "fmt"
@@ -10,7 +10,7 @@ import (
   "strings"
 )
 
-func main() {
+func Run(argv []string) {
   home, err := os.UserHomeDir()
   if err != nil {
     fmt.Fprintf(os.Stderr, "Error getting home directory: %v\n", err)

@@ -1,6 +1,6 @@
 // hoopoo:summary=Overwrite the user config for swayidle with the Hoopoo default and restart the service.
 
-package main
+package cmd_refresh_swayidle
 
 import (
   "os"
@@ -8,7 +8,7 @@ import (
   "syscall"
 )
 
-func main() {
+func Run(argv []string) {
   // Refresh config
   cmd := exec.Command("hoopoo", "refresh", "config", "swayidle/swayidle.conf")
   cmd.Stdin = os.Stdin

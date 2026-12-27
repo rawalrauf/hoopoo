@@ -3,7 +3,7 @@
 // hoopoo:examples=hoopoo theme set obsidian
 // hoopoo:hidden=true
 
-package main
+package cmd_theme_set_obsidian
 
 import (
 	"encoding/json"
@@ -21,7 +21,7 @@ type VaultInfo struct {
 	Path string `json:"path"`
 }
 
-func main() {
+func Run(argv []string) {
 	themeDir := filepath.Join(paths.UserConfig(), "hoopoo/current/theme")
 	cssPath := filepath.Join(themeDir, "obsidian.css")
 

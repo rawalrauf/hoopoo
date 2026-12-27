@@ -1,7 +1,7 @@
 // hoopoo:summary=Switch Hoopoo branches and update from the selected branch.
 // hoopoo:args=<branch>
 
-package main
+package cmd_update_branch
 
 import (
 	"fmt"
@@ -12,14 +12,14 @@ import (
 	"hoopoo/pkg/system/paths"
 )
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo update branch <branch>")
 		fmt.Fprintln(os.Stderr, "Example: hoopoo update branch master")
 		os.Exit(1)
 	}
 
-	branch := os.Args[1]
+	branch := argv[0]
 	hoopooPath := paths.Hoopoo()
 
 	// Snapshot before switching (ignore command not found)

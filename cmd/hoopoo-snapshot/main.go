@@ -2,7 +2,7 @@
 // hoopoo:args=<create|restore>
 // hoopoo:requires-sudo=true
 
-package main
+package cmd_snapshot
 
 import (
 	"bytes"
@@ -12,13 +12,13 @@ import (
 	"strings"
 )
 
-func main() {
-	if len(os.Args) < 2 {
+func Run(argv []string) {
+	if (len(argv)+1) < 2 {
 		fmt.Fprintln(os.Stderr, "Usage: hoopoo snapshot <create|restore>")
 		os.Exit(1)
 	}
 
-	command := os.Args[1]
+	command := argv[0]
 
 	// Check if snapper is installed
 	if _, err := exec.LookPath("snapper"); err != nil {

@@ -1,6 +1,6 @@
 // Stateless handler: signals Waybar to update taskbar module on window changes
 
-package main
+package cmd_niri_event_stream
 
 import (
 	"hoopoo/pkg/system/process"

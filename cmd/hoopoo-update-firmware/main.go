@@ -1,4 +1,4 @@
-package main
+package cmd_update_firmware
 
 // hoopoo:summary=Update system firmware using fwupd.
 // hoopoo:requires-sudo=true
@@ -9,7 +9,7 @@ import (
 	"os/exec"
 )
 
-func main() {
+func Run(argv []string) {
 	fmt.Println("\033[32mUpdate Firmware\033[0m")
 
 	if commandMissing("fwupdmgr") {

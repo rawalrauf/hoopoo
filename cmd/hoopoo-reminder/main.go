@@ -2,7 +2,7 @@
 // hoopoo:args=<minutes> [message] | show | clear
 // hoopoo:examples=hoopoo reminder 5 | hoopoo reminder 30 "Check the oven" | hoopoo reminder show | hoopoo reminder clear
 
-package main
+package cmd_reminder
 
 import (
   "fmt"
@@ -16,13 +16,13 @@ import (
   "hoopoo/pkg/system/paths"
 )
 
-func main() {
-  if len(os.Args) < 2 {
+func Run(argv []string) {
+  if (len(argv)+1) < 2 {
     printUsage()
     os.Exit(1)
   }
 
-  cmd := os.Args[1]
+  cmd := argv[0]
 
   switch cmd {
   case "show", "list":
@@ -31,15 +31,15 @@ func main() {
     clearReminders()
   default:
     // Set a reminder
-    minutes, err := strconv.Atoi(os.Args[1])
+    minutes, err := strconv.Atoi(argv[0])
     if err != nil || minutes <= 0 {
       printUsage()
       os.Exit(1)
     }
     
     message := ""
-    if len(os.Args) > 2 {
-      message = strings.Join(os.Args[2:], " ")
+    if (len(argv)+1) > 2 {
+      message = strings.Join(argv[1:], " ")
     }
     
     setReminder(minutes, message)

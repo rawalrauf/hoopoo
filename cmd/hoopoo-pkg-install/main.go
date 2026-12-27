@@ -1,4 +1,4 @@
-package main
+package cmd_pkg_install
 
 // hoopoo:summary=Show a fuzzy-finder TUI for picking new Arch and OPR packages to install.
 // hoopoo:requires-sudo=true
@@ -11,7 +11,7 @@ import (
   "strings"
 )
 
-func main() {
+func Run(argv []string) {
   // Setup pipe: pacman -Slq | fzf
   listCmd := exec.Command("pacman", "-Slq")
 

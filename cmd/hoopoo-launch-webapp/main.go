@@ -1,7 +1,7 @@
 // hoopoo:summary=Launch a URL as a web app in the default supported browser
 // hoopoo:args=<url>
 
-package main
+package cmd_launch_webapp
 
 import (
   "fmt"
@@ -12,8 +12,8 @@ import (
   "hoopoo/pkg/browser"
 )
 
-func main() {
-  if len(os.Args) < 2 {
+func Run(argv []string) {
+  if (len(argv)+1) < 2 {
     fmt.Fprintln(os.Stderr, "Usage: hoopoo launch webapp <url>")
     os.Exit(1)
   }
@@ -41,8 +41,8 @@ func main() {
   }
 
   // Launch webapp
-  args := []string{fmt.Sprintf("--app=%s", os.Args[1])}
-  args = append(args, os.Args[2:]...)
+  args := []string{fmt.Sprintf("--app=%s", argv[0])}
+  args = append(args, argv[1:]...)
 
   cmd := exec.Command(browserBin, args...)
   cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
