@@ -1,1 +1,1 @@
-Command metadata check passed (244 commands)
+Command metadata check passed (243 commands)

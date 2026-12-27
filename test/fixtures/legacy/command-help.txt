@@ -2489,15 +2489,6 @@ Clean up the voxtype --follow child when Waybar reloads.
 Binary:
   hoopoo-voxtype-status
 --- exit 0 ---
-=== hoopoo-waybar-taskbar ===
-Usage:
-  hoopoo waybar taskbar
-
-List Niri windows with their resolved icon paths.
-
-Binary:
-  hoopoo-waybar-taskbar
---- exit 0 ---
 === hoopoo-webapp-install ===
 Usage:
   hoopoo webapp install [name url icon [custom-exec] [mime-types]]

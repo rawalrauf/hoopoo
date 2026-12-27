@@ -1,3 +1,0 @@
-Waybar commands:
-  hoopoo waybar taskbar  List Niri windows with their resolved icon paths.
---- exit 0 ---

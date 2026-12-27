@@ -245,7 +245,6 @@ import (
   cmd_voxtype_install "hoopoo/cmd/voxtype-install"
   cmd_voxtype_remove "hoopoo/cmd/voxtype-remove"
   cmd_voxtype_status "hoopoo/cmd/voxtype-status"
-  cmd_waybar_taskbar "hoopoo/cmd/waybar-taskbar"
   cmd_webapp_install "hoopoo/cmd/webapp-install"
   cmd_webapp_remove "hoopoo/cmd/webapp-remove"
   cmd_wifi_powersave "hoopoo/cmd/wifi-powersave"
@@ -5292,27 +5291,6 @@ func generatedCommands() []Command {
       AliasRoutes:    nil,
     },
     Run: cmd_voxtype_status.Run,
-  },
-  {
-    Spec: metadata.Spec{
-      Key:            "hoopoo-waybar-taskbar",
-      Package:        "cmd_waybar_taskbar",
-      Group:          "waybar",
-      Name:           "taskbar",
-      Summary:        "List Niri windows with their resolved icon paths.",
-      Args:           "",
-      Examples:       "",
-      Aliases:        "",
-      RequiresSudo:   false,
-      Hidden:         false,
-      HasSummary:     true,
-      MetadataErrors: nil,
-      Route:          "hoopoo waybar taskbar",
-      FallbackRoute:  "hoopoo waybar taskbar",
-      Usage:          "hoopoo waybar taskbar",
-      AliasRoutes:    nil,
-    },
-    Run: cmd_waybar_taskbar.Run,
   },
   {
     Spec: metadata.Spec{

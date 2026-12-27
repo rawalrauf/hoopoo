@@ -4765,27 +4765,6 @@
   }
 }
 --- exit 0 ---
-=== hoopoo-waybar-taskbar ===
-{
-  "ok": true,
-  "command": {
-    "route": "hoopoo waybar taskbar",
-    "binary": "hoopoo-waybar-taskbar",
-    "group": "waybar",
-    "name": "taskbar",
-    "summary": "List Niri windows with their resolved icon paths.",
-    "requires_sudo": false,
-    "hidden": false,
-    "args": "",
-    "examples": [],
-    "aliases": [],
-    "filename_route": "hoopoo waybar taskbar",
-    "routes": [
-      "hoopoo waybar taskbar"
-    ]
-  }
-}
---- exit 0 ---
 === hoopoo-webapp-install ===
 {
   "ok": true,

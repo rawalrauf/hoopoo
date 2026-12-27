@@ -218,7 +218,6 @@ Hoopoo commands:
   hoopoo voxtype install                                                                                                                                               Install and configure Voxtype dictation.
   hoopoo voxtype remove                                                                                                                                                Remove Voxtype dictation and its configuration.
   hoopoo voxtype status                                                                                                                                                Clean up the voxtype --follow child when Waybar reloads.
-  hoopoo waybar taskbar                                                                                                                                                List Niri windows with their resolved icon paths.
   hoopoo webapp install [name url icon [custom-exec] [mime-types]]                                                                                                     Create a desktop launcher for a web app.
   hoopoo webapp remove                                                                                                                                                 Remove web app desktop launchers.
   hoopoo wifi powersave <on|off>                                                                                                                                       Set Wi-Fi power save mode on wireless interfaces.
