@@ -74,7 +74,7 @@ func reinstallGit() {
 
 	// Clone fresh copy
 	cmd := exec.Command("git", "clone", "--depth=1", "--branch", "master",
-		"https://github.com/basecamp/hoopoo.git", newPath)
+		"https://github.com/rawalrauf/hoopoo.git", newPath)
 	cmd.Stdout = nil // silent
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {
