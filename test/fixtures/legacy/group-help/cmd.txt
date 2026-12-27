@@ -1,4 +1,7 @@
 Cmd commands — Command and shortcut helpers:
-  hoopoo cmd missing <command>...  Check whether any required commands are missing.
-  hoopoo cmd present <command>...  Check whether all required commands are available.
+  hoopoo cmd missing <command>...
+    Check whether any required commands are missing.
+
+  hoopoo cmd present <command>...
+    Check whether all required commands are available.
 --- exit 0 ---

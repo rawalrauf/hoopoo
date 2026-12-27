@@ -1,5 +1,10 @@
 Sudo commands — Sudo configuration helpers:
-  hoopoo sudo keepalive               Prompt for sudo once and keep the credential alive in the background.
-  hoopoo sudo passwordless [MINUTES]  Toggle passwordless sudo for the current user
-  hoopoo sudo reset                   Reset the sudo lockout/faillock for the current user.
+  hoopoo sudo keepalive
+    Prompt for sudo once and keep the credential alive in the background.
+
+  hoopoo sudo passwordless [MINUTES]
+    Toggle passwordless sudo for the current user
+
+  hoopoo sudo reset
+    Reset the sudo lockout/faillock for the current user.
 --- exit 0 ---

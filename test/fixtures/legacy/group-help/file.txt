@@ -1,3 +1,4 @@
 File commands:
-  hoopoo file select [--title <title>] [--multiple] [--directory] [--extensions "<ext ext...>"]  Pick files with the desktop file chooser
+  hoopoo file select [--title <title>] [--multiple] [--directory] [--extensions "<ext ext...>"]
+    Pick files with the desktop file chooser
 --- exit 0 ---

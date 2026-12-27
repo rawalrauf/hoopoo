@@ -1,13 +1,34 @@
 Theme commands — Theme management:
-  hoopoo theme bg install [image-paths-or-urls...]  Install background images to the current theme
-  hoopoo theme bg next                              Cycle to the next background for the current theme.
-  hoopoo theme bg set <path-to-image>               Set the current background image.
-  hoopoo theme current                              Show current theme.
-  hoopoo theme install                              Install a new theme interactively.
-  hoopoo theme list                                 List available themes.
-  hoopoo theme manage                               Manage installed themes (install, remove, update).
-  hoopoo theme refresh                              Refresh the current theme from its templates.
-  hoopoo theme remove [theme-name]                  Remove a user-installed theme.
-  hoopoo theme set <theme-name>                     Apply an Hoopoo theme.
-  hoopoo theme update                               Update user-installed git themes.
+  hoopoo theme bg install [image-paths-or-urls...]
+    Install background images to the current theme
+
+  hoopoo theme bg next
+    Cycle to the next background for the current theme.
+
+  hoopoo theme bg set <path-to-image>
+    Set the current background image.
+
+  hoopoo theme current
+    Show current theme.
+
+  hoopoo theme install
+    Install a new theme interactively.
+
+  hoopoo theme list
+    List available themes.
+
+  hoopoo theme manage
+    Manage installed themes (install, remove, update).
+
+  hoopoo theme refresh
+    Refresh the current theme from its templates.
+
+  hoopoo theme remove [theme-name]
+    Remove a user-installed theme.
+
+  hoopoo theme set <theme-name>
+    Apply an Hoopoo theme.
+
+  hoopoo theme update
+    Update user-installed git themes.
 --- exit 0 ---

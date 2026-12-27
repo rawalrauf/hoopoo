@@ -10,16 +10,39 @@ Binary:
   hoopoo-toggle
 
 Related commands:
-  hoopoo toggle clear <flag-name>       Clear a hoopoo toggle flag (remove state file)
-  hoopoo toggle disabled <flag-name>    Check if a hoopoo toggle flag is currently disabled
-  hoopoo toggle enabled <flag-name>     Check if a toggle is enabled (flag file exists)
-  hoopoo toggle hybrid gpu              Toggle dedicated vs integrated GPU mode via supergfxd (for hybrid gpu laptops)
-  hoopoo toggle idle                    Toggle swayidle idle locking
-  hoopoo toggle notification silencing  Toggle notification do-not-disturb mode
-  hoopoo toggle suspend                 Toggle suspend availability in the system menu
-  hoopoo toggle touchpad                Toggle the touchpad on/off
-  hoopoo toggle touchscreen             Toggle the touch functionality of the screen on/off
-  hoopoo toggle waybar                  Toggle Waybar visibility
-  hoopoo toggle waybar position         Toggle Waybar position between top and bottom
-  hoopoo toggle waybar transparency     Toggle Waybar background transparency
+  hoopoo toggle clear <flag-name>
+    Clear a hoopoo toggle flag (remove state file)
+
+  hoopoo toggle disabled <flag-name>
+    Check if a hoopoo toggle flag is currently disabled
+
+  hoopoo toggle enabled <flag-name>
+    Check if a toggle is enabled (flag file exists)
+
+  hoopoo toggle hybrid gpu
+    Toggle dedicated vs integrated GPU mode via supergfxd (for hybrid gpu laptops)
+
+  hoopoo toggle idle
+    Toggle swayidle idle locking
+
+  hoopoo toggle notification silencing
+    Toggle notification do-not-disturb mode
+
+  hoopoo toggle suspend
+    Toggle suspend availability in the system menu
+
+  hoopoo toggle touchpad
+    Toggle the touchpad on/off
+
+  hoopoo toggle touchscreen
+    Toggle the touch functionality of the screen on/off
+
+  hoopoo toggle waybar
+    Toggle Waybar visibility
+
+  hoopoo toggle waybar position
+    Toggle Waybar position between top and bottom
+
+  hoopoo toggle waybar transparency
+    Toggle Waybar background transparency
 --- exit 0 ---

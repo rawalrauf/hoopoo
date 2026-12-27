@@ -1,5 +1,10 @@
 Voxtype commands — Voxtype dictation:
-  hoopoo voxtype install  Install and configure Voxtype dictation.
-  hoopoo voxtype remove   Remove Voxtype dictation and its configuration.
-  hoopoo voxtype status   Clean up the voxtype --follow child when Waybar reloads.
+  hoopoo voxtype install
+    Install and configure Voxtype dictation.
+
+  hoopoo voxtype remove
+    Remove Voxtype dictation and its configuration.
+
+  hoopoo voxtype status
+    Clean up the voxtype --follow child when Waybar reloads.
 --- exit 0 ---

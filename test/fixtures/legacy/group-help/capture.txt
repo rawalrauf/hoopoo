@@ -1,6 +1,13 @@
 Capture commands — Screenshots and screen recording:
-  hoopoo capture color                                                                                                                                                 Pick a color from the screen and copy hex to clipboard
-  hoopoo capture screenrecording [--with-desktop-audio] [--with-microphone-audio] [--with-webcam] [--webcam-device=<device>] [--resolution=<size>] [--stop-recording]  Start or stop screen recording
-  hoopoo capture screenshot [smart|region|window|fullscreen] [--editor=<name>]                                                                                         Take a screenshot
-  hoopoo capture text extraction                                                                                                                                       Extract text from a screenshot region with OCR
+  hoopoo capture color
+    Pick a color from the screen and copy hex to clipboard
+
+  hoopoo capture screenrecording [--with-desktop-audio] [--with-microphone-audio] [--with-webcam] [--webcam-device=<device>] [--resolution=<size>] [--stop-recording]
+    Start or stop screen recording
+
+  hoopoo capture screenshot [smart|region|window|fullscreen] [--editor=<name>]
+    Take a screenshot
+
+  hoopoo capture text extraction
+    Extract text from a screenshot region with OCR
 --- exit 0 ---

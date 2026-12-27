@@ -1,18 +1,49 @@
 Hw commands — Hardware detection and controls:
-  hoopoo hw asus expertbook b9406  Detect ASUS ExpertBook B9406 series laptops on Intel Panther Lake.
-  hoopoo hw asus rog               Detect whether the computer is an Asus ROG machine.
-  hoopoo hw asus zenbook ux5406aa  Detect ASUS Zenbook UX5406AA series laptops on Intel Panther Lake.
-  hoopoo hw dell xps oled          Match Dell XPS systems with LG OLED panel on Intel Panther Lake (Xe3) GPU.
-  hoopoo hw external monitors      Returns true when an external monitor is physically connected.
-  hoopoo hw framework16            Detect whether the computer is a Framework Laptop 16.
-  hoopoo hw hybrid gpu             Detect whether the system has an active hybrid GPU configuration
-  hoopoo hw intel                  Detect whether the computer has an Intel CPU.
-  hoopoo hw intel ptl              Detect whether the computer has an Intel Panther Lake GPU.
-  hoopoo hw match <pattern>        Match against the computer's DMI product name or product family (case-insensitive).
-  hoopoo hw nvidia gsp             Detect whether the computer has an NVIDIA GPU with GSP firmware (Turing or newer).
-  hoopoo hw nvidia without gsp     Detect whether the computer has an NVIDIA GPU without GSP firmware (Maxwell/Pascal/Volta).
-  hoopoo hw surface                Detect whether the computer is a Microsoft Surface device.
-  hoopoo hw touchpad               Check if a touchpad or trackpad device is present
-  hoopoo hw touchscreen            Check if a touchscreen or touch device is present
-  hoopoo hw vulkan                 Detect whether Vulkan is available.
+  hoopoo hw asus expertbook b9406
+    Detect ASUS ExpertBook B9406 series laptops on Intel Panther Lake.
+
+  hoopoo hw asus rog
+    Detect whether the computer is an Asus ROG machine.
+
+  hoopoo hw asus zenbook ux5406aa
+    Detect ASUS Zenbook UX5406AA series laptops on Intel Panther Lake.
+
+  hoopoo hw dell xps oled
+    Match Dell XPS systems with LG OLED panel on Intel Panther Lake (Xe3) GPU.
+
+  hoopoo hw external monitors
+    Returns true when an external monitor is physically connected.
+
+  hoopoo hw framework16
+    Detect whether the computer is a Framework Laptop 16.
+
+  hoopoo hw hybrid gpu
+    Detect whether the system has an active hybrid GPU configuration
+
+  hoopoo hw intel
+    Detect whether the computer has an Intel CPU.
+
+  hoopoo hw intel ptl
+    Detect whether the computer has an Intel Panther Lake GPU.
+
+  hoopoo hw match <pattern>
+    Match against the computer's DMI product name or product family (case-insensitive).
+
+  hoopoo hw nvidia gsp
+    Detect whether the computer has an NVIDIA GPU with GSP firmware (Turing or newer).
+
+  hoopoo hw nvidia without gsp
+    Detect whether the computer has an NVIDIA GPU without GSP firmware (Maxwell/Pascal/Volta).
+
+  hoopoo hw surface
+    Detect whether the computer is a Microsoft Surface device.
+
+  hoopoo hw touchpad
+    Check if a touchpad or trackpad device is present
+
+  hoopoo hw touchscreen
+    Check if a touchscreen or touch device is present
+
+  hoopoo hw vulkan
+    Detect whether Vulkan is available.
 --- exit 0 ---

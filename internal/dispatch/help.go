@@ -70,21 +70,15 @@ type tableRow struct {
 }
 
 func printCommandTable(w io.Writer, rows []tableRow) {
-  maxWidth := 0
-  for _, row := range rows {
+  for i, row := range rows {
     if row.command == "" {
       continue
     }
-    width := utf8.RuneCountInString(row.command)
-    if width > maxWidth {
-      maxWidth = width
+    if i > 0 {
+      fmt.Fprintln(w)
     }
-  }
-  for _, row := range rows {
-    if row.command == "" {
-      continue
-    }
-    fmt.Fprintf(w, "  %-*s  %s\n", maxWidth, row.command, row.rest)
+    fmt.Fprintf(w, "  %s\n", row.command)
+    fmt.Fprintf(w, "    %s\n", row.rest)
   }
 }
 

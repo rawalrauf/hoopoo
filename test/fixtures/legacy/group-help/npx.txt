@@ -1,4 +1,7 @@
 Npx commands — NPX package wrappers:
-  hoopoo npx install <package> [command-name]  Install an npx wrapper for a given npm package.
-  hoopoo npx remove                            Remove selected npx wrappers.
+  hoopoo npx install <package> [command-name]
+    Install an npx wrapper for a given npm package.
+
+  hoopoo npx remove
+    Remove selected npx wrappers.
 --- exit 0 ---

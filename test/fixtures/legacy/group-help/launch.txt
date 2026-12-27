@@ -1,15 +1,40 @@
 Launch commands — Application launchers:
-  hoopoo launch about                                                           Launch the fastfetch TUI that gives information about the current system.
-  hoopoo launch audio                                                           Launch the Hoopoo audio controls TUI (provided by wiremix).
-  hoopoo launch bluetooth                                                       Launch the Hoopoo bluetooth controls TUI (provided by bluetui).
-  hoopoo launch browser [url]                                                   Launch the default browser as determined by xdg-settings.
-  hoopoo launch editor <path>                                                   Launch the default editor as determined by Hoopoo defaults.
-  hoopoo launch floating terminal with presentation <command>                   Launch a floating terminal with the Hoopoo presentation wrapper
-  hoopoo launch or focus <app-id> [launch-command]                              Launch an app or focus an existing window matching a pattern
-  hoopoo launch or focus tui [--app-id=ID] [--title=TITLE] <command> [args...]  Launch or focus a TUI window matching base, float, or tile mode
-  hoopoo launch or focus webapp <url> [flags...]                                Construct app-id and launch or focus a web app in Niri
-  hoopoo launch tui [--app-id=ID] [--title=TITLE] <command> [args...]           Launch a TUI command in default terminal
-  hoopoo launch walker                                                          Launch Walker and ensure its Elephant data provider is running
-  hoopoo launch webapp <url>                                                    Launch a URL as a web app in the default supported browser
-  hoopoo launch wifi                                                            Launch the Hoopoo wifi controls (provided by the Impala TUI).
+  hoopoo launch about
+    Launch the fastfetch TUI that gives information about the current system.
+
+  hoopoo launch audio
+    Launch the Hoopoo audio controls TUI (provided by wiremix).
+
+  hoopoo launch bluetooth
+    Launch the Hoopoo bluetooth controls TUI (provided by bluetui).
+
+  hoopoo launch browser [url]
+    Launch the default browser as determined by xdg-settings.
+
+  hoopoo launch editor <path>
+    Launch the default editor as determined by Hoopoo defaults.
+
+  hoopoo launch floating terminal with presentation <command>
+    Launch a floating terminal with the Hoopoo presentation wrapper
+
+  hoopoo launch or focus <app-id> [launch-command]
+    Launch an app or focus an existing window matching a pattern
+
+  hoopoo launch or focus tui [--app-id=ID] [--title=TITLE] <command> [args...]
+    Launch or focus a TUI window matching base, float, or tile mode
+
+  hoopoo launch or focus webapp <url> [flags...]
+    Construct app-id and launch or focus a web app in Niri
+
+  hoopoo launch tui [--app-id=ID] [--title=TITLE] <command> [args...]
+    Launch a TUI command in default terminal
+
+  hoopoo launch walker
+    Launch Walker and ensure its Elephant data provider is running
+
+  hoopoo launch webapp <url>
+    Launch a URL as a web app in the default supported browser
+
+  hoopoo launch wifi
+    Launch the Hoopoo wifi controls (provided by the Impala TUI).
 --- exit 0 ---
