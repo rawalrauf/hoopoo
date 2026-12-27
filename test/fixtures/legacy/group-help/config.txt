@@ -1,4 +1,5 @@
 Config commands — System configuration helpers:
-  hoopoo config direct boot
+  hoopoo config direct boot:
     Add or remove an EFI boot entry for the Hoopoo UKI, allowing the system to boot directly
+
 --- exit 0 ---

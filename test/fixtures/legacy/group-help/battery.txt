@@ -1,7 +1,8 @@
 Battery commands — Battery status helpers:
-  hoopoo battery present
+  hoopoo battery present:
     Returns true if a battery is present on the system.
 
-  hoopoo battery remaining
+  hoopoo battery remaining:
     Returns the battery percentage remaining as an integer.
+
 --- exit 0 ---

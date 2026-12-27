@@ -1,10 +1,11 @@
 Setup commands — Interactive setup wizards:
-  hoopoo setup dns [Cloudflare|Google|DHCP|Custom]
+  hoopoo setup dns [Cloudflare|Google|DHCP|Custom]:
     Configure the system DNS provider.
 
-  hoopoo setup security fido2
+  hoopoo setup security fido2:
     Set up FIDO2 authentication for sudo and polkit.
 
-  hoopoo setup security fingerprint
+  hoopoo setup security fingerprint:
     Set up fingerprint authentication for sudo, polkit, and lock screen.
+
 --- exit 0 ---

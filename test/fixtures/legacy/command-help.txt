@@ -398,8 +398,9 @@ Binary:
   hoopoo-hook
 
 Related commands:
-  hoopoo hook install <type> <file>
+  hoopoo hook install <type> <file>:
     Install a hook into ~/.config/hoopoo/hooks/<type>.d/
+
 --- exit 0 ---
 === hoopoo-hook-install ===
 Usage:
@@ -822,14 +823,15 @@ Binary:
   hoopoo-menu
 
 Related commands:
-  hoopoo menu input prompt [walker args...]
+  hoopoo menu input prompt [walker args...]:
     Prompt for text input with Walker.
 
-  hoopoo menu keybindings [--print|-p]
+  hoopoo menu keybindings [--print|-p]:
     Display niri keybindings defined in your configuration using walker for an interactive search menu
 
-  hoopoo menu tmux-keybindings [--print|-p] [--config <path>]
+  hoopoo menu tmux-keybindings [--print|-p] [--config <path>]:
     Display annotated Tmux keybindings using an interactive search menu
+
 --- exit 0 ---
 === hoopoo-menu-input ===
 Usage:
@@ -2060,41 +2062,42 @@ Binary:
   hoopoo-toggle
 
 Related commands:
-  hoopoo toggle clear <flag-name>
+  hoopoo toggle clear <flag-name>:
     Clear a hoopoo toggle flag (remove state file)
 
-  hoopoo toggle disabled <flag-name>
+  hoopoo toggle disabled <flag-name>:
     Check if a hoopoo toggle flag is currently disabled
 
-  hoopoo toggle enabled <flag-name>
+  hoopoo toggle enabled <flag-name>:
     Check if a toggle is enabled (flag file exists)
 
-  hoopoo toggle hybrid gpu
+  hoopoo toggle hybrid gpu:
     Toggle dedicated vs integrated GPU mode via supergfxd (for hybrid gpu laptops)
 
-  hoopoo toggle idle
+  hoopoo toggle idle:
     Toggle swayidle idle locking
 
-  hoopoo toggle notification silencing
+  hoopoo toggle notification silencing:
     Toggle notification do-not-disturb mode
 
-  hoopoo toggle suspend
+  hoopoo toggle suspend:
     Toggle suspend availability in the system menu
 
-  hoopoo toggle touchpad
+  hoopoo toggle touchpad:
     Toggle the touchpad on/off
 
-  hoopoo toggle touchscreen
+  hoopoo toggle touchscreen:
     Toggle the touch functionality of the screen on/off
 
-  hoopoo toggle waybar
+  hoopoo toggle waybar:
     Toggle Waybar visibility
 
-  hoopoo toggle waybar position
+  hoopoo toggle waybar position:
     Toggle Waybar position between top and bottom
 
-  hoopoo toggle waybar transparency
+  hoopoo toggle waybar transparency:
     Toggle Waybar background transparency
+
 --- exit 0 ---
 === hoopoo-toggle-clear ===
 Usage:
@@ -2286,53 +2289,54 @@ Binary:
   hoopoo-update
 
 Related commands:
-  hoopoo update analyze logs
+  hoopoo update analyze logs:
     Check the update log for known failure conditions.
 
-  hoopoo update aur pkgs
+  hoopoo update aur pkgs:
     Update AUR packages if any are installed.
 
-  hoopoo update available
+  hoopoo update available:
     Check if a Hoopoo update is available.
 
-  hoopoo update available reset
+  hoopoo update available reset:
     Ensure Waybar icon offering the available update is removed.
 
-  hoopoo update branch <branch>
+  hoopoo update branch <branch>:
     Switch Hoopoo branches and update from the selected branch.
 
-  hoopoo update confirm
+  hoopoo update confirm:
     Prompt for confirmation before starting an update.
 
-  hoopoo update firmware
+  hoopoo update firmware:
     Update system firmware using fwupd.
 
-  hoopoo update flatpak pkgs
+  hoopoo update flatpak pkgs:
     Update Flatpak packages.
 
-  hoopoo update git
+  hoopoo update git:
     Pull the latest Hoopoo git changes.
 
-  hoopoo update keyring
+  hoopoo update keyring:
     Ensure the Hoopoo and Arch keyring packages are installed and populated.
 
-  hoopoo update mirrors
+  hoopoo update mirrors:
     Update pacman mirror list with fastest mirrors.
 
-  hoopoo update orphan pkgs
+  hoopoo update orphan pkgs:
     Remove orphaned system packages after updates.
 
-  hoopoo update perform
+  hoopoo update perform:
     Run the full Hoopoo update pipeline.
 
-  hoopoo update restart
+  hoopoo update restart:
     Prompt for required reboot or service restarts after updates.
 
-  hoopoo update system pkgs
+  hoopoo update system pkgs:
     Update system packages with pacman.
 
-  hoopoo update time
+  hoopoo update time:
     Restart system time synchronization.
+
 --- exit 0 ---
 === hoopoo-update-analyze-logs ===
 Usage:
@@ -2491,14 +2495,15 @@ Binary:
   hoopoo-version
 
 Related commands:
-  hoopoo version branch
+  hoopoo version branch:
     Print the current Hoopoo git branch
 
-  hoopoo version channel
+  hoopoo version channel:
     Print the active Hoopoo channel based on current git branch.
 
-  hoopoo version pkgs
+  hoopoo version pkgs:
     Print when system packages were last upgraded
+
 --- exit 0 ---
 === hoopoo-version-branch ===
 Usage:

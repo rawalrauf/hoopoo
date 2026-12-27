@@ -1,4 +1,5 @@
 Tz commands — Timezone selection:
-  hoopoo tz select
+  hoopoo tz select:
     Select and set the system timezone.
+
 --- exit 0 ---

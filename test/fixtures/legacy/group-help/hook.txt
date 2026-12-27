@@ -10,6 +10,7 @@ Binary:
   hoopoo-hook
 
 Related commands:
-  hoopoo hook install <type> <file>
+  hoopoo hook install <type> <file>:
     Install a hook into ~/.config/hoopoo/hooks/<type>.d/
+
 --- exit 0 ---

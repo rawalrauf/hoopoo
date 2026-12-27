@@ -1,4 +1,5 @@
 Dev commands — Hoopoo development tools:
-  hoopoo dev add migration [--no-edit] [description]
+  hoopoo dev add migration [--no-edit] [description]:
     Creates a new Hoopoo migration named after the unix timestamp of the last commit.
+
 --- exit 0 ---

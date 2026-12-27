@@ -1,13 +1,14 @@
 Plymouth commands — Plymouth boot theme management:
-  hoopoo plymouth preview <background-hex> <text-hex> <path-to-logo.png> <output-path>
+  hoopoo plymouth preview <background-hex> <text-hex> <path-to-logo.png> <output-path>:
     Preview a Plymouth boot screen with custom colors and logo
 
-  hoopoo plymouth reset
+  hoopoo plymouth reset:
     Restore the default Hoopoo Plymouth boot theme and SDDM login screen
 
-  hoopoo plymouth set <background-hex> <text-hex> <path-to-logo.png> [surface-hex]
+  hoopoo plymouth set <background-hex> <text-hex> <path-to-logo.png> [surface-hex]:
     Set the Plymouth boot theme colors and logo
 
-  hoopoo plymouth set by theme <theme-name>
+  hoopoo plymouth set by theme <theme-name>:
     Set the Plymouth boot theme from an Hoopoo theme
+
 --- exit 0 ---

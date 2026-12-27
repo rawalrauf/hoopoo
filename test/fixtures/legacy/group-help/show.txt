@@ -1,7 +1,8 @@
 Show commands:
-  hoopoo show done [exit-code]
+  hoopoo show done [exit-code]:
     Display a "Done!" or "Failed!" message and wait for user to press any key.
 
-  hoopoo show logo
+  hoopoo show logo:
     Display the Hoopoo logo in the terminal using green color.
+
 --- exit 0 ---

@@ -1,10 +1,11 @@
 Font commands — Font management:
-  hoopoo font current
+  hoopoo font current:
     Show current monospace font
 
-  hoopoo font list
+  hoopoo font list:
     List available monospace fonts
 
-  hoopoo font set <font-name>
+  hoopoo font set <font-name>:
     Set the system monospace font
+
 --- exit 0 ---

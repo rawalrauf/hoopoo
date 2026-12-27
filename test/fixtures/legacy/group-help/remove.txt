@@ -1,13 +1,14 @@
 Remove commands — Removal workflows:
-  hoopoo remove browser <chrome|brave|brave-origin|edge|firefox|zen>
+  hoopoo remove browser <chrome|brave|brave-origin|edge|firefox|zen>:
     Remove a supported browser and clean up Hoopoo browser defaults.
 
-  hoopoo remove dev env <ruby|node|bun|deno|typescript|go|php|laravel|symfony|python|elixir|phoenix|zig|rust|java|kotlin|dotnet|ocaml|clojure|scala|dart|clang>
+  hoopoo remove dev env <ruby|node|bun|deno|typescript|go|php|laravel|symfony|python|elixir|phoenix|zig|rust|java|kotlin|dotnet|ocaml|clojure|scala|dart|clang>:
     Remove a development environment that was previously installed via hoopoo install dev env.
 
-  hoopoo remove security fido2
+  hoopoo remove security fido2:
     Remove FIDO2 authentication from sudo and polkit.
 
-  hoopoo remove security fingerprint
+  hoopoo remove security fingerprint:
     Remove fingerprint authentication from sudo, polkit, and lock screen.
+
 --- exit 0 ---

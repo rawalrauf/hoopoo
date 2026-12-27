@@ -10,39 +10,40 @@ Binary:
   hoopoo-toggle
 
 Related commands:
-  hoopoo toggle clear <flag-name>
+  hoopoo toggle clear <flag-name>:
     Clear a hoopoo toggle flag (remove state file)
 
-  hoopoo toggle disabled <flag-name>
+  hoopoo toggle disabled <flag-name>:
     Check if a hoopoo toggle flag is currently disabled
 
-  hoopoo toggle enabled <flag-name>
+  hoopoo toggle enabled <flag-name>:
     Check if a toggle is enabled (flag file exists)
 
-  hoopoo toggle hybrid gpu
+  hoopoo toggle hybrid gpu:
     Toggle dedicated vs integrated GPU mode via supergfxd (for hybrid gpu laptops)
 
-  hoopoo toggle idle
+  hoopoo toggle idle:
     Toggle swayidle idle locking
 
-  hoopoo toggle notification silencing
+  hoopoo toggle notification silencing:
     Toggle notification do-not-disturb mode
 
-  hoopoo toggle suspend
+  hoopoo toggle suspend:
     Toggle suspend availability in the system menu
 
-  hoopoo toggle touchpad
+  hoopoo toggle touchpad:
     Toggle the touchpad on/off
 
-  hoopoo toggle touchscreen
+  hoopoo toggle touchscreen:
     Toggle the touch functionality of the screen on/off
 
-  hoopoo toggle waybar
+  hoopoo toggle waybar:
     Toggle Waybar visibility
 
-  hoopoo toggle waybar position
+  hoopoo toggle waybar position:
     Toggle Waybar position between top and bottom
 
-  hoopoo toggle waybar transparency
+  hoopoo toggle waybar transparency:
     Toggle Waybar background transparency
+
 --- exit 0 ---

@@ -1,7 +1,8 @@
 Webapp commands — Web app launchers:
-  hoopoo webapp install [name url icon [custom-exec] [mime-types]]
+  hoopoo webapp install [name url icon [custom-exec] [mime-types]]:
     Create a desktop launcher for a web app.
 
-  hoopoo webapp remove
+  hoopoo webapp remove:
     Remove web app desktop launchers.
+
 --- exit 0 ---

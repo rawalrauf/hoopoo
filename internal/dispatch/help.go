@@ -70,15 +70,31 @@ type tableRow struct {
 }
 
 func printCommandTable(w io.Writer, rows []tableRow) {
-  for i, row := range rows {
+  for _, row := range rows {
     if row.command == "" {
       continue
     }
-    if i > 0 {
-      fmt.Fprintln(w)
+    fmt.Fprintf(w, "  %s:\n", row.command)
+    fmt.Fprintf(w, "    %s\n\n", row.rest)
+  }
+}
+
+func printAliasTable(w io.Writer, rows []tableRow) {
+  maxWidth := 0
+  for _, row := range rows {
+    if row.command == "" {
+      continue
     }
-    fmt.Fprintf(w, "  %s\n", row.command)
-    fmt.Fprintf(w, "    %s\n", row.rest)
+    width := utf8.RuneCountInString(row.command)
+    if width > maxWidth {
+      maxWidth = width
+    }
+  }
+  for _, row := range rows {
+    if row.command == "" {
+      continue
+    }
+    fmt.Fprintf(w, "  %-*s  %s\n", maxWidth, row.command, row.rest)
   }
 }
 
@@ -180,7 +196,7 @@ func (r *Registry) showCommands(includeAll bool) {
     }
     fmt.Println("")
     fmt.Println("Aliases:")
-    printCommandTable(os.Stdout, table)
+    printAliasTable(os.Stdout, table)
   }
 }
 

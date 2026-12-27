@@ -1,25 +1,26 @@
 Install commands — Optional software installers:
-  hoopoo install browser <chrome|brave|brave-origin|edge|firefox|zen>
+  hoopoo install browser <chrome|brave|brave-origin|edge|firefox|zen>:
     Install a supported browser.
 
-  hoopoo install chromium ytdlp
+  hoopoo install chromium ytdlp:
     Install the native messaging host for the yt-dlp Chromium extension
 
-  hoopoo install dev-env <ruby|node|bun|deno|go|laravel|symfony|php|python|elixir|rust|java|kotlin|zig|ocaml|dotnet|clojure|scala|typescript|dart|clang>
+  hoopoo install dev-env <ruby|node|bun|deno|go|laravel|symfony|php|python|elixir|rust|java|kotlin|zig|ocaml|dotnet|clojure|scala|typescript|dart|clang>:
     Install a supported development environment.
 
-  hoopoo install docker dbs [database...] [--force]
+  hoopoo install docker dbs [database...] [--force]:
     Install one of the supported databases in a Docker container with the suitable development options.
 
-  hoopoo install helix
+  hoopoo install helix:
     Install Helix and configure it to use the current Hoopoo theme.
 
-  hoopoo install terminal <alacritty|foot|ghostty|kitty>
+  hoopoo install terminal <alacritty|foot|ghostty|kitty>:
     Install one of the approved terminals and set it as the default for Hoopoo (Super + Return etc).
 
-  hoopoo install vscode
+  hoopoo install vscode:
     Install VS Code and configure Hoopoo defaults for secrets, updates, and theme.
 
-  hoopoo install zed
+  hoopoo install zed:
     Install Zed Editor and configure it with the current Hoopoo theme.
+
 --- exit 0 ---

@@ -1,46 +1,47 @@
 Niri commands — Niri window, monitor, and toggle controls:
-  hoopoo niri event stream
+  hoopoo niri event stream:
     Central niri event stream dispatcher with fan-out to multiple handlers
 
-  hoopoo niri monitor internal <on|off|toggle|recover>
+  hoopoo niri monitor internal <on|off|toggle|recover>:
     Enable, disable, or toggle the internal laptop display
 
-  hoopoo niri monitor internal mirror <on|off|toggle>
+  hoopoo niri monitor internal mirror <on|off|toggle>:
     Control mirroring the internal laptop display to an external monitor via wl-mirror
 
-  hoopoo niri monitor resolution apply-with-confirm --output <name> --new <resolution> --current <resolution>
+  hoopoo niri monitor resolution apply-with-confirm --output <name> --new <resolution> --current <resolution>:
     Apply resolution with confirmation (10sec timeout, revert if not confirmed)
 
-  hoopoo niri monitor resolution set --output <name> <resolution>
+  hoopoo niri monitor resolution set --output <name> <resolution>:
     Set niri output resolution (mode)
 
-  hoopoo niri monitor scaling cycle [--output <name>] [--set <scale>|--reverse|--current]
+  hoopoo niri monitor scaling cycle [--output <name>] [--set <scale>|--reverse|--current]:
     Set or cycle niri output scaling through 1x, 1.25x, 1.5x, 2x
 
-  hoopoo niri monitor transform set --output <name> <transform>
+  hoopoo niri monitor transform set --output <name> <transform>:
     Set niri output transform (rotation)
 
-  hoopoo niri toggle clear <flag-name>
+  hoopoo niri toggle clear <flag-name>:
     Clear a niri toggle flag (remove state file)
 
-  hoopoo niri toggle disabled <flag-name>
+  hoopoo niri toggle disabled <flag-name>:
     Check if a niri toggle flag is currently disabled.
 
-  hoopoo niri toggle enabled <flag-name>
+  hoopoo niri toggle enabled <flag-name>:
     Check if a niri toggle flag is currently enabled.
 
-  hoopoo niri window close all
+  hoopoo niri window close all:
     Close all open windows
 
-  hoopoo niri window floating toggle
+  hoopoo niri window floating toggle:
     Toggle between scrolling and floating window layouts.
 
-  hoopoo niri window gaps toggle
+  hoopoo niri window gaps toggle:
     Toggle window gaps on/off in niri
 
-  hoopoo niri window roundcorners toggle
+  hoopoo niri window roundcorners toggle:
     Toggle window round corners on/off in niri
 
-  hoopoo niri window transparency toggle
+  hoopoo niri window transparency toggle:
     Toggle window transparency on/off in niri
+
 --- exit 0 ---
