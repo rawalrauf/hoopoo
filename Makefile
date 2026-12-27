@@ -34,17 +34,23 @@ install:
 	@mkdir -p ~/.local/share/hoopoo/bin
 	@if [ -f "$(BUILD_DIR)/bin/hoopoo" ]; then \
 		install -m755 "$(BUILD_DIR)/bin/hoopoo" ~/.local/share/hoopoo/bin/hoopoo; \
-		ln -sfn hoopoo ~/.local/share/hoopoo/bin/hoopoo-chromium-ytdlp-host; \
 		echo "  Installed hoopoo"; \
+		shims=$$("$(BUILD_DIR)/bin/hoopoo" commands --all --json | sed -n 's/^      "binary": "\([^"]*\)",$$/\1/p'); \
+		for name in $$shims; do \
+			ln -sfn hoopoo ~/.local/share/hoopoo/bin/$$name; \
+		done; \
+		echo "  Installed command symlinks"; \
 	fi
 	@for bin in ~/.local/share/hoopoo/bin/hoopoo-*; do \
-		[ -e "$$bin" ] || continue; \
+		[ -e "$$bin" ] || [ -L "$$bin" ] || continue; \
 		name=$$(basename "$$bin"); \
 		case "$$name" in \
-			hoopoo-qt|hoopoo-chromium-ytdlp-host) continue ;; \
+			hoopoo-qt) continue ;; \
 		esac; \
-		rm -f "$$bin"; \
-		echo "  Removed old $$name"; \
+		if [ ! -L "$$bin" ]; then \
+			rm -f "$$bin"; \
+			echo "  Removed old $$name"; \
+		fi; \
 	done
 	@if [ -f "$(BUILD_DIR)/bin/hoopoo-qt" ]; then \
 		install -m755 $(BUILD_DIR)/bin/hoopoo-qt ~/.local/share/hoopoo/bin/hoopoo-qt; \
