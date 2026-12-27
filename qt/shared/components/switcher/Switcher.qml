@@ -534,7 +534,7 @@ Window {
                         visible: previewImage.status === Image.Error
                             || previewImage.status === Image.Null
                             || !root.currentItem
-                        text: root.currentItem ? "No preview" : ""
+                        text: root.currentItem ? "No preview" : "No results"
                         color: root.mutedColor
                         font.family: themeFontFamily
                         font.pixelSize: 16
@@ -559,12 +559,12 @@ Window {
                         Text {
                             Layout.fillWidth: true
                             text: {
-                                if (!root.currentItem) return ""
+                                if (!root.currentItem) return "No results"
                                 var item = root.currentItem
                                 return item.detail ? item.title + " — " + item.detail : item.title
                             }
                             elide: Text.ElideRight
-                            color: root.fgColor
+                            color: !root.currentItem ? root.mutedColor : root.fgColor
                             font.family: themeFontFamily
                             font.pixelSize: 17
                             font.weight: Font.Bold
