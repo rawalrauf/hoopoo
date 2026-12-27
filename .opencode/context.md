@@ -138,7 +138,7 @@ Hoopoo is an Arch Linux-based distribution focused on performance and user
 experience. This repository contains the core system commands and utilities.
 
 - **Current work:** migrating the command set from bash to Go on the `go` branch.
-- **Total commands:** ~282, migrated individually and tested one by one.
+- **Total commands:** 245 Go commands, migrated and tested individually.
 - **Source-only repo:** all binaries build to an external directory
   (`~/.local/share/hoopoo-build/`), never into the source tree.
 
@@ -279,8 +279,6 @@ Professional package structure with sub-packages grouped by domain:
 | &nbsp;&nbsp;`pkg/hardware/dmi/` | DMI/SMBIOS queries. |
 | &nbsp;&nbsp;`pkg/hardware/gpu/` | GPU detection. |
 | &nbsp;&nbsp;`pkg/hardware/input/` | Input device detection. |
-| &nbsp;&nbsp;`pkg/hardware/audio/` | Audio device detection. |
-| &nbsp;&nbsp;`pkg/hardware/webcam/` | Webcam device detection. |
 | `pkg/ytdlp/` | yt-dlp download operations. |
 | `pkg/media/` | Media processing: |
 | &nbsp;&nbsp;`pkg/media/video/` | Video thumbnail generation/processing. |
@@ -295,6 +293,11 @@ Professional package structure with sub-packages grouped by domain:
 | `pkg/browser/` | Browser detection & default management. |
 | `pkg/terminal/` | Terminal detection & default management. |
 | `pkg/editor/` | Editor detection & default management. |
+| `pkg/theme/` | Theme management (install/remove/update/list/set, backgrounds, swatches). |
+| `pkg/flatpak/` | Flatpak helpers. |
+| `pkg/backlight/` | Keyboard backlight config cache (`pkg/backlight/config/`, `keyboard/`). |
+| `pkg/brightness/` | Display brightness helpers. |
+| `pkg/menu/` | Shared menu item / action types for `hoopoo-menu`. |
 | `pkg/system/paths/` | Path utilities (`UserConfig`, `State`, `Hoopoo`, `Runtime`). |
 | `pkg/system/pattern/` | Unified pattern matching (regex / wildcard / exact) for app-id and title filtering. |
 | `pkg/system/process/` | Process management (`IsRunning`, `Kill`, `KillForce`, `KillByPattern`, `Start`, `SendSignal(signal, name)`, `SendSignalPattern(signal, pattern)`). RT signals: `SendSignal("RTMIN+7", "waybar")`. |
@@ -524,9 +527,13 @@ qt/
 ├── resources.qrc         # Embeds QML files into binary
 ├── shared/
 │   ├── common/           # Theme, Colors, Fonts (theme.cpp reads qt.toml)
-│   └── components/       # Reusable UI components (future: Button, Slider)
-└── dialogs/
-    └── confirm/          # confirm.cpp/h + Confirm.qml
+│   └── components/       # Reusable UI components (switcher/, …)
+└── overlays/
+    ├── hibernation/      # fullscreen hibernation overlay
+    ├── switchtheme/      # theme switcher
+    ├── switchbg/         # background switcher
+    ├── switchunlock/     # unlock screen switcher
+    └── webcam/           # webcam preview overlay
 ```
 
 **Adding a new feature:**
@@ -546,8 +553,9 @@ qt/
 **Installation:** `hoopoo-qt` → `~/.local/share/hoopoo/bin/` (user PATH); the
 waybar module → `/usr/lib/hoopoo/` (system-wide, requires sudo).
 
-**Dependencies:** `qt5-base`, `qt5-declarative`, `qt5-quickcontrols2`,
-`qt5-wayland` (added to `install/hoopoo-base.packages`).
+**Dependencies:** `qt6-base`, `qt6-declarative`, `qt6-multimedia`,
+`qt6-imageformats`, `qt6-wayland`, `layer-shell-qt` (added to
+`install/hoopoo-base.packages`). Strictly Qt6 — no `Qt5Compat.GraphicalEffects`.
 
 **App ID convention:** dot notation (`hoopoo-qt.confirm`, `hoopoo-qt.input`,
 `hoopoo-qt.panel-audio`), set via `app.setDesktopFileName(...)`, enabling Niri
@@ -573,6 +581,10 @@ default, theme colors, Niri floats the window via window rules.
 **Current commands:** 
 - `hoopoo-qt confirm` - confirmation dialogs with optional progress/countdown
 - `hoopoo-qt hibernation` - fullscreen Plymouth-style overlay during hibernation
+- `hoopoo-qt switchtheme` - theme switcher overlay
+- `hoopoo-qt switchbg` - background switcher overlay
+- `hoopoo-qt switchunlock` - unlock screen switcher overlay
+- `hoopoo-qt webcam` - webcam preview overlay
 
 **Planned:** `hoopoo-qt input`, `hoopoo-qt notify`, audio/network/bluetooth
 panels, settings GUI.
@@ -736,19 +748,26 @@ profile.d + environment.d; EDITOR/TERMINAL by environment.d + `pkg/system/env`;
 mise by `default/bash/init`. Old `~/.config/uwsm/env` is disabled
 (`.env.disabled`) and `~/.config/uwsm/default` is obsolete.
 
-### 7.8 Theme System (aether)
+### 7.8 Theme System
 
-**TODO:** Investigate aether integration during theme migration to Go.
+Theme commands are fully Go (`cmd/hoopoo-theme-*`, shared logic in `pkg/theme/`).
 
-**aether** is a custom Hoopoo package that extracts colors from wallpapers and
-applies cohesive themes. During the theme system migration to Go, verify:
-- How aether is called (bash scripts? theme commands?)
-- Integration with `default/themed/*.tpl` templates
-- Whether it needs to be ported to Go or kept as external tool
-- Usage in theme switching workflow
+**Sources:** built-in themes in `themes/<name>/colors.toml`; user themes in
+`~/.config/hoopoo/themes/<name>/` (installed via git clone or local directory).
+`colors.toml` defines `accent`, `background`, `foreground`, `color0-15`.
 
-**Current:** aether installed in base, usage unclear.
-**Action:** Document and potentially port during theme migration.
+**Templates:** `default/themed/*.tpl` contain `{{ variable }}` placeholders,
+rendered into `~/.config/hoopoo/current/theme/` by `hoopoo theme set-templates`
+during theme set. `default/themed/qt.toml.tpl` → `qt.toml` (Qt colors, §7.4).
+
+**Switching:** `hoopoo theme set <name>` updates `current/theme` + `theme.name`,
+renders templates, runs the theme-set hook, and restarts affected components.
+Background management (`bg-install`, `bg-set`, `bg-next`) handles wallpapers
+(with AVIF support). `theme-colors-from-alacritty` derives theme colors from an
+Alacritty palette.
+
+**Note:** `aether` is still in `install/hoopoo-base.packages` but is not invoked
+by the Go theme commands.
 
 ### 7.9 System Power & Session Management
 
@@ -941,52 +960,80 @@ A command port is complete when:
 
 ## 13. Migration Status
 
-**Completed command groups:**
+**Bash → Go migration: COMPLETE.** All commands are Go. Zero bash scripts
+remain (`file bin/hoopoo-*` confirms 0 shell scripts). The single `hoopoo`
+dispatcher in `bin/hoopoo` remains (bash) until the single-binary step (§16).
+
+**Completed command groups (245 Go commands in `cmd/hoopoo-*`):**
 
 | Group | Commands |
 | --- | --- |
-| `battery-*` | present, remaining, monitor |
-| `hw-*` | 21 (detection, GPU checks, input devices, monitor recovery, cleanup) |
-| `niri-*` | 15 (monitor control, window management, toggle utilities, event stream, floating layout) |
-| `toggle-*` | touchpad, touchscreen, generic toggle utilities |
-| `notification-*` | send, dismiss (`send -p` drives the progress system) |
-| `version-*` | version, branch, pkgs |
-| `restart-*` | 17 (mako, niri, waybar, swayosd, …) |
-| `refresh-*` | 14 (config refresh utilities) |
-| `launch-*` | 15 (launchers with focus logic, walker integration) |
-| `font-*` | current, list, set |
-| `menu-*` | menu, keybindings, tmux-keybindings (see §14) |
-| `sudo-reset` | reset faillock |
-| `capture-*` | screenshot (satty), screenrecord (webcam), text OCR, color picker, transcode |
-| `share-*` | clipboard, file, folder (LocalSend + portal picker) |
-| `transcode` | picture/video transcoding + portal picker |
-| `file-select` | native file/folder picker (XDG portal) |
-| `default-*` | browser, terminal, editor |
-| `hibernation-*` | available, setup, remove |
-| `setup-*` | dns, security-fingerprint, security-fido2 |
-| `voxtype-*` | install, remove |
-| `update-*` | 13 (main, confirm, git, perform, time, keyring, available-reset, system-pkgs, aur-pkgs, flatpak-pkgs, orphan-pkgs, analyze-logs, restart) |
-| `pkg-*` | install, remove, aur-install, flatpak-install, flatpak-remove |
-| `install-*` | browser, terminal, dev-env, docker-dbs, helix, vscode, zed, chromium-ytdlp |
-| `remove-*` | browser, dev-env, security-fido2, security-fingerprint |
-| `sudo-*` | reset, keepalive, docker, passwordless |
-| `launch-*` | docker-tui (hidden) |
-| `system-*` | hibernate, sleep, lock, wake, logout, reboot, shutdown |
+| `audio-*` | input-mute, output-mute, output-switch |
+| `battery-*` | present, remaining, monitor (low-battery hook) |
 | `brightness-*` | display, keyboard |
-| `pkg-*` | present, missing, add, aur-add, drop, aur-accessible |
+| `capture-*` | screenshot (satty), screenrecord (webcam), text OCR, color picker |
+| `cmd-*` | present, missing, terminal-cwd |
+| `config-*` | direct-boot |
+| `debug` | debug info collector (uploads to logs.hoopoo.net) |
+| `default-*` | browser, terminal, editor |
+| `dev-*` | add-migration |
+| `drive-*` | info, password, select |
+| `file-select` | native file/folder picker (XDG portal) |
+| `first-run` | first-run setup |
+| `font-*` | current, list, set |
+| `hibernation-*` | available, setup, remove |
+| `hook`, `hook-install` | hook system (5 active hooks) |
+| `hw-*` | 16 (asus ROG/expertbook/zenbook, dell-xps-oled, framework16, intel/ntl, hybrid-gpu, nvidia gsp, surface, touchpad, touchscreen, vulkan, external-monitors, match) |
+| `install-*` | browser, terminal, dev-env, docker-dbs, helix, vscode, zed, chromium-ytdlp |
+| `kbd-*` | backlight-detect, backlight-regenerate-config, track-inotify, track-polling (config cache) |
+| `launch-*` | 13 (about, audio, bluetooth, browser, docker-tui, editor, floating-terminal-with-presentation, or-focus, or-focus-tui, or-focus-webapp, tui, walker, webapp) |
+| `menu-*` | menu, input, keybindings, tmux-keybindings (see §14) |
+| `migrate` | migration runner (flat timestamped migrations) |
+| `niri-*` | 15 (monitors, resolution/scale/transform, window toggles, event-stream, floating/gaps/roundcorners/transparency) |
+| `notification-*` | send, dismiss (`send -p` drives progress system) |
+| `npx-*` | install, remove (interactive gum multi-select) |
+| `pkg-*` | present, missing, add, remove, aur-add, aur-install, aur-accessible, flatpak-install, flatpak-remove, install, drop |
+| `plymouth-*` | preview, reset, set, set-by-theme |
+| `powerprofiles-set` | power profile |
+| `refresh-*` | 16 (applications, chromium, config, fastfetch, hyprlock, limine, niri, pacman, plymouth, sddm, swayidle, swayosd, tmux, walker, waybar) |
+| `reinstall` | subcommands: all, git, pkgs, configs (consolidated from 4 bash scripts) |
+| `reminder` | reminders |
+| `remove-*` | browser, dev-env, security-fido2, security-fingerprint |
+| `restart-*` | 17 (app, bluetooth, btop, helix, mako, niri, opencode, pipewire, swayidle, swayosd, terminal, tmux, trackpad, walker, waybar, wifi, xcompose) |
+| `setup-*` | dns, security-fingerprint, security-fido2 |
+| `share` | clipboard/file/folder sharing (LocalSend + portal) |
+| `show-*` | done, logo |
+| `snapshot` | snapshot creation |
+| `state` | state helpers |
+| `sudo-*` | reset, keepalive, docker, passwordless |
+| `swayosd-*` | brightness, client, kbd-brightness |
+| `system-*` | hibernate, sleep, lock, wake, logout, reboot, shutdown |
+| `terminal-confirm` | unified confirmation UX |
+| `theme-*` | 21 (bg-install, bg-next, bg-set, colors-from-alacritty, current, install, list, manage, refresh, remove, set, set-browser, set-foot, set-gnome, set-keyboard, set-keyboard-asus-rog, set-keyboard-f16, set-obsidian, set-templates, set-vscode, update) |
+| `toggle`, `toggle-*` | 12 (generic + clear/disabled/enabled, hybrid-gpu, idle, notification-silencing, suspend, touchpad, touchscreen, waybar, waybar-position, waybar-transparency) |
+| `transcode` | picture/video transcoding + portal picker |
+| `tui-*` | install, remove |
+| `tz-select` | timezone |
+| `update-*` | 15 (analyze-logs, aur-pkgs, available, available-reset, branch, confirm, firmware, flatpak-pkgs, git, keyring, mirrors, orphan-pkgs, perform, restart, system-pkgs, time) |
+| `upload-log` | log uploader (install/this-boot/last-boot/installed/system-info) |
+| `version-*` | version, branch, channel, pkgs |
+| `voxtype-*` | install, remove, status |
+| `waybar-taskbar` | taskbar CFFI module helper |
+| `webapp-*` | install, remove |
+| `wifi-powersave` | wifi powersave toggle |
 
-**Total:** ~176 Go commands migrated.
+**Total:** 245 Go commands — 100% of bash scripts migrated.
 
 ## 14. Menu Status
 
-`hoopoo-menu` is the largest single port and is **IN PROGRESS**.
+`hoopoo-menu` is the largest single port and is **COMPLETE**.
 
 ### 14.1 Completed menus
 Main, Learn, Trigger, Reminder, Capture, Screenshot, Screenrecord, Webcam, Share,
 Toggles, Hardware, Appearance, Windows, TopBar, WaybarPosition, Font, Setup
 (complete with Keybindings/Input), Monitors, MonitorScale, MonitorResolution,
 MonitorTransform, PowerProfile, SystemSleep, Defaults (Browser/Terminal/Editor),
-Security, Config, System, **Install** (complete).
+Security, Advanced, Install, Remove, Update, System (all complete).
 
 ### 14.2 Install menu — COMPLETE
 - ✅ Package — direct pipe (`pacman -Slq | fzf`).
@@ -1040,14 +1087,15 @@ Compose Shortcuts.
 - CLI: Direct command execution (no confirmation, scriptable)
 - 78+ menu items migrated to this pattern
 
-### 14.5 Update menu — IN PROGRESS
+### 14.5 Update menu — COMPLETE
 - ✅ Hoopoo (floating terminal) - `hoopoo update`
-- ✅ Refresh Config (submenu: 8 items) - niri, swayidle, hyprlock, plymouth, swayosd, tmux, walker, waybar
-- ✅ Restart (submenu: 10 items) - 6 process + 4 hardware restarts
+- ✅ Config (submenu: 8 items) - niri, swayidle, hyprlock, plymouth, swayosd, tmux, walker, waybar
+- ✅ Process (submenu) - process restarts
+- ✅ Hardware (submenu) - hardware restarts
+- ✅ Firmware - `hoopoo update firmware`
+- ✅ Password (submenu) - password/sudo management
+- ✅ Timezone - `hoopoo tz select`
 - ✅ Time (floating terminal) - `hoopoo update time`
-- ❌ Packages — TODO
-- ❌ Logs — TODO  
-- ❌ Check for Updates — TODO
 
 ### 14.6 Floating Window System — COMPLETE
 See [§7.6](#76-floating-window-system) for the design. Menu entry:
@@ -1062,9 +1110,10 @@ Appearance → Windows → Floating Layout (conditional icon showing current mod
 
 ## 15. TODO Summary
 
-1. **Update menu** — finish remaining items: Packages, Logs, Check for Updates (§14.5).
-2. Continue migrating remaining bash commands to Go and mark groups complete in §13.
-3. Keep §13/§14 counts and checkmarks current as work lands.
+1. **Single binary migration** — consolidate all 245 command binaries into one
+   `hoopoo` executable (§16). Pre-requisite audit done: no dashed `hoopoo-*`
+   binary calls remain in `cmd/` or `pkg/`.
+2. Keep §13/§14 counts and checkmarks current as work lands.
 
 **Recently completed:**
 - ✅ All system power/session commands (hibernate, sleep, lock, wake, logout, reboot, shutdown)
@@ -1073,6 +1122,13 @@ Appearance → Windows → Floating Layout (conditional icon showing current mod
 - ✅ Removed uwsm dependency from logout (pure Niri integration)
 - ✅ Environment variable isolation for HOOPOO_LOCK_ONLY flag
 - ✅ All 6 package helper commands (present, missing, add, aur-add, drop, aur-accessible)
+- ✅ All theme commands (21) including background install/set/next
+- ✅ Qt switchers: theme, background, unlock; styling + instance-kill fix
+- ✅ Keyboard backlight config cache (inotify + polling trackers)
+- ✅ Hook system (5 active hooks) and migration system ported to Go
+- ✅ reinstall consolidated into one Go command (all|git|pkgs|configs)
+- ✅ debug, upload-log, snapshot, npx, first-run, wifi-powersave ported to Go
+- ✅ 100% of bash scripts migrated to Go (0 remaining)
 
 ---
 
@@ -1083,8 +1139,8 @@ Appearance → Windows → Floating Layout (conditional icon showing current mod
 **Final-phase goal:** after all bash scripts are migrated and tested, consolidate
 into a single `hoopoo` binary.
 
-**Before (multi-binary):** ~38 standalone binaries × 2–5MB ≈ 100–200MB total.
-**After (single binary):** one `hoopoo`, ~5–10MB.
+**Before (multi-binary):** 245 standalone binaries × 2–5MB ≈ 500–1000MB total.
+**After (single binary):** one `hoopoo`, ~10–20MB.
 
 **Steps:**
 1. **Rename `cmd/` dirs**, drop the `hoopoo-` prefix
@@ -1107,8 +1163,9 @@ into a single `hoopoo` binary.
 for chained ops); single-file distribution; one binary to build/test/version;
 native space-separated routing.
 
-**Timeline:** Phase 1 (current) migrate & test; Phase 2 verify all ~282 commands
-with multi-binary; Phase 3 consolidate (1–2 hours, mostly mechanical).
+**Timeline:** Phase 1 migrate & test (done); Phase 2 verify all ~245 commands
+with multi-binary (done); Phase 3 consolidate (next — 1–2 hours, mostly
+mechanical).
 
 **Notes:** keep the bash dispatcher during migration; space-separated format
 already matches the target; packages use underscores, dirs keep dashes.
