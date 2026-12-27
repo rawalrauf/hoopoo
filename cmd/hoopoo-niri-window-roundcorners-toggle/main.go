@@ -13,7 +13,7 @@ const toggleFile = "roundcorners-enabled.kdl"
 
 const kdlContent = `window-rule {
     clip-to-geometry true
-    geometry-corner-radius 12
+    geometry-corner-radius 8
 }`
 
 func main() {

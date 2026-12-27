@@ -23,7 +23,7 @@ Window {
 
     readonly property color panelColor: Qt.lighter(bgColor, 1.10)
     readonly property color sidebarColor: Qt.rgba(fgColor.r, fgColor.g, fgColor.b, 0.05)
-    readonly property color borderColor: Qt.rgba(fgColor.r, fgColor.g, fgColor.b, 0.16)
+    readonly property color borderColor: Qt.rgba(color8.r, color8.g, color8.b, 1.0)
     readonly property color windowBorderColor: Qt.rgba(color8.r, color8.g, color8.b, 0.85)
     readonly property color accentMuted: Qt.rgba(accentColor.r, accentColor.g, accentColor.b, 0.82)
     readonly property color mutedColor: Qt.rgba(fgColor.r, fgColor.g, fgColor.b, 0.55)
@@ -33,7 +33,7 @@ Window {
         panelColor.g * 0.865 + fgColor.g * 0.135,
         panelColor.b * 0.865 + fgColor.b * 0.135,
         1)
-    readonly property int cornerRadius: 12
+    readonly property int cornerRadius: 8
     readonly property int sidebarWidth: Math.max(300, Math.round(width * 0.25))
 
     property var allItems: []
@@ -118,7 +118,7 @@ Window {
         anchors.fill: parent
         radius: root.cornerRadius
         color: root.panelColor
-        border.color: root.windowBorderColor
+        border.color: root.accentColor
         border.width: 2
 
         Item {
@@ -156,14 +156,10 @@ Window {
                     Layout.rightMargin: 22
                     Layout.topMargin: 22
                     Layout.preferredHeight: 48
-                    radius: 10
+                    radius: 6
                     color: Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.05)
-                    border.color: searchField.activeFocus ? root.accentMuted : root.borderColor
+                    border.color: root.borderColor
                     border.width: 2
-
-                    Behavior on border.color {
-                        ColorAnimation { duration: 120 }
-                    }
 
                     RowLayout {
                         anchors.fill: parent
@@ -261,9 +257,9 @@ Window {
                         delegate: Rectangle {
                             width: itemList.width
                             height: 40
-                            radius: 8
+                            radius: 6
                             color: index === root.currentIndex
-                                ? root.accentMuted
+                                ? Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.07)
                                 : rowMouse.containsMouse
                                     ? Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.07)
                                     : "transparent"
@@ -319,7 +315,7 @@ Window {
                     Layout.fillWidth: true
                     Layout.leftMargin: 22
                     Layout.rightMargin: 22
-                    Layout.preferredHeight: 2
+                    Layout.preferredHeight: 3
                     color: root.borderColor
                 }
 
@@ -329,7 +325,7 @@ Window {
                     Layout.rightMargin: 22
                     Layout.preferredHeight: 46
                     visible: addLabel !== ""
-                    radius: 8
+                    radius: 6
                     color: addMouse.pressed
                         ? Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.10)
                         : addMouse.containsMouse
@@ -448,7 +444,7 @@ Window {
                                 color: root.tooltipColor
                                 border.color: root.borderColor
                                 border.width: 1
-                                radius: 8
+                                radius: 6
                             }
 
                             contentItem: Text {
@@ -496,6 +492,7 @@ Window {
                     Image {
                         id: previewImage
                         anchors.fill: parent
+                        anchors.margins: 1
                         source: root.currentItem ? root.currentItem.preview : ""
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
@@ -513,9 +510,9 @@ Window {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: 10
+                        radius: 8
                         color: "transparent"
-                        border.color: root.windowBorderColor
+                        border.color: root.borderColor
                         border.width: 2
                     }
 
@@ -527,7 +524,7 @@ Window {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: 13
+                            radius: 8
                             color: "white"
                         }
                     }
@@ -548,7 +545,7 @@ Window {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 48
-                    radius: 8
+                    radius: 6
                     color: Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.05)
                     border.color: root.borderColor
                     border.width: 2
@@ -577,7 +574,7 @@ Window {
                             visible: root.currentItem && root.currentItem.badge !== ""
                             Layout.preferredHeight: 28
                             Layout.preferredWidth: badgeText.implicitWidth + 20
-                            radius: 8
+                            radius: 6
                             color: Qt.rgba(root.fgColor.r, root.fgColor.g, root.fgColor.b, 0.09)
 
                             Text {
