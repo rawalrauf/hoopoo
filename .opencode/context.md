@@ -1116,9 +1116,25 @@ Appearance → Windows → Floating Layout (conditional icon showing current mod
    references use space format. Remaining: migrate live user configs still
    referencing dashed names, then drop the 245 compatibility symlinks
    (`bin/hoopoo-*` → `hoopoo`).
-2. Keep §13/§14 counts and checkmarks current as work lands.
+
+2. **Remove Key prefix (future ISO build)** — After live user configs are migrated
+   to space format (`hoopoo system lock` instead of `hoopoo-system-lock`), remove
+   the `hoopoo-` prefix from registry Keys in `tools/genregistry/main.go`:
+   ```go
+   // Current (compatibility):
+   key := "hoopoo-" + name  // "hoopoo-system-lock"
+   
+   // Future (clean):
+   key := name              // "system-lock"
+   ```
+   This will change symlink names from `hoopoo-system-lock` to `system-lock` and
+   break any remaining dashed references. Do this as part of new ISO creation when
+   all configs use space format.
+
+3. Keep §13/§14 counts and checkmarks current as work lands.
 
 **Recently completed:**
+- ✅ Renamed all 245 cmd directories: `cmd/hoopoo-*` → `cmd/*` (cleaner source code)
 - ✅ Bash → Go dispatcher migration with metadata registry and legacy fixture parity
 - ✅ Swept dashed command references in configs, hooks, and install scripts to space format
 - ✅ Single-binary cutover with compatibility symlinks and sandbox-verified install

@@ -33,10 +33,17 @@ func main() {
 
   var specs []metadata.Spec
   for _, entry := range entries {
-    if !entry.IsDir() || !strings.HasPrefix(entry.Name(), "hoopoo-") {
+    if !entry.IsDir() {
       continue
     }
-    path := filepath.Join(root, "cmd", entry.Name(), "main.go")
+    name := entry.Name()
+    
+    // Skip non-command directories
+    if name == "." || name == ".." || strings.HasPrefix(name, ".") {
+      continue
+    }
+    
+    path := filepath.Join(root, "cmd", name, "main.go")
     if _, err := os.Stat(path); err != nil {
       continue
     }
@@ -45,6 +52,12 @@ func main() {
       fmt.Fprintf(os.Stderr, "parse %s: %v\n", path, err)
       os.Exit(1)
     }
+    
+    // Add hoopoo- prefix to Key for compatibility
+    if !strings.HasPrefix(spec.Key, "hoopoo-") {
+      spec.Key = "hoopoo-" + name
+    }
+    
     specs = append(specs, spec)
   }
   sort.Slice(specs, func(i, j int) bool { return specs[i].Key < specs[j].Key })
@@ -56,7 +69,9 @@ func main() {
     out.WriteString("import (\n")
     out.WriteString("  \"hoopoo/internal/metadata\"\n\n")
     for _, s := range specs {
-      out.WriteString(fmt.Sprintf("  %s \"hoopoo/cmd/%s\"\n", s.Package, s.Key))
+      // Import from actual directory name (without hoopoo- prefix)
+      dirName := strings.TrimPrefix(s.Key, "hoopoo-")
+      out.WriteString(fmt.Sprintf("  %s \"hoopoo/cmd/%s\"\n", s.Package, dirName))
     }
     out.WriteString(")\n\n")
   }
