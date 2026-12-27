@@ -1,4 +1,5 @@
 #include "switchtheme.h"
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -111,6 +112,10 @@ int runSwitchTheme(int argc, char *argv[]) {
     QGuiApplication app(qtArgc, qtArgv);
     app.setApplicationName("hoopoo-qt.switchtheme");
     app.setDesktopFileName("hoopoo-qt.switchtheme");
+
+    // Kill other switcher instances (exclude our PID)
+    const QString myPid = QString::number(QCoreApplication::applicationPid());
+    system(QString("pgrep -f 'hoopoo-qt.switch' | grep -v %1 | xargs -r kill 2>/dev/null || true").arg(myPid).toUtf8().constData());
 
     Switcher::Options options;
     options.items = scanThemes();

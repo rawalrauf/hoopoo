@@ -1,5 +1,7 @@
 #include "switchunlock.h"
+#include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QJsonArray>
@@ -100,6 +102,10 @@ int runSwitchUnlock(int argc, char *argv[]) {
     QGuiApplication app(qtArgc, qtArgv);
     app.setApplicationName("hoopoo-qt.switchunlock");
     app.setDesktopFileName("hoopoo-qt.switchunlock");
+
+    // Kill other switcher instances (exclude our PID)
+    const QString myPid = QString::number(QCoreApplication::applicationPid());
+    system(QString("pgrep -f 'hoopoo-qt.switch' | grep -v %1 | xargs -r kill 2>/dev/null || true").arg(myPid).toUtf8().constData());
 
     Switcher::Options options;
     options.items = scanUnlocks();
