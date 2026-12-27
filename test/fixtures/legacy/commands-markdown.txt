@@ -21,7 +21,7 @@
 | `hoopoo dev add migration [--no-edit] [description]` | `hoopoo-dev-add-migration` | Creates a new Hoopoo migration named after the unix timestamp of the last commit. |
 | `hoopoo drive info <drive>` | `hoopoo-drive-info` | Print drive information such as size, model, and mount details. |
 | `hoopoo drive password` | `hoopoo-drive-password` | Change encryption password for LUKS-encrypted drive. |
-| `hoopoo drive select [drives...]` | `hoopoo-drive-select` | Select a drive from a list with info that includes space and brand. Used by hoopoo-drive-password. |
+| `hoopoo drive select [drives...]` | `hoopoo-drive-select` | Select a drive from a list with info that includes space and brand. Used by hoopoo drive password. |
 | `hoopoo file select [--title <title>] [--multiple] [--directory] [--extensions "<ext ext...>"]` | `hoopoo-file-select` | Pick files with the desktop file chooser |
 | `hoopoo first run` | `hoopoo-first-run` | Finish the installation of Hoopoo with items that can only be done after logging in. |
 | `hoopoo font current` | `hoopoo-font-current` | Show current monospace font |

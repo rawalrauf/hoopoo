@@ -488,7 +488,7 @@
     "binary": "hoopoo-drive-select",
     "group": "drive",
     "name": "select",
-    "summary": "Select a drive from a list with info that includes space and brand. Used by hoopoo-drive-password.",
+    "summary": "Select a drive from a list with info that includes space and brand. Used by hoopoo drive password.",
     "requires_sudo": false,
     "hidden": false,
     "args": "[drives...]",

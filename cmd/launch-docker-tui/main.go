@@ -19,7 +19,7 @@ func Run(argv []string) {
 		os.Exit(1)
 	}
 
-	// Check if Docker needs sudo (using hoopoo-sudo-docker helper)
+	// Check if Docker needs sudo (using hoopoo sudo docker helper)
 	needsSudo := exec.Command("hoopoo", "sudo", "docker").Run() == nil
 
 	if needsSudo {

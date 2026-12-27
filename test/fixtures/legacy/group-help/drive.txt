@@ -6,6 +6,6 @@ Drive commands — Drive selection and encryption:
  Change encryption password for LUKS-encrypted drive.
 
  hoopoo drive select [drives...] :
- Select a drive from a list with info that includes space and brand. Used by hoopoo-drive-password.
+ Select a drive from a list with info that includes space and brand. Used by hoopoo drive password.
 
 --- exit 0 ---

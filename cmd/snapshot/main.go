@@ -22,7 +22,7 @@ func Run(argv []string) {
 
 	// Check if snapper is installed
 	if _, err := exec.LookPath("snapper"); err != nil {
-		os.Exit(127) // hoopoo-update can ignore if snapper not available
+		os.Exit(127) // hoopoo update can ignore if snapper not available
 	}
 
 	switch command {

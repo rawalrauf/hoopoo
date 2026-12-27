@@ -45,9 +45,9 @@ ensure_bin_runtime() {
   IFS= read -r shebang < "$bin_path"
 
   if [[ $shebang == "#!"*"/bun"* || $shebang == "#!"*"/env bun"* ]]; then
-    if hoopoo-cmd-missing bun; then
+    if hoopoo cmd missing bun; then
       echo "Installing bun runtime for $package..."
-      hoopoo-pkg-add bun
+      hoopoo pkg add bun
       hash -r
     fi
   fi

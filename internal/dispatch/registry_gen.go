@@ -762,7 +762,7 @@ func generatedCommands() []Command {
       Package:        "cmd_drive_select",
       Group:          "drive",
       Name:           "select",
-      Summary:        "Select a drive from a list with info that includes space and brand. Used by hoopoo-drive-password.",
+      Summary:        "Select a drive from a list with info that includes space and brand. Used by hoopoo drive password.",
       Args:           "[drives...]",
       Examples:       "",
       Aliases:        "",

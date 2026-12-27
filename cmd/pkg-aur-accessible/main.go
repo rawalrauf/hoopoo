@@ -18,7 +18,7 @@ func Run(argv []string) {
 		os.Exit(1)
 	}
 
-	req.Header.Set("User-Agent", "hoopoo-update")
+	req.Header.Set("User-Agent", "hoopoo update")
 
 	for attempt := 0; attempt < 3; attempt++ {
 		resp, err := client.Do(req)

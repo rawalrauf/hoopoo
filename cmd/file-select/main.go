@@ -47,7 +47,7 @@ func Run(argv []string) {
     if errors.Is(err, portal.ErrNoFilesSelected) || errors.Is(err, portal.ErrSelectionCancelled) {
       os.Exit(1)
     }
-    fmt.Fprintf(os.Stderr, "hoopoo-file-select: %v\n", err)
+    fmt.Fprintf(os.Stderr, "hoopoo file select: %v\n", err)
     os.Exit(2)
   }
   
@@ -68,7 +68,7 @@ func splitExtensions(s string) []string {
 }
 
 func printUsage() {
-  fmt.Println(`hoopoo-file-select - Pick files with the desktop file chooser
+  fmt.Println(`hoopoo file select - Pick files with the desktop file chooser
 
 Usage:
   hoopoo file select [OPTIONS]

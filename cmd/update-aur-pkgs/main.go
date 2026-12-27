@@ -41,7 +41,7 @@ func hasAURPackages() bool {
 	return cmd.Run() == nil
 }
 
-// isAURAccessible checks if AUR is accessible via hoopoo-pkg-aur-accessible
+// isAURAccessible checks if AUR is accessible via hoopoo pkg aur accessible
 func isAURAccessible() bool {
 	cmd := exec.Command("hoopoo", "pkg", "aur", "accessible")
 	return cmd.Run() == nil

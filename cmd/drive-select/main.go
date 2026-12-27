@@ -1,4 +1,4 @@
-// hoopoo:summary=Select a drive from a list with info that includes space and brand. Used by hoopoo-drive-password.
+// hoopoo:summary=Select a drive from a list with info that includes space and brand. Used by hoopoo drive password.
 // hoopoo:args=[drives...]
 
 package cmd_drive_select
@@ -36,7 +36,7 @@ func Run(argv []string) {
 		os.Exit(1)
 	}
 
-	// Get info for each drive using hoopoo-drive-info
+	// Get info for each drive using hoopoo drive info
 	var drivesWithInfo []string
 	for _, drive := range drives {
 		cmd := exec.Command("hoopoo", "drive", "info", drive)

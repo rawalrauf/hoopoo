@@ -280,7 +280,7 @@ Binary:
 Usage:
   hoopoo drive select [drives...]
 
-Select a drive from a list with info that includes space and brand. Used by hoopoo-drive-password.
+Select a drive from a list with info that includes space and brand. Used by hoopoo drive password.
 
 Arguments:
   [drives...]

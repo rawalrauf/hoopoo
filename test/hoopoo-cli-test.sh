@@ -207,24 +207,44 @@ token = re.compile(
   r"(?<![A-Za-z0-9-])(" + "|".join(map(re.escape, keys)) + r")"
   r"(?![A-Za-z0-9-])(?!\.(?:service|timer|so|conf|desktop|json|log))"
 )
-scan_dirs = [".github", "applications", "config", "default", "etc", "install"]
+skip_patterns = ["node_modules/", ".git/", "test/fixtures/", "__pycache__/", ".local/", "test/hoopoo-cli-test.sh"]
 skip_files = {"AGENTS.md"}
+# ONLY skip valid file extensions, registry Key field, test file, and file path construction
+skip_line_patterns = [
+    r'\bKey:\s*"hoopoo-',          # Registry Key field definition ONLY
+    r'case\s+"hoopoo-qt"',         # hoopoo-qt exception in Makefile
+    r'hoopoo-qt',                  # Qt binary (separate)
+    r'hoopoo-waybar-taskbar\.so',  # CFFI module
+    r'c\["binary"\]\s*==\s*"hoopoo-',  # Test assertions checking binary field
+    r'ln -s.*"\$TMPDIR/hoopoo-',   # Test symlink creation in temp dir
+    r'"\$TMPDIR/hoopoo-',          # Test executing temp symlink
+    r'filepath\.Join.*"hoopoo-chromium-ytdlp-host"',  # Actual file path to native host binary
+]
+skip_line_re = re.compile("|".join(skip_line_patterns))
+
 hits = []
-for directory in scan_dirs:
-    for current, dirs, files in os.walk(os.path.join(root, directory)):
-        dirs[:] = [d for d in dirs if d not in {"node_modules"}]
-        for name in files:
-            if name in skip_files or name.endswith(".md"):
+for current, dirs, files in os.walk(root):
+    # Filter out skip patterns
+    dirs[:] = [d for d in dirs if not any(d.startswith(skip.rstrip('/')) for skip in skip_patterns)]
+    rel_current = os.path.relpath(current, root)
+    if any(rel_current.startswith(skip.rstrip('/')) for skip in skip_patterns):
+        continue
+    
+    for name in files:
+        if name in skip_files or name.endswith(".md") or name == "hoopoo-cli-test.sh":
+            continue
+        path = os.path.join(current, name)
+        try:
+            text = open(path, errors="replace").read()
+        except OSError:
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            # Skip lines with legitimate dashed names
+            if skip_line_re.search(line):
                 continue
-            path = os.path.join(current, name)
-            try:
-                text = open(path, errors="replace").read()
-            except OSError:
-                continue
-            for number, line in enumerate(text.splitlines(), 1):
-                match = token.search(line)
-                if match:
-                    hits.append(f"{os.path.relpath(path, root)}:{number}: {match.group(1)}")
+            match = token.search(line)
+            if match:
+                hits.append(f"{os.path.relpath(path, root)}:{number}: {match.group(1)}")
 if hits:
     print("\n".join(hits), file=sys.stderr)
     sys.exit(1)

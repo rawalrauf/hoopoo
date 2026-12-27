@@ -18,7 +18,7 @@ func Run(argv []string) {
 		os.Exit(1)
 	}
 
-	// Use hoopoo-drive-select to get user selection
+	// Use hoopoo drive select to get user selection
 	cmd := exec.Command("hoopoo", "drive", "select")
 	cmd.Args = append(cmd.Args, drives...)
 	cmd.Stderr = os.Stderr
