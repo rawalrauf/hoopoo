@@ -16,6 +16,9 @@ const floatingToggleFile = "window-floating-enabled.kdl"
 
 const kdlContent = `window-rule {
     opacity 1.0
+    background-effect {
+      blur false
+    }
 }`
 
 func Run(argv []string) {
