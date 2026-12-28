@@ -94,11 +94,6 @@ func IsPasswordlessSudoEnabled() bool {
   return err == nil
 }
 
-// GetCurrentTheme returns the current theme name
-func GetCurrentTheme() string {
-  // TODO: Implement theme detection
-  return ""
-}
 
 // GetCurrentFont returns the current font name
 func GetCurrentFont() string {
@@ -138,12 +133,12 @@ func GetCurrentMonitorScale(output string) string {
       }
     }
   }
-  
+
   scale, err := niri.GetCurrentScale(output)
   if err != nil {
     return "1"
   }
-  
+
   // Format scale value (remove trailing zeros)
   return strings.TrimRight(strings.TrimRight(fmt.Sprintf("%.2f", scale), "0"), ".")
 }
@@ -160,12 +155,12 @@ func GetCurrentMonitorResolution(output string) string {
       }
     }
   }
-  
+
   resolution, err := niri.GetCurrentResolution(output)
   if err != nil {
     return ""
   }
-  
+
   return resolution
 }
 
@@ -181,12 +176,12 @@ func GetCurrentMonitorTransform(output string) string {
       }
     }
   }
-  
+
   transform, err := niri.GetCurrentTransform(output)
   if err != nil {
     return "normal"
   }
-  
+
   return transform
 }
 

@@ -32,7 +32,7 @@ func Run(argv []string) {
 			cmd := exec.Command("hoopoo-qt", "confirm",
 				"--title", "Enable Transparency?",
 				"--message", "Enabling transparency in floating mode may cause performance issues with many windows.",
-				"--icon", "⚠",
+				"--icon", "",
 				"--width", "450",
 			)
 			err := cmd.Run()
