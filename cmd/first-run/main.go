@@ -33,7 +33,6 @@ func Run(argv []string) {
 		"swayosd.sh",
 		"gtk-primary-paste.sh",
 		"elephant.sh",
-		"fcitx5.sh",
 	}
 
 	for _, script := range scripts {
