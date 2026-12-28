@@ -7,7 +7,12 @@ _hoopoo_complete() {
   bin_dir=$(dirname -- "$(readlink -f -- "$hoopoo_path" 2>/dev/null || printf '%s' "$hoopoo_path")")
   [[ -d $bin_dir ]] || return 0
 
-  local prefix="hoopoo"
+  local prefix
+  if [[ ${COMP_WORDS[0]##*/} == "hoopoo-qt" ]]; then
+    prefix="hoopoo-qt"
+  else
+    prefix="hoopoo"
+  fi
   local i part
   for ((i = 1; i < COMP_CWORD; i++)); do
     part="${COMP_WORDS[i]}"
@@ -36,8 +41,10 @@ _hoopoo_complete() {
     candidates+=("commands")
   fi
 
-  if [[ ${COMP_WORDS[1]:-} == "commands" ]] && (( COMP_CWORD >= 2 )); then
-    candidates+=("--all" "--json" "--markdown" "--check")
+  if [[ ${COMP_WORDS[1]:-} == "commands" ]] || [[ ${COMP_WORDS[1]:-} == "qt" && ${COMP_WORDS[2]:-} == "commands" ]]; then
+    if (( COMP_CWORD >= 2 )); then
+      candidates+=("--all" "--json" "--markdown" "--check")
+    fi
   fi
 
   if (( ${#candidates[@]} == 0 )) && [[ -x $bin_dir/$prefix ]]; then
@@ -58,6 +65,7 @@ _hoopoo_complete() {
 }
 
 complete -o default -F _hoopoo_complete hoopoo
+complete -o default -F _hoopoo_complete hoopoo-qt
 
 # Hide individual hoopoo-* binaries from initial-word command completion;
 # the unified `hoopoo` dispatcher is the user-facing entry point.

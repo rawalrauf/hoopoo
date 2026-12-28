@@ -1,7 +1,5 @@
 // hoopoo:summary=Switch desktop background
-// hoopoo:group=switch
-// hoopoo:name=bg
-// hoopoo:examples=hoopoo-qt switchbg | hoopoo-qt switch bg
+// hoopoo:examples=hoopoo-qt switchbg
 
 #include <QCoreApplication>
 #include <QDir>

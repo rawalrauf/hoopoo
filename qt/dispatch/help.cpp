@@ -95,10 +95,12 @@ void Registry::showMainHelp() const {
     std::cout << "Hoopoo Qt overlays\n\n"
               << "Usage:\n"
               << "  hoopoo-qt <command> [args...]\n"
-              << "  hoopoo-qt commands [--all] [--json] [--markdown] [--check]\n"
-              << "  hoopoo-qt <group> --help\n"
-              << "  hoopoo-qt <group> <command> --help\n\n"
-              << "Commands:\n";
+              << "  hoopoo-qt commands [--all] [--json] [--markdown] [--check]\n";
+    if (!groupDescriptions_.empty()) {
+        std::cout << "  hoopoo-qt <group> --help\n"
+                  << "  hoopoo-qt <group> <command> --help\n";
+    }
+    std::cout << "\nCommands:\n";
     const std::vector<const Command *> keys = sortedKeys(false);
     std::size_t maxWidth = 0;
     for (const Command *command : keys) {

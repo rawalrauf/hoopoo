@@ -20,6 +20,8 @@ func Run(args []string) int {
     return 0
   case "commands":
     return r.parseCommandsArgs(args)
+  case "qt":
+    return runQt(args[1:])
   default:
     return r.dispatchFastOrHelp(args)
   }

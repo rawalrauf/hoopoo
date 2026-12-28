@@ -44,7 +44,7 @@ install: all
 			[ -L "$$bin" ] || continue; \
 			name=$$(basename "$$bin"); \
 			case "$$name" in \
-				hoopoo-qt) continue ;; \
+				hoopoo-qt|hoopoo-qt-*) continue ;; \
 			esac; \
 			case " $$shims_space " in \
 				*" $$name "*) ;; \
@@ -66,6 +66,20 @@ install: all
 	@if [ -f "$(BUILD_DIR)/bin/hoopoo-qt" ]; then \
 		install -m755 $(BUILD_DIR)/bin/hoopoo-qt ~/.local/share/hoopoo/bin/hoopoo-qt; \
 		echo "  Installed hoopoo-qt"; \
+		qt_shims=$$("$(BUILD_DIR)/bin/hoopoo-qt" commands --all --json | sed -n 's/^      "binary": "\([^"]*\)",$$/\1/p'); \
+		for name in $$qt_shims; do \
+			ln -sfn hoopoo-qt ~/.local/share/hoopoo/bin/$$name; \
+		done; \
+		echo "  Installed Qt command symlinks"; \
+		qt_shims_space=$$(echo $$qt_shims); \
+		for bin in ~/.local/share/hoopoo/bin/hoopoo-qt-*; do \
+			[ -L "$$bin" ] || continue; \
+			name=$$(basename "$$bin"); \
+			case " $$qt_shims_space " in \
+				*" $$name "*) ;; \
+				*) rm -f "$$bin"; echo "  Removed stale $$name";; \
+			esac; \
+		done; \
 	else \
 		echo "  Error: $(BUILD_DIR)/bin/hoopoo-qt not found"; \
 		exit 1; \

@@ -36,9 +36,6 @@ bool containsJSONFlag(const std::vector<std::string> &args) {
 }
 
 Registry::Registry() {
-    groupDescriptions_ = {
-        {"switch", "Switch desktop appearance"},
-    };
     commands_ = generatedCommands();
     for (std::size_t i = 0; i < commands_.size(); ++i) {
         registerCommand(&commands_[i]);

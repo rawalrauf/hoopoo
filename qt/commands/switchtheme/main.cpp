@@ -1,7 +1,5 @@
 // hoopoo:summary=Switch desktop theme
-// hoopoo:group=switch
-// hoopoo:name=theme
-// hoopoo:examples=hoopoo-qt switchtheme | hoopoo-qt switch theme
+// hoopoo:examples=hoopoo-qt switchtheme
 
 #include <QCoreApplication>
 #include <QDir>

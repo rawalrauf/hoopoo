@@ -1,7 +1,5 @@
 // hoopoo:summary=Switch unlock screen
-// hoopoo:group=switch
-// hoopoo:name=unlock
-// hoopoo:examples=hoopoo-qt switchunlock | hoopoo-qt switch unlock
+// hoopoo:examples=hoopoo-qt switchunlock
 
 #include <QCoreApplication>
 #include <QDir>
