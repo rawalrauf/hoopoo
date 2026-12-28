@@ -1,19 +1,26 @@
-.PHONY: all go qt clean install test fixtures
+.PHONY: all go qt clean install test fixtures generate
 
 # Build directory
 BUILD_DIR = $(HOME)/.local/share/hoopoo-build
 
+# Generate command registries
+generate:
+	@echo "Generating command registries..."
+	@go run ./tools/genregistry
+	@go run ./tools/genqtregistry
+	@echo "  Registries generated"
+
 # Build everything
-all: go qt
+all: generate go qt
 
 # Build the single hoopoo binary
-go:
+go: generate
 	@echo "Building hoopoo..."
 	@mkdir -p $(BUILD_DIR)/bin
 	@go build -ldflags="-s -w" -o $(BUILD_DIR)/bin/hoopoo .
 
 # Build Qt GUI utilities (shadow build)
-qt:
+qt: generate
 	@echo "Building Qt GUI utilities..."
 	@mkdir -p $(BUILD_DIR)/qt
 	@cd $(BUILD_DIR)/qt && qmake6 $(CURDIR)/qt/hoopoo-qt.pro && $(MAKE)
@@ -86,9 +93,9 @@ install: all
 	fi
 
 # Test the CLI
-test: go
+test: generate go
 	@HOOPOO_BIN=$(BUILD_DIR)/bin/hoopoo bash test/hoopoo-cli-test.sh
 
 # Regenerate golden fixtures after adding or removing commands
-fixtures: go
+fixtures: generate go
 	@HOOPOO_BIN=$(BUILD_DIR)/bin/hoopoo UPDATE_FIXTURES=1 bash test/hoopoo-cli-test.sh
