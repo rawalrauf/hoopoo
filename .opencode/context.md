@@ -1,7 +1,7 @@
 # Hoopoo Project Context
 
 > **Purpose:** Single source of truth for the Hoopoo codebase — architecture,
-> conventions, development workflow, and live migration status. This file will
+> conventions, development workflow, and live status. This file will
 > become the foundation of Hoopoo's OS documentation, so keep it accurate,
 > well-structured, and up to date.
 >
@@ -100,7 +100,7 @@
 - **Part I — Overview**
   - [1. What is Hoopoo](#1-what-is-hoopoo)
   - [2. Repository Ecosystem](#2-repository-ecosystem)
-  - [3. Why Go (Migration Goal)](#3-why-go-migration-goal)
+  - [3. Why Go](#3-why-go)
 - **Part II — Architecture**
   - [4. Design Principles](#4-design-principles)
   - [5. Directory & Package Layout](#5-directory--package-layout)
@@ -113,18 +113,21 @@
     - [7.5 Waybar Taskbar CFFI Module](#75-waybar-taskbar-cffi-module)
     - [7.6 Floating Window System](#76-floating-window-system)
     - [7.7 Environment Management](#77-environment-management)
+    - [7.8 Theme System](#78-theme-system)
+    - [7.9 System Power & Session Management](#79-system-power--session-management)
+    - [7.10 Supported Scope & Removed Features](#710-supported-scope--removed-features)
 - **Part III — Development**
   - [8. Build System](#8-build-system)
-  - [9. Go Migration Workflow](#9-go-migration-workflow)
+  - [9. Go Command Workflow](#9-go-command-workflow)
   - [10. Goroutine Guidelines](#10-goroutine-guidelines)
   - [11. Code Style](#11-code-style)
   - [12. Success Criteria](#12-success-criteria)
 - **Part IV — Status**
-  - [13. Migration Status](#13-migration-status)
+  - [13. Command Status](#13-command-status)
   - [14. Menu Status](#14-menu-status)
   - [15. TODO Summary](#15-todo-summary)
 - **Part V — Plans & Reference**
-  - [16. Single Binary Migration Plan](#16-single-binary-migration-plan)
+  - [16. Single Binary Architecture](#16-single-binary-architecture)
   - [17. Critical Rules & Pitfalls](#17-critical-rules--pitfalls)
   - [18. API Quick Reference](#18-api-quick-reference)
 
@@ -134,12 +137,20 @@
 
 ## 1. What is Hoopoo
 
-Hoopoo is an Arch Linux-based distribution focused on performance and user
-experience. This repository contains the core system commands and utilities.
+Hoopoo is an Arch Linux-based distribution built on Niri, focused on
+performance, clarity, and a curated English-first desktop experience. This
+repository contains the core system commands and utilities.
 
-- **Current work:** migrating the command set from bash to Go on the `go` branch.
-- **Total commands:** 245 Go commands, migrated and tested individually.
-- **Source-only repo:** all binaries build to an external directory
+- **Current phase:** the bash → Go migration and single-binary cutover are
+  complete. The Go command core builds as one `hoopoo` binary; the Qt/QML
+  utilities use one `hoopoo-qt` binary with the same metadata-driven dispatcher.
+- **Command surface:** 243 Go commands under `cmd/*` and 6 Qt commands under
+  `qt/commands/*`.
+- **In progress / upcoming:** installer and ISO rewrite; continued cleanup of
+  features not maintained for the current scope.
+- **Scope:** English-first. Multilingual input (Fcitx5), XCompose, and CJK
+  fonts were removed; Niri still provides native multi-keyboard layouts.
+- **Source-only repo:** all artifacts build to an external directory
   (`~/.local/share/hoopoo-build/`), never into the source tree.
 
 ## 2. Repository Ecosystem
@@ -147,14 +158,16 @@ experience. This repository contains the core system commands and utilities.
 ### Development repositories (`~/.local/share/hoopoo-repos/`)
 
 **`hoopoo/`** — this repo
-- Main development repository for core commands and utilities.
-- On the `go` branch, doing the bash → Go migration.
-- Source lives in `cmd/hoopoo-*/main.go` (Go) and shared libs in `pkg/`.
-- Binaries are built to `~/.local/share/hoopoo-build/`, never committed.
+- Main development repository for core commands and utilities on the `go` branch.
+- Go core: root `main.go`, `internal/dispatch/`, `internal/metadata/`,
+  `cmd/<name>/main.go`, shared libraries in `pkg/`.
+- Qt/QML: `qt/main.cpp`, `qt/dispatch/`, `qt/commands/<name>/`,
+  `qt/shared/{common,components}/`.
+- Builds go to `~/.local/share/hoopoo-build/`, never committed.
 
 **`hoopoo-bash/`**
 - Reference copy of the original bash scripts (on `dev`/`master`).
-- Used for benchmarking Go binaries against bash and for debugging ports.
+- Used for historical behavior comparison and debugging older behavior.
 - **Never switch this repo to the `go` branch.**
 
 **`hoopoo-pkgs/`**
@@ -163,23 +176,21 @@ experience. This repository contains the core system commands and utilities.
 
 **`hoopoo-iso/`**
 - ISO builder and installer.
-- Live-environment configuration.
+- Live-environment configuration; installer/ISO work is currently being revamped.
 
 ### Installed version (`~/.local/share/hoopoo/`)
 
-- Production installation (currently v1.0.0 on `master` branch), **running bash commands**.
-- **This is a full git repo** tracking both `bin/` (bash scripts) and `cmd/` (source for metadata).
-- **Testing workflow for Go commands:**
-  1. Build in dev repo: `make all` (or `make go`)
-  2. Copy binary: `cp ~/.local/share/hoopoo-build/bin/hoopoo-<cmd> ~/.local/share/hoopoo/bin/`
-  3. Copy cmd source: `cp -r cmd/hoopoo-<cmd> ~/.local/share/hoopoo/cmd/`
-  4. Test: `hoopoo <group> <command>` (dispatcher reads metadata from `$HOOPOO_PATH/cmd/*/main.go`)
-- **Why copy cmd source?** The bash dispatcher in `~/.local/share/hoopoo/bin/hoopoo` reads
-  metadata (summary, args, examples) from `$HOOPOO_PATH/cmd/hoopoo-*/main.go` to build help
-  and validate commands.
-- **PATH:** `~/.local/share/hoopoo/bin` is in PATH via `/etc/profile.d/hoopoo.sh`, so Go
-  binaries are immediately available after copying.
-- **HOOPOO_PATH:** points to `~/.local/share/hoopoo` (the installed bash repo).
+- Live user installation (currently based on the legacy `master` checkout, with
+  current Go binaries installed during development).
+- **Single-binary install workflow:** `make install` builds and installs
+  `~/.local/share/hoopoo/bin/hoopoo` and `hoopoo-qt`, then creates compatibility
+  symlinks (`hoopoo-*` → `hoopoo`, `hoopoo-qt-*` → `hoopoo-qt`) for legacy
+  configs and removes stale standalone binaries. Command metadata is compiled
+  into the binary; no source copy step is needed.
+- **PATH:** `~/.local/share/hoopoo/bin` is in PATH via `/etc/profile.d/hoopoo.sh`
+  in development mode; future production installs will use `/usr/bin` and
+  `HOOPOO_PATH=/usr/share/hoopoo`.
+- **HOOPOO_PATH:** points to `~/.local/share/hoopoo` for dev installs.
 
 ### Upstream reference (`~/.local/share/omarchy-repos/`)
 
@@ -190,13 +201,15 @@ since grown significantly.
 - `old-omarchy/` — the version Hoopoo was based on.
 - `omarchy-iso/`, `omarchy-pkgs/` — their build repositories.
 
-## 3. Why Go (Migration Goal)
+## 3. Why Go
 
 1. **Performance** — 10–100× faster than bash for system queries.
 2. **Optimization** — parallel execution, efficient sysfs reads, minimal overhead.
 3. **Full-scale distro** — robust, maintainable codebase for production use.
 4. **Type safety** — catch errors at compile time.
-5. **Single binary** — no shell interpreter dependencies (see §16).
+5. **Single binary** — one `hoopoo` executable with no shell interpreter
+   dependencies; subcommands run in-process through the generated registry
+   (§16).
 
 ---
 
@@ -207,7 +220,8 @@ since grown significantly.
 ### 4.1 Domain-focused organization
 
 - Organize by **what** (battery, hw, notification) not **how** (sysfs, dbus).
-- Commands call other binaries instead of internal functions when possible.
+- Commands call other Hoopoo commands through the dispatcher instead of
+  duplicating command logic; reusable logic lives in packages.
 - Internal packages provide reusable functionality.
 - Clean separation between infrastructure and domain logic.
 
@@ -215,14 +229,14 @@ since grown significantly.
 
 **Priority order in `cmd/` (top to bottom):**
 
-1. **Prefer Hoopoo binaries** (if they exist)
+1. **Prefer Hoopoo commands** (if they exist)
    - Use `exec.Command("hoopoo", "notification", "send", ...)`
    - Use `exec.Command("hoopoo", "restart", "waybar")`
    - Use `exec.Command("hoopoo", "file", "select", ...)`
    
-2. **Fall back to packages** (if no binary exists)
+2. **Fall back to packages** (if no command exists)
    - Use `font.Current()` (no `hoopoo font current` for internal use)
-   - Use `niri.GetWindows()` (no binary equivalent)
+   - Use `niri.GetWindows()` (no command equivalent)
    - Use `paths.Runtime()`, `toggle.Enabled()` (infrastructure)
    
 3. **Last resort: create new logic**
@@ -231,25 +245,25 @@ since grown significantly.
    - If one-off → keep in `cmd/` only
 
 **Rule:** `pkg/` may ONLY call system tools (`fc-list`, `niri msg`, `notify-send`), 
-NEVER Hoopoo binaries. This prevents circular dependencies and keeps packages pure.
+NEVER Hoopoo commands. This prevents circular dependencies and keeps packages pure.
 
 ```go
-// ✅ CORRECT in cmd/ - prefer binary
+// ✅ CORRECT in cmd/ - prefer command
 exec.Command("hoopoo", "notification", "send", "Title").Run()
 exec.Command("hoopoo", "restart", "waybar").Run()
 exec.Command("hoopoo", "file", "select", "--multiple").Output()
 
-// ✅ CORRECT in cmd/ - no binary exists, use pkg
-fontName := font.Current()           // no binary for internal font query
+// ✅ CORRECT in cmd/ - no command exists, use pkg
+fontName := font.Current()           // no command for internal font query
 dims := walker.Get()                 // reading config
-paths, _ := portal.SelectFiles(...)  // no binary for portal
+paths, _ := portal.SelectFiles(...)  // no command for portal
 
 // ✅ CORRECT in pkg/ - system tools only
 exec.Command("fc-list", ":spacing=100").Output()
 exec.Command("niri", "msg", "action", "quit").Run()
 exec.Command("notify-send", "Title").Run()
 
-// ❌ WRONG in pkg/ - never call hoopoo binaries
+// ❌ WRONG in pkg/ - never call hoopoo commands
 exec.Command("hoopoo", "restart", "waybar").Run()
 exec.Command("hoopoo", "notification", "send").Run()
 exec.Command("hoopoo", "file", "select").Run()
@@ -259,11 +273,13 @@ exec.Command("hoopoo", "file", "select").Run()
 
 ### 5.1 Commands
 
-- Entry points: `cmd/hoopoo-<command>/main.go` (~15–30 lines each).
-- Package names use underscores (Go requirement): `launch_or_focus`,
-  `notification_send`.
+- Entry points: `cmd/<name>/main.go` (~15–30 lines each), package
+  `cmd_<name_with_underscores>`.
+- Each command exposes `func Run(argv []string)` instead of `package main` /
+  `func main()`; all commands compile into the single `hoopoo` binary.
 - Directory names keep dashes (readability): `cmd/launch-or-focus/`.
-- Commands call each other via the dispatcher: `exec.Command("hoopoo", group, command, ...)`.
+- Commands call each other via `exec.Command("hoopoo", group, command, ...)`
+  (the dispatcher spawns the single binary in-process for the subcommand).
 
 ### 5.2 Shared packages (`pkg/`)
 
@@ -301,7 +317,6 @@ Professional package structure with sub-packages grouped by domain:
 | `pkg/system/paths/` | Path utilities (`UserConfig`, `State`, `Hoopoo`, `Runtime`). |
 | `pkg/system/pattern/` | Unified pattern matching (regex / wildcard / exact) for app-id and title filtering. |
 | `pkg/system/process/` | Process management (`IsRunning`, `Kill`, `KillForce`, `KillByPattern`, `Start`, `SendSignal(signal, name)`, `SendSignalPattern(signal, pattern)`). RT signals: `SendSignal("RTMIN+7", "waybar")`. |
-| `pkg/system/hooks/` | Hook execution. |
 | `pkg/system/systemd/` | systemd service management (`Stop`, `Restart`, `IsEnabled`, `IsActive`, `DaemonReload`, `Enable`, `EnableNow`, `ResetFailed`). |
 | `pkg/system/power/` | Power/session (`GetCurrentProfile`, `IsHibernationAvailable`). |
 | `pkg/system/channels/` | Update channel and git branch management. |
@@ -330,31 +345,32 @@ exec.Command("hoopoo-system-reboot")
 exec.Command("hoopoo-hook", "post-sleep")
 ```
 
-**CRITICAL:** Never call `hoopoo-*` binaries directly in Go code. Always use
-`exec.Command("hoopoo", ...)` with space-separated args. This is mandatory because:
-1. After single-binary migration, dashed binaries won't exist
-2. All code calling `hoopoo-*` will break
-3. The dispatcher handles routing to the correct command
-
-**Why:** the bash dispatcher converts spaces to dashes when locating binaries
-(`hoopoo notification send` → `hoopoo-notification-send`). This prepares for the
-single-binary migration, where subcommands are naturally space-separated.
+**CRITICAL:** Never call `hoopoo-*` names directly in Go code or new configs.
+Always use `exec.Command("hoopoo", ...)` with space-separated args. The single
+`hoopoo` binary resolves routes through `internal/dispatch` and invokes the
+selected `Run` function in-process; compatibility symlinks exist only as a
+migration shim for legacy live configs.
 
 **Exceptions:**
-- **`hoopoo-qt`** - separate C++ binary with its own dispatcher (not migrated to Go)
-- Systemd unit names (e.g., `hoopoo-reminder-*.timer`)
-- Searching strings in OLD desktop files created by bash (e.g., `"hoopoo-launch-webapp"`)
-  - Note: NEW desktop files use space-separated format (`hoopoo launch webapp`)
+- **`hoopoo-qt`** — separate C++ binary with its own metadata-driven dispatcher;
+  `hoopoo qt ...` delegates to it.
+- **Compatibility symlinks** — `make install` still creates `hoopoo-*` →
+  `hoopoo` and `hoopoo-qt-*` → `hoopoo-qt` for legacy configs until the future
+  ISO cleanup (§15/§16).
+- Systemd unit names (e.g., `hoopoo-reminder-*.timer`).
+- Searching strings in OLD desktop files created by the previous shell binaries
+  (e.g., `"hoopoo-launch-webapp"`); NEW desktop files use space-separated format.
 
 - **Usage messages:** always show space-separated format:
   `Usage: hoopoo notification send <headline> [description]`.
-- **Binary names:** keep dashes in actual binaries until single-binary migration.
+- **Binary names:** the user-facing binaries are `hoopoo` (Go core) and
+  `hoopoo-qt` (Qt/QML utilities).
 
 ### 6.2 Metadata system
 
-Commands declare CLI metadata in `// hoopoo:` comments (bash `#` and Go `//`
-both supported). The dispatcher (`bin/hoopoo`) reads metadata from
-`cmd/*/main.go` to build help and routing.
+Commands declare CLI metadata in `// hoopoo:` comments (Go `//` and Qt C++ `//`;
+legacy bash `#` is also supported by the parser). Headers are scanned in the
+first 80 lines.
 
 ```go
 // hoopoo:summary=Short description ending with period.
@@ -365,6 +381,15 @@ both supported). The dispatcher (`bin/hoopoo`) reads metadata from
 
 Supported keys: `summary`, `group`, `name`, `args`, `examples`, `alias`/`aliases`,
 `hidden=true`, `requires-sudo=true`.
+
+- **Go registry:** `tools/gengoregistry` scans `cmd/*/main.go` and writes
+  `internal/dispatch/registry_gen.go`; `internal/metadata` parses headers and
+  derives fallback routes from directory names. Registry keys currently keep a
+  `hoopoo-` prefix for compatibility.
+- **Qt registry:** `tools/genqtregistry` scans `qt/commands/*/main.cpp` and
+  writes `qt/dispatch/registry_gen.cpp`.
+- `make generate` updates both; the CLI test runs `gengoregistry -check` and
+  `genqtregistry -check` and fails if generated files are stale.
 
 ## 7. Subsystems
 
@@ -456,7 +481,7 @@ Behavior:
 - Progress bar (`Format`) is 200 `▎` blocks (theme-color filled, `#888888` empty)
   plus the percent; `FormatNoPercent` omits the percent.
 
-Consumer example: `cmd/hoopoo-chromium-ytdlp-host` (yt-dlp) — captures the
+Consumer example: `cmd/chromium-ytdlp-host` (yt-dlp) — captures the
 returned ID each tick with glyph `󰇚` and uses `-i` for the image icon.
 
 ### 7.3 Portal File Selection
@@ -509,57 +534,70 @@ filtering.
 
 ### 7.4 Qt GUI Infrastructure
 
-Hoopoo uses Qt/QML for graphical dialogs and future GUI apps. All Qt apps are
-subcommands of a single `hoopoo-qt` binary.
+Hoopoo uses Qt6/QML for graphical dialogs and overlays. All Qt apps are
+single-level subcommands of the `hoopoo-qt` binary; `hoopoo qt ...` delegates to
+it through `internal/dispatch/qt.go`.
 
-**Architecture:** single binary with a command dispatcher pattern (like Git,
-Docker, systemd) — commands in a static table (no if/else chains), auto-generated
-help from metadata, clean separation (`main.cpp` = dispatcher, `commands.cpp` =
-registry, feature dirs).
+**Architecture:** one binary with a metadata-driven dispatcher matching the Go
+command system. Command metadata comes from `// hoopoo:` headers in
+`qt/commands/<name>/main.cpp`; `tools/genqtregistry` generates
+`qt/dispatch/registry_gen.cpp`. `qt/main.cpp` handles basename routing,
+`qt/dispatch/` provides registry/help/JSON rendering, and feature code lives in
+`qt/commands/`.
 
 **Directory structure:**
 ```
 qt/
-├── main.cpp              # Clean dispatcher (25 lines, never changes)
-├── commands.h            # Command structure definition
-├── commands.cpp          # Command registry table (add commands here)
+├── main.cpp              # Dispatcher and argv[0] routing
 ├── hoopoo-qt.pro         # qmake build configuration
 ├── resources.qrc         # Embeds QML files into binary
-├── shared/
-│   ├── common/           # Theme, Colors, Fonts (theme.cpp reads qt.toml)
-│   └── components/       # Reusable UI components (switcher/, …)
-└── overlays/
-    ├── hibernation/      # fullscreen hibernation overlay
-    ├── switchtheme/      # theme switcher
-    ├── switchbg/         # background switcher
-    ├── switchunlock/     # unlock screen switcher
-    └── webcam/           # webcam preview overlay
+├── dispatch/
+│   ├── metadata.h        # Spec/Command structs and helpers
+│   ├── registry.h/.cpp   # Route resolution, dispatch, collisions
+│   ├── help.cpp          # Help/table rendering
+│   ├── json.cpp          # JSON output
+│   └── registry_gen.cpp  # Generated by tools/genqtregistry
+├── commands/
+│   ├── confirm/          # Confirm.qml + main.cpp
+│   ├── hibernation/      # Hibernation.qml + main.cpp
+│   ├── switchbg/         # main.cpp
+│   ├── switchtheme/      # main.cpp
+│   ├── switchunlock/     # main.cpp
+│   └── webcam/           # Webcam.qml + main.cpp
+└── shared/
+    ├── common/           # Theme, themes, swatches (read theme qt.toml)
+    └── components/       # Reusable overlay and switcher components
 ```
 
-**Adding a new feature:**
-1. Create `qt/dialogs/my-feature/` or `qt/panels/my-panel/`.
-2. `commands.h` — `extern int runMyFeature(int, char**);`
-3. `commands.cpp` — `{"my-feature", runMyFeature, "Description"},`
-4. `hoopoo-qt.pro` — add to `SOURCES` and `HEADERS`.
-5. `resources.qrc` — add the QML path.
-6. Build with `make install-qt`.
+**Adding a new command:**
+1. Create `qt/commands/<name>/main.cpp` (and `<Name>.qml` if needed).
+2. Add `// hoopoo:summary=`, optional `args`/`examples`, and put the handler in
+   `namespace cmd_<name>` with `int run(int argc, char *argv[])`.
+3. Add QML files to `resources.qrc`; qmake automatically includes
+   `qt/commands/*/main.cpp`.
+4. Run `make generate` (regenerates both registries) and `make qt` (or
+   `make install`).
+5. Verify with `hoopoo-qt <name> --help` and `hoopoo-qt commands --check`.
 
 **Theme integration:**
 - Template `default/themed/qt.toml.tpl`; generated
   `~/.config/hoopoo/current/theme/qt.toml` (auto-populated by the theme script).
-- `theme.cpp` reads only colors (hardcoded dimensions for fast startup) and
-  exposes them to QML via context properties.
+- `shared/common/theme.cpp` reads only colors (hardcoded dimensions for fast
+  startup) and exposes them to QML via context properties; `themes.cpp` and
+  `swatches.cpp` provide theme switching support.
 
-**Installation:** `hoopoo-qt` → `~/.local/share/hoopoo/bin/` (user PATH); the
-waybar module → `/usr/lib/hoopoo/` (system-wide, requires sudo).
+**Installation:** `hoopoo-qt` → `~/.local/share/hoopoo/bin/` (user PATH);
+`make install` also creates `hoopoo-qt-*` compatibility symlinks for legacy
+configs.
 
 **Dependencies:** `qt6-base`, `qt6-declarative`, `qt6-multimedia`,
 `qt6-imageformats`, `qt6-wayland`, `layer-shell-qt` (added to
-`install/hoopoo-base.packages`). Strictly Qt6 — no `Qt5Compat.GraphicalEffects`.
+`install/hoopoo-base.packages`). Strictly Qt6/C++17 — no
+`Qt5Compat.GraphicalEffects`.
 
-**App ID convention:** dot notation (`hoopoo-qt.confirm`, `hoopoo-qt.input`,
-`hoopoo-qt.panel-audio`), set via `app.setDesktopFileName(...)`, enabling Niri
-window rules: `match app-id=r#"^hoopoo-qt\..*"#`.
+**App ID convention:** dot notation (`hoopoo-qt.confirm`, `hoopoo-qt.hibernation`),
+set via `app.setDesktopFileName(...)`, enabling Niri window rules:
+`match app-id=r#"^hoopoo-qt\..*"#`.
 
 **Usage / exit codes:**
 ```bash
@@ -578,20 +616,17 @@ scrollable message, optional progress bar (countdown or percentage), independent
 auto-close timer, Enter=Apply / Escape=window-close=Cancel, Apply focused by
 default, theme colors, Niri floats the window via window rules.
 
-**Current commands:** 
-- `hoopoo-qt confirm` - confirmation dialogs with optional progress/countdown
-- `hoopoo-qt hibernation` - fullscreen Plymouth-style overlay during hibernation
-- `hoopoo-qt switchtheme` - theme switcher overlay
-- `hoopoo-qt switchbg` - background switcher overlay
-- `hoopoo-qt switchunlock` - unlock screen switcher overlay
-- `hoopoo-qt webcam` - webcam preview overlay
+**Current commands:**
+- `hoopoo-qt confirm` — confirmation dialogs with optional progress/countdown
+- `hoopoo-qt hibernation` — fullscreen Plymouth-style overlay during hibernation
+- `hoopoo-qt switchtheme` — theme switcher overlay
+- `hoopoo-qt switchbg` — background switcher overlay
+- `hoopoo-qt switchunlock` — unlock screen switcher overlay
+- `hoopoo-qt webcam` — webcam preview overlay
 
-**Planned:** `hoopoo-qt input`, `hoopoo-qt notify`, audio/network/bluetooth
-panels, settings GUI.
-
-> **Note:** long-running operation progress (downloads, transcodes, copy,
-> install) is handled by the notification + waybar system (§7.2), **not** a Qt
-> overlay. An earlier Qt progress-overlay attempt was removed.
+**Planned:** additional panels/settings GUI. Long-running operation progress
+(downloads, transcodes, copy, install) remains in the notification + waybar
+system (§7.2), **not** a Qt overlay.
 
 **Hibernation overlay details:**
 - Reads background color from `/usr/share/sddm/themes/hoopoo/Main.qml` (syncs with SDDM/Plymouth)
@@ -697,20 +732,20 @@ no subprocess calls per window (~2–4ms per window).
 
 ### 7.7 Environment Management
 
-Hoopoo uses a multi-layer environment system following Arch standards,
-completely independent of uwsm.
+Hoopoo uses a multi-layer environment system following Arch standards.
 
 **Layers (development mode):**
 
 1. **`/etc/profile.d/hoopoo.sh`** (system-wide, login shells)
    - Adds `~/.local/share/hoopoo/bin` to PATH; sets `HOOPOO_PATH`.
    - Follows Arch convention (like `perlbin.sh`, `flatpak.sh`).
-   - **Temporary:** removed after single-binary migration.
+   - Used by dev installs; production ISO installs should use `/usr/bin` and
+     `HOOPOO_PATH=/usr/share/hoopoo`.
 2. **`~/.config/environment.d/90-hoopoo.conf`** (systemd user environment)
    - `HOOPOO_PATH=$HOME/.local/share/hoopoo` (dev mode), `EDITOR=nvim`,
-     `TERMINAL=xdg-terminal-exec`.
+     `TERMINAL=foot.desktop`, `XCURSOR_THEME=breeze_cursors`,
+     `XCURSOR_SIZE=20`.
    - Loaded by the systemd environment generator at login.
-   - **Permanent:** `HOOPOO_PATH` needed even after single-binary.
 3. **`default/bash/envs`** (bash-specific)
    - `SUDO_EDITOR="$EDITOR"`, `BAT_THEME`, `MANPAGER`.
    - No PATH / HOOPOO_PATH duplication (handled by layers 1–2).
@@ -731,10 +766,12 @@ Interactive shells:
   ~/.bashrc → default/bash/rc → default/bash/envs → default/bash/init
 ```
 
-**After single-binary migration (§16):**
-1. Delete `/etc/profile.d/hoopoo.sh` (binary in `/usr/bin`).
-2. Set `HOOPOO_PATH=/usr/share/hoopoo` in `environment.d/90-hoopoo.conf`.
-3. Keep `default/bash/envs` and `default/bash/init` as-is.
+**Single-binary and session status:** `make install` places the single `hoopoo`
+and `hoopoo-qt` binaries in `~/.local/share/hoopoo/bin/` with compatibility
+symlinks. `uwsm` has been removed: `config/uwsm/` is deleted, SDDM selects the
+native `Session=niri`, and `default/niri/autostart.kdl` starts apps directly.
+Dynamic session variables (`WAYLAND_DISPLAY`, `DISPLAY`, `NIRI_SOCKET`,
+`XDG_CURRENT_DESKTOP`) are imported into the user manager by `niri-session`.
 
 **Variable management (`pkg/system/env`):** hybrid for performance —
 `env.Get(key)` checks process env → file → systemctl only if different (8.6μs
@@ -743,14 +780,9 @@ fast path); `env.Set(key, value)` updates `90-hoopoo.conf` + systemctl;
 (8.6μs vs 4.7ms). Used by `pkg/editor/` (EDITOR) and `pkg/terminal/` (TERMINAL;
 actual default is `xdg-terminals.list`).
 
-**uwsm status:** completely removed. PATH and HOOPOO_PATH handled by
-profile.d + environment.d; EDITOR/TERMINAL by environment.d + `pkg/system/env`;
-mise by `default/bash/init`. Old `~/.config/uwsm/env` is disabled
-(`.env.disabled`) and `~/.config/uwsm/default` is obsolete.
-
 ### 7.8 Theme System
 
-Theme commands are fully Go (`cmd/hoopoo-theme-*`, shared logic in `pkg/theme/`).
+Theme commands are fully Go (`cmd/theme-*`, shared logic in `pkg/theme/`).
 
 **Sources:** built-in themes in `themes/<name>/colors.toml`; user themes in
 `~/.config/hoopoo/themes/<name>/` (installed via git clone or local directory).
@@ -820,6 +852,23 @@ after-resume 'sleep 1 && hoopoo system wake'
 
 **SDDM theme sync:** Hibernation overlay reads background color and logo from SDDM (`/usr/share/sddm/themes/hoopoo/Main.qml`) for perfect visual consistency across Plymouth (boot), SDDM (login), and hibernation overlay.
 
+### 7.10 Supported Scope & Removed Features
+
+- **English-first scope:** only English is the target for the current release.
+  Niri provides native multi-keyboard layouts (layouts are still available);
+  this is separate from input-method support.
+- **Removed multilingual input:** Fcitx5 (`fcitx5`, `fcitx5-gtk`, `fcitx5-qt`),
+  its systemd service, environment config, fcitx client configs, hidden
+  `.desktop` entries, and first-run setup were removed. XCompose support was
+  removed earlier. Do not reintroduce Fcitx/XCompose unless explicitly scoped
+  and tested as a future feature.
+- **Removed CJK fonts:** `noto-fonts-cjk` (~299 MB) was removed from base
+  packages; `noto-fonts` and `noto-fonts-emoji` remain.
+- **Removed uwsm:** native Niri session via SDDM `Session=niri`; direct
+  autostart spawns; `config/uwsm/` deleted.
+- **Removed obsolete commands/features** such as `restart-xcompose` and the
+  `waybar-taskbar` helper; registry count is 243 Go commands + 6 Qt commands.
+
 ---
 
 # Part III — Development
@@ -827,70 +876,60 @@ after-resume 'sleep 1 && hoopoo system wake'
 ## 8. Build System
 
 - **External build directory:** `~/.local/share/hoopoo-build/` (outside the repo).
-- `make go` — build Go binaries to `hoopoo-build/bin/`.
-- `make qt` — build Qt binary (shadow build, no in-source artifacts).
-- `make all` — build both Go and Qt.
-- `make install` — install binaries to `~/.local/share/hoopoo/bin/` (user PATH).
-- `make install-qt` — fast iteration: rebuild + install Qt only.
+- `make generate` — regenerate Go (`tools/gengoregistry` →
+  `internal/dispatch/registry_gen.go`) and Qt (`tools/genqtregistry` →
+  `qt/dispatch/registry_gen.cpp`) registries.
+- `make go` — generate + build the single `hoopoo` binary
+  (`go build -ldflags="-s -w" -o .../bin/hoopoo .`).
+- `make qt` — generate + shadow-build `hoopoo-qt` with `qmake6` (no in-source
+  artifacts).
+- `make all` — `generate`, Go, and Qt.
+- `make install` — build and install `hoopoo`, `hoopoo-qt`, and compatibility
+  symlinks into `~/.local/share/hoopoo/bin/`; removes stale/old standalone
+  binaries.
+- `make test` — build and run `test/hoopoo-cli-test.sh` (fixtures + registry
+  `-check` validation); `make fixtures` updates golden fixtures.
 - `make clean` — remove the entire build directory.
 - Build artifacts never touch the source tree (`.gitignore`).
 - **Waybar taskbar module:** `lib/waybar/taskbar/` → `hoopoo-build/lib/waybar/`,
   installs to `/usr/lib/hoopoo/` (system-wide).
 - **Stripping:** `-ldflags="-s -w"` for smaller binaries.
+- Generated registries are committed; tests run `gengoregistry -check` and
+  `genqtregistry -check` and fail if they are stale.
 
 **Module/paths:** module path is `hoopoo` (was `hoopoo.net`); commands call each
-other via the dispatcher `exec.Command("hoopoo", group, command, ...)`.
+other via `exec.Command("hoopoo", group, command, ...)` and the single binary
+resolves the route in-process; `hoopoo qt ...` delegates to `hoopoo-qt`.
 
-## 9. Go Migration Workflow
+## 9. Go Command Workflow
 
-For each command being ported:
+The bash → Go migration is complete. To add or change a Go command:
 
-### 9.1 Analysis
-1. Read the Hoopoo bash implementation in `hoopoo-bash/bin/hoopoo-<command>`.
-2. Read the Omarchy bash implementation (`omarchy-repos/omarchy/bin/...`) if it
-   exists.
-3. Compare and identify: edge cases Omarchy handles, better algorithms, hardware
-   compatibility (Apple Silicon, Chromebooks, Framework), multi-device scenarios
-   (batteries, monitors, audio sinks).
-4. **Choose the better approach** — prefer Omarchy's robustness when it handles
-   more edge cases.
+1. Create `cmd/<route>/main.go` with `// hoopoo:` metadata in the first 80
+   lines and `package cmd_<name_with_underscores>`. Expose `func Run(argv []string)`
+   where `argv` contains arguments after the matched route.
+2. Put reusable logic in `pkg/` (use sub-packages for organization); keep the
+   `cmd/` entry point small. Commands call each other via the dispatcher.
+3. Use goroutines only where beneficial (§10). Prefer direct system calls
+   (sysfs > upower, PipeWire > pulseaudio); cache expensive lookups.
+4. Run `make generate` (or `make go`, which runs `generate`) so
+   `internal/dispatch/registry_gen.go` includes the command. Never edit the
+   generated file by hand.
+5. Verify with `make test`, `hoopoo commands --check`, and a direct smoke test:
+   `hoopoo <group> <command>` plus `hoopoo <group> <command> --help`.
+6. `make install` updates the installed binary and symlinks. Commit to `go`
+   with a descriptive message.
+7. For historical behavior, consult `hoopoo-bash/` and `omarchy-repos/omarchy/`;
+   match legacy output unless intentionally fixing a known bug.
 
-### 9.2 Implementation
-1. Put reusable logic in `pkg/` (use sub-packages for organization).
-2. Keep `cmd/hoopoo-<command>/main.go` minimal (~15–30 lines).
-3. Short function names (`battery.IsPresent()`, not `BatteryIsPresent()`).
-4. Commands call each other via the dispatcher.
-5. Use goroutines only where beneficial (§10).
-6. Optimize: cache expensive lookups, minimize allocations, prefer direct system
-   calls (sysfs > upower, PipeWire > pulseaudio).
-
-### 9.3 Verification
-1. Build: `make all`.
-2. Copy to test env: `cp ~/.local/share/hoopoo-build/bin/hoopoo-* ~/.local/share/hoopoo/bin/` and
-   `cp -r cmd/hoopoo-* ~/.local/share/hoopoo/cmd/`.
-3. Run bash and Go side-by-side with identical inputs; outputs must match
-   exactly (unless fixing a known bug).
-4. Test edge cases: no hardware, multiple devices, missing sysfs files, invalid
+### 9.1 Testing & fixtures
+1. `make test` builds `hoopoo` and compares CLI output/exit status against
+   `test/fixtures/legacy/`.
+2. `make fixtures` regenerates golden fixtures after intentional CLI changes.
+3. Test edge cases: no hardware, multiple devices, missing sysfs files, invalid
    input.
-5. Only proceed to benchmarks when output is identical.
-
-### 9.4 Benchmark
-1. `hyperfine --warmup 3 --runs 50`.
-2. Compare bash vs Go; document speedup and memory.
-3. Confirm no regressions.
-
-### 9.5 Final review
-Re-read the Go code (`cmd/` + `pkg/`) looking for: missed concurrency, logic /
-off-by-one bugs, missing error handling, unnecessary allocations, hardcoded
-paths, unhandled edge cases, extractable duplication. Apply fixes; rebuild and
-re-benchmark if significant.
-
-### 9.6 Integration
-1. Update the `Makefile` to build the new command.
-2. Build and copy to the test environment.
-3. Verify with `hoopoo commands --check`.
-4. Test through the dispatcher: `hoopoo <group> <command>`.
-5. Commit to `go` with a descriptive message.
+4. For Qt commands, run `make generate && make qt`, then check
+   `hoopoo-qt <name> --help` and `hoopoo-qt commands --check`.
 
 ## 10. Goroutine Guidelines
 
@@ -936,19 +975,34 @@ for range files {
 - Short, clear names without package stuttering; no `Get` prefixes
   (`Level()`, not `GetLevel()`).
 - One-line package comments only; minimal comments in `cmd/` (just metadata).
+- Command entry points expose `Run(argv []string)`; never add `package main`
+  under `cmd/`.
+
+**Qt/C++/QML style:**
+- Qt6/C++17 only; no `Qt5Compat.GraphicalEffects`.
+- One command per `qt/commands/<name>/main.cpp`; metadata `// hoopoo:` comments
+  at the top; implement `namespace cmd_<name> { int run(int argc, char *argv[]) }`.
+- Keep commands single-level (no command groups); reuse
+  `qt/shared/common/` (theme, themes, swatches) and `qt/shared/components/`
+  (overlay, switcher) instead of duplicating UI/style logic.
+- QML files live next to their command or under `shared/components/` and must be
+  added to `resources.qrc`; update the generated registry with `make generate`
+  instead of editing `registry_gen.cpp` by hand.
 
 > Full bash conventions (command naming, metadata, install scripts, migrations)
 > also live in `AGENTS.md` and remain authoritative for those workflows.
 
 ## 12. Success Criteria
 
-A command port is complete when:
-- ✅ Output matches the bash version exactly (or fixes a known bug).
-- ✅ All edge cases tested and handled.
-- ✅ Benchmarks show significant speedup (>2×).
-- ✅ Final code review completed with no issues found.
-- ✅ Goroutines used where beneficial.
-- ✅ Works through the dispatcher in the test environment.
+A command or change is complete when:
+- ✅ It compiles and `make test` passes (fixtures + registry `-check`).
+- ✅ `hoopoo commands --check` / `hoopoo-qt commands --check` pass.
+- ✅ Metadata (`summary`, `args`, `examples`, aliases/groups) is valid and
+  help output is useful.
+- ✅ Edge cases are tested and handled; no stale dashed command/config
+  references were introduced.
+- ✅ Relevant scripts/configs and live smoke tests work through the dispatcher.
+- ✅ Generated registries are updated and committed.
 
 ---
 
@@ -958,71 +1012,78 @@ A command port is complete when:
 > counts and checkmarks current; move detail into Parts II/III when it becomes
 > stable knowledge.
 
-## 13. Migration Status
+## 13. Command Status
 
-**Bash → Go migration: COMPLETE.** All commands are Go. Zero bash scripts
-remain (`file bin/hoopoo-*` confirms 0 shell scripts). The single `hoopoo`
-dispatcher in `bin/hoopoo` remains (bash) until the single-binary step (§16).
+**Bash → Go migration: COMPLETE. Single-binary cutover: COMPLETE.** All 243 Go
+commands live in `cmd/<name>/main.go` with `Run(argv []string)` and compile into
+one `hoopoo` binary. Six Qt commands live in `qt/commands/<name>/main.cpp` and
+compile into `hoopoo-qt`. Zero bash command scripts remain.
 
-**Completed command groups (245 Go commands in `cmd/hoopoo-*`):**
+Compatibility symlinks (`hoopoo-*` → `hoopoo`, `hoopoo-qt-*` → `hoopoo-qt`) are
+still installed by `make install` for legacy configs; removing them is part of
+the future ISO cleanup (§15/§16).
+
+**Command groups (243 Go commands in `cmd/*`):**
 
 | Group | Commands |
 | --- | --- |
-| `audio-*` | input-mute, output-mute, output-switch |
-| `battery-*` | present, remaining, monitor (low-battery hook) |
-| `brightness-*` | display, keyboard |
-| `capture-*` | screenshot (satty), screenrecord (webcam), text OCR, color picker |
-| `cmd-*` | present, missing, terminal-cwd |
-| `config-*` | direct-boot |
+| `audio` | 3: input-mute, output-mute, output-switch |
+| `battery` | 3: present, remaining, monitor (low-battery hook) |
+| `brightness` | 2: display, keyboard |
+| `capture` | 4: screenshot (satty), screenrecording (webcam), text-extraction (OCR), color |
+| `chromium` | 1: ytdlp-host |
+| `cmd` | 3: present, missing, terminal-cwd |
+| `config` | 1: direct-boot |
 | `debug` | debug info collector (uploads to logs.hoopoo.net) |
-| `default-*` | browser, terminal, editor |
-| `dev-*` | add-migration |
-| `drive-*` | info, password, select |
-| `file-select` | native file/folder picker (XDG portal) |
-| `first-run` | first-run setup |
-| `font-*` | current, list, set |
-| `hibernation-*` | available, setup, remove |
-| `hook`, `hook-install` | hook system (5 active hooks) |
-| `hw-*` | 16 (asus ROG/expertbook/zenbook, dell-xps-oled, framework16, intel/ntl, hybrid-gpu, nvidia gsp, surface, touchpad, touchscreen, vulkan, external-monitors, match) |
-| `install-*` | browser, terminal, dev-env, docker-dbs, helix, vscode, zed, chromium-ytdlp |
-| `kbd-*` | backlight-detect, backlight-regenerate-config, track-inotify, track-polling (config cache) |
-| `launch-*` | 13 (about, audio, bluetooth, browser, docker-tui, editor, floating-terminal-with-presentation, or-focus, or-focus-tui, or-focus-webapp, tui, walker, webapp) |
-| `menu-*` | menu, input, keybindings, tmux-keybindings (see §14) |
+| `default` | 3: browser, terminal, editor |
+| `dev` | 1: add-migration |
+| `drive` | 3: info, password, select |
+| `file` | 1: select (native XDG portal picker) |
+| `first-run` | 1: first-run setup |
+| `font` | 3: current, list, set |
+| `hibernation` | 3: available, setup, remove |
+| `hook` | 2: hook, hook-install (5 active hooks) |
+| `hw` | 16 (asus ROG/expertbook/zenbook, dell-xps-oled, framework16, intel/ptl, hybrid-gpu, nvidia gsp/without-gsp, surface, touchpad, touchscreen, vulkan, external-monitors, match) |
+| `install` | 8: browser, terminal, dev-env, docker-dbs, helix, vscode, zed, chromium-ytdlp |
+| `kbd` | 4: backlight-detect, backlight-regenerate-config, track-inotify, track-polling |
+| `launch` | 14 (about, audio, bluetooth, browser, docker-tui, editor, floating-terminal-with-presentation, or-focus, or-focus-tui, or-focus-webapp, tui, walker, webapp, wifi) |
+| `menu` | 4: menu, input, keybindings, tmux-keybindings (see §14) |
 | `migrate` | migration runner (flat timestamped migrations) |
-| `niri-*` | 15 (monitors, resolution/scale/transform, window toggles, event-stream, floating/gaps/roundcorners/transparency) |
-| `notification-*` | send, dismiss (`send -p` drives progress system) |
-| `npx-*` | install, remove (interactive gum multi-select) |
-| `pkg-*` | present, missing, add, remove, aur-add, aur-install, aur-accessible, flatpak-install, flatpak-remove, install, drop |
-| `plymouth-*` | preview, reset, set, set-by-theme |
-| `powerprofiles-set` | power profile |
-| `refresh-*` | 16 (applications, chromium, config, fastfetch, hyprlock, limine, niri, pacman, plymouth, sddm, swayidle, swayosd, tmux, walker, waybar) |
-| `reinstall` | subcommands: all, git, pkgs, configs (consolidated from 4 bash scripts) |
+| `niri` | 15 (monitors, resolution/scale/transform, window toggles, event-stream, floating/gaps/roundcorners/transparency) |
+| `notification` | 2: send, dismiss (`send -p` drives progress system) |
+| `npx` | 2: install, remove (interactive gum multi-select) |
+| `pkg` | 11: present, missing, add, remove, aur-add, aur-install, aur-accessible, flatpak-install, flatpak-remove, install, drop |
+| `plymouth` | 4: preview, reset, set, set-by-theme |
+| `powerprofiles` | 1: set |
+| `refresh` | 15: applications, chromium, config, fastfetch, hyprlock, limine, niri, pacman, plymouth, sddm, swayidle, swayosd, tmux, walker, waybar |
+| `reinstall` | 1: all, git, pkgs, configs subcommands (consolidated) |
 | `reminder` | reminders |
-| `remove-*` | browser, dev-env, security-fido2, security-fingerprint |
-| `restart-*` | 17 (app, bluetooth, btop, helix, mako, niri, opencode, pipewire, swayidle, swayosd, terminal, tmux, trackpad, walker, waybar, wifi, xcompose) |
-| `setup-*` | dns, security-fingerprint, security-fido2 |
+| `remove` | 4: browser, dev-env, security-fido2, security-fingerprint |
+| `restart` | 16: app, bluetooth, btop, helix, mako, niri, opencode, pipewire, swayidle, swayosd, terminal, tmux, trackpad, walker, waybar, wifi |
+| `setup` | 3: dns, security-fingerprint, security-fido2 |
 | `share` | clipboard/file/folder sharing (LocalSend + portal) |
-| `show-*` | done, logo |
+| `show` | 2: done, logo |
 | `snapshot` | snapshot creation |
 | `state` | state helpers |
-| `sudo-*` | reset, keepalive, docker, passwordless |
-| `swayosd-*` | brightness, client, kbd-brightness |
-| `system-*` | hibernate, sleep, lock, wake, logout, reboot, shutdown |
-| `terminal-confirm` | unified confirmation UX |
-| `theme-*` | 21 (bg-install, bg-next, bg-set, colors-from-alacritty, current, install, list, manage, refresh, remove, set, set-browser, set-foot, set-gnome, set-keyboard, set-keyboard-asus-rog, set-keyboard-f16, set-obsidian, set-templates, set-vscode, update) |
-| `toggle`, `toggle-*` | 12 (generic + clear/disabled/enabled, hybrid-gpu, idle, notification-silencing, suspend, touchpad, touchscreen, waybar, waybar-position, waybar-transparency) |
+| `sudo` | 4: reset, keepalive, docker, passwordless |
+| `swayosd` | 3: brightness, client, kbd-brightness |
+| `system` | 7: hibernate, sleep, lock, wake, logout, reboot, shutdown |
+| `terminal` | 1: confirm (unified confirmation UX) |
+| `theme` | 21 (bg-install, bg-next, bg-set, colors-from-alacritty, current, install, list, manage, refresh, remove, set, set-browser, set-foot, set-gnome, set-keyboard, set-keyboard-asus-rog, set-keyboard-f16, set-obsidian, set-templates, set-vscode, update) |
+| `toggle` | 13: generic + clear/disabled/enabled, hybrid-gpu, idle, notification-silencing, suspend, touchpad, touchscreen, waybar, waybar-position, waybar-transparency |
 | `transcode` | picture/video transcoding + portal picker |
-| `tui-*` | install, remove |
-| `tz-select` | timezone |
-| `update-*` | 15 (analyze-logs, aur-pkgs, available, available-reset, branch, confirm, firmware, flatpak-pkgs, git, keyring, mirrors, orphan-pkgs, perform, restart, system-pkgs, time) |
-| `upload-log` | log uploader (install/this-boot/last-boot/installed/system-info) |
-| `version-*` | version, branch, channel, pkgs |
-| `voxtype-*` | install, remove, status |
-| `waybar-taskbar` | taskbar CFFI module helper |
-| `webapp-*` | install, remove |
-| `wifi-powersave` | wifi powersave toggle |
+| `tui` | 2: install, remove |
+| `tz` | 1: select |
+| `update` | 17: base update + analyze-logs, aur-pkgs, available, available-reset, branch, confirm, firmware, flatpak-pkgs, git, keyring, mirrors, orphan-pkgs, perform, restart, system-pkgs, time |
+| `upload` | 1: log (install/this-boot/last-boot/installed/system-info) |
+| `version` | 4: version, branch, channel, pkgs |
+| `voxtype` | 3: install, remove, status |
+| `webapp` | 2: install, remove |
+| `wifi` | 1: powersave |
 
-**Total:** 245 Go commands — 100% of bash scripts migrated.
+**Total:** 243 Go commands + 6 Qt commands. `hoopoo commands --check` and
+`hoopoo-qt commands --check` pass. `logout` no longer depends on uwsm; XCompose
+restart and `waybar-taskbar` helper were removed.
 
 ## 14. Menu Status
 
@@ -1039,13 +1100,13 @@ Security, Advanced, Install, Remove, Update, System (all complete).
 - ✅ Package — direct pipe (`pacman -Slq | fzf`).
 - ✅ AUR — direct pipe (`yay -Slqa | fzf`).
 - ✅ Flatpak.
-- ✅ Web App — `hoopoo-webapp-install` (gum prompts, icon download, desktop file).
-- ✅ TUI — `hoopoo-tui-install` (gum prompts, float/tile selection, desktop file).
-- ✅ Development — `hoopoo-install-dev-env` (19 languages), `hoopoo-install-docker-dbs` (6 DBs).
+- ✅ Web App — `hoopoo webapp install` (gum prompts, icon download, desktop file).
+- ✅ TUI — `hoopoo tui install` (gum prompts, float/tile selection, desktop file).
+- ✅ Development — `hoopoo install dev-env` (19 languages), `hoopoo install docker-dbs` (6 DBs).
 - ✅ Editor — 7 editors (VSCode, Cursor, Zed, Sublime, Helix, Vim, Emacs).
 - ✅ Terminal — 4 terminals (Alacritty, Foot, Ghostty, Kitty).
 - ✅ Browser — 6 browsers (Chrome, Edge, Brave, Brave Origin, Firefox, Zen).
-- ✅ AI — 4 items (Dictation via `hoopoo-voxtype-install`, LM Studio, Ollama with GPU detect, Crush).
+- ✅ AI — 4 items (Dictation via `hoopoo voxtype install`, LM Studio, Ollama with GPU detect, Crush).
 - ❌ Service — **REMOVED** (niche/manual installs).
 - ❌ Style — **REMOVED** (not migrating).
 - ❌ Gaming — **REMOVED** (not for a resource-limited productivity system).
@@ -1058,13 +1119,12 @@ credentials for sync. "Stay signed out" remains available (non-invasive).
 ### 14.3 Setup menu — COMPLETE (10 items, optimized for walker)
 Audio, Wifi, Bluetooth, Monitors (resolution/scale/transform), Power Profile
 (`powerprofilesctl`), System Sleep (suspend toggle, hibernation setup/remove),
-Defaults (Browser/Terminal/Editor), DNS (`hoopoo-setup-dns` in floating
+Defaults (Browser/Terminal/Editor), DNS (`hoopoo setup dns` in floating
 terminal), Security (fingerprint, fido2 in floating terminal), Advanced
 (edit configs + restart services).
 
 **Advanced menu:** Niri (submenu: autostart, input, keybindings, looknfeel,
-monitors, window-rules), plus Swayidle, Hyprlock, Swayosd, Walker, Waybar,
-Compose Shortcuts.
+monitors, window-rules), plus Swayidle, Hyprlock, Swayosd, Walker, Waybar.
 
 **Menu improvements made:**
 - Keybindings & Input moved from Setup top-level → Advanced → Niri.
@@ -1082,7 +1142,7 @@ Compose Shortcuts.
 - ✅ Dictation (voxtype-remove) — Go port, conditional (only if Voxtype installed).
 - ✅ Security — fingerprint/fido2 removal via dedicated commands.
 
-**Confirmation System:** All install/remove/reset operations use `hoopoo-terminal-confirm` for unified UX:
+**Confirmation System:** All install/remove/reset operations use `hoopoo terminal confirm` for unified UX:
 - Menu: `hoopoo terminal confirm <Action> '<Subject>' && hoopoo <command>`
 - CLI: Direct command execution (no confirmation, scriptable)
 - 78+ menu items migrated to this pattern
@@ -1102,136 +1162,78 @@ See [§7.6](#76-floating-window-system) for the design. Menu entry:
 Appearance → Windows → Floating Layout (conditional icon showing current mode).
 
 ### 14.7 Docker Integration — COMPLETE
-- ✅ `hoopoo-install-docker-dbs` - Install MySQL, PostgreSQL, Redis, MongoDB, MariaDB, MSSQL in containers
-- ✅ `hoopoo-launch-docker-tui` - Lazydocker TUI with security-aware elevation
-- ✅ `hoopoo-sudo-docker` - Helper to detect if Docker needs sudo (checks socket writability + group membership)
+- ✅ `hoopoo install docker-dbs` - Install MySQL, PostgreSQL, Redis, MongoDB, MariaDB, MSSQL in containers
+- ✅ `hoopoo launch docker-tui` - Lazydocker TUI with security-aware elevation
+- ✅ `hoopoo sudo docker` - Helper to detect if Docker needs sudo (checks socket writability + group membership)
 - Pattern: User not in docker group → pkexec elevation → polkit password prompt
 - Security-first: docker group = root-equivalent, so gate access behind polkit by default
 
 ## 15. TODO Summary
 
-1. **Single binary migration** — cut over to one `hoopoo` executable (§16).
-   Commands are library packages, the dispatcher and generated registry live in
-   Go (`internal/dispatch`, `tools/genregistry`), and repository command
-   references use space format. Remaining: migrate live user configs still
-   referencing dashed names, then drop the 245 compatibility symlinks
-   (`bin/hoopoo-*` → `hoopoo`).
+1. **Installer / ISO rewrite** — upcoming work; update production install
+   layout to put `hoopoo`/`hoopoo-qt` in `/usr/bin` and set
+   `HOOPOO_PATH=/usr/share/hoopoo`.
 
-2. **Remove Key prefix (future ISO build)** — After live user configs are migrated
-   to space format (`hoopoo system lock` instead of `hoopoo-system-lock`), remove
-   the `hoopoo-` prefix from registry Keys in `tools/genregistry/main.go`:
-   ```go
-   // Current (compatibility):
-   key := "hoopoo-" + name  // "hoopoo-system-lock"
-   
-   // Future (clean):
-   key := name              // "system-lock"
-   ```
-   This will change symlink names from `hoopoo-system-lock` to `system-lock` and
-   break any remaining dashed references. Do this as part of new ISO creation when
-   all configs use space format.
+2. **Drop compatibility symlinks (future ISO build)** — migrate any remaining
+   live user configs to space format, then stop installing `hoopoo-*` and
+   `hoopoo-qt-*` symlinks. After that, remove the `hoopoo-` prefix from registry
+   keys in `tools/gengoregistry/main.go` (`key := name` instead of
+   `"hoopoo-" + name`).
 
-3. Keep §13/§14 counts and checkmarks current as work lands.
+3. **Scope cleanup** — keep English-first scope; do not reintroduce Fcitx5,
+   XCompose, or CJK font packages without explicit scoping and testing.
+
+4. Keep §13/§14 counts and checkmarks current as work lands.
 
 **Recently completed:**
-- ✅ Renamed all 245 cmd directories: `cmd/hoopoo-*` → `cmd/*` (cleaner source code)
-- ✅ Bash → Go dispatcher migration with metadata registry and legacy fixture parity
+- ✅ Bash → Go migration complete; single-binary cutover complete (243 Go + 6 Qt commands)
+- ✅ Generated registries (`tools/gengoregistry`, `tools/genqtregistry`) with `-check` validation
+- ✅ Renamed all command directories `cmd/hoopoo-*` → `cmd/*`
 - ✅ Swept dashed command references in configs, hooks, and install scripts to space format
-- ✅ Single-binary cutover with compatibility symlinks and sandbox-verified install
-- ✅ All system power/session commands (hibernate, sleep, lock, wake, logout, reboot, shutdown)
-- ✅ Brightness control (display with smart steps, keyboard with state save/restore)
-- ✅ Qt hibernation overlay with SDDM theme sync and robust layer detection
-- ✅ Removed uwsm dependency from logout (pure Niri integration)
-- ✅ Environment variable isolation for HOOPOO_LOCK_ONLY flag
-- ✅ All 6 package helper commands (present, missing, add, aur-add, drop, aur-accessible)
-- ✅ All theme commands (21) including background install/set/next
-- ✅ Qt switchers: theme, background, unlock; styling + instance-kill fix
-- ✅ Keyboard backlight config cache (inotify + polling trackers)
-- ✅ Hook system (5 active hooks) and migration system ported to Go
-- ✅ reinstall consolidated into one Go command (all|git|pkgs|configs)
-- ✅ debug, upload-log, snapshot, npx, first-run, wifi-powersave ported to Go
-- ✅ 100% of bash scripts migrated to Go (0 remaining)
+- ✅ Native Niri session: removed uwsm, direct autostart, SDDM `Session=niri`
+- ✅ Removed Fcitx5 multilingual input and XCompose support
+- ✅ Removed `noto-fonts-cjk`; kept `noto-fonts` and `noto-fonts-emoji`
+- ✅ Qt/QML dispatcher consistency cleanup and `hoopoo-qt` command metadata
+- ✅ All system power/session commands, brightness control, theme commands, hooks, migrations, Qt switchers, and menu
+- ✅ Waybar taskbar module and `hoopoo-qt` remain separate binaries/components by design
 
 ---
 
 # Part V — Plans & Reference
 
-## 16. Single Binary Migration Plan
+## 16. Single Binary Architecture
 
-**Final-phase goal:** replace the 245 `cmd/hoopoo-*` binaries and the bash
-dispatcher with a single `hoopoo` binary.
+**Status: COMPLETE.** One `hoopoo` binary replaces the former standalone
+`cmd/hoopoo-*` binaries and the bash dispatcher. A typical build is ~10–20 MB
+instead of hundreds of separate binaries.
 
-**Before (multi-binary):** 245 standalone binaries × 2–5MB ≈ 500–1000MB total.
-**After (single binary):** one `hoopoo`, ~10–20MB.
+**How it works:**
+- Root `main.go` is the user-facing entry point; it resolves `argv` through
+  `internal/dispatch` and invokes the selected command's `Run(argv []string)`.
+- Each command is a library package under `cmd/<route>/main.go` with metadata in
+  `// hoopoo:` comments (first 80 lines). Directory names keep dashes; package
+  names use underscores.
+- `tools/gengoregistry` scans metadata and writes the committed
+  `internal/dispatch/registry_gen.go` (imports, routes, aliases, metadata,
+  `Run` funcs). `make generate` updates it; tests fail on stale output.
+- `internal/dispatch` implements route resolution, aliases/fallback routes,
+  help rendering, `commands [--json|--check|--all]`, prefix suggestions,
+  `requires-sudo`/`hidden`, route-collision checks, and `--help`/`-h`/`--json`.
+- `argv[0]` basename routing remains for compatibility symlinks and special
+  cases such as the `chromium-ytdlp-host` native-messaging host.
+- Commands calling each other via `exec.Command("hoopoo", ...)` spawn the same
+  single binary; the dispatcher invokes the target command in-process.
+- `hoopoo-qt` stays a separate C++/Qt binary with its own metadata-driven
+  dispatch (`qt/dispatch/`, `tools/genqtregistry`); `hoopoo qt ...` delegates to
+  it. The Waybar taskbar CFFI module remains a separate shared library.
+- Compatibility symlinks (`hoopoo-*` → `hoopoo`, `hoopoo-qt-*` → `hoopoo-qt`)
+  are installed by `make install` until the future ISO cleanup (§15). Registry
+  keys currently retain the `hoopoo-` prefix for compatibility.
+- Special cases preserved: `hoopoo update` re-execs itself under `script` for
+  logging; native-messaging manifests rely on `argv[0]` routing.
 
-**Starting state:**
-- 245 `cmd/hoopoo-*/main.go` files, each `package main` with `func main()`;
-  94 files use `os.Args` (259 uses). `os.Args[0]` is used for self-re-exec in
-  `hoopoo-update` and `hoopoo-chromium-ytdlp-host`.
-- The dispatcher is **not in the dev repo** (`bin/` is gitignored). It is the
-  1070-line bash script at `~/.local/share/hoopoo/bin/hoopoo` (in the installed
-  repo on `master`). It scans metadata from `cmd/*/main.go` (first 80 lines),
-  builds route tables (group/name, fallback, aliases), renders help, handles
-  `commands [--json|--check|--all]`, prefix suggestions, `--help`/`--json`,
-  `requires-sudo`/`hidden`, route-collision checks, then `exec`s the binary.
-- 86 distinct Go commands are invoked by dashed name in non-Go files
-  (`default/`, `config/`, `install/`, `applications/`).
-- Special cases: `hoopoo-chromium-ytdlp-host` is a native-messaging host whose
-  manifest `path` cannot pass args; `hoopoo-update` re-execs itself under
-  `script`; `hoopoo-qt` (C++) and `hoopoo-waybar-taskbar.so` stay separate.
-
-**Revised steps:**
-
-1. **Capture the legacy contract (Phase 0).** Keep the bash dispatcher as the
-   parity reference; capture golden outputs (`--help`, `commands`,
-   `commands --json`, `commands --check`, group helps, alias resolutions) using
-   the dev `cmd/` metadata.
-2. **Convert commands mechanically (Phase 1a).** Keep directory names
-   (`cmd/hoopoo-*/`; dashes are valid in import paths). Rewrite:
-   - `package main` → unique package name (`package cmd_theme_set`).
-   - `func main()` → `func Run(args []string)` where `args` is the remaining
-     args after the route (equivalent to `os.Args[1:]` of the old binary).
-   - `os.Args[N]`/`os.Args[N:]` (N ≥ 1) → `args[N-1]`; `len(os.Args)` →
-     `len(args)+1`; keep `os.Args[0]` (self-re-exec path).
-   - Special-case helper functions that use `os.Args` (`dev-add-migration`
-     `parseArgs`, `update` `reexecWithLogging`).
-3. **Generate the registry + metadata (Phase 1b).** Go cannot auto-discover
-   packages at runtime. Add `go:generate` tool `tools/genregistry` that scans
-   the `// hoopoo:` headers (same source of truth as the bash dispatcher) and
-   emits a committed registry file with imports, routes, aliases, metadata
-   fields, and `Run` funcs. CI/test verifies the generated file is in sync.
-4. **Port the dispatcher to Go (Phase 1c).** Root `main.go` (package `main`)
-   plus `internal/dispatch` reproduce the bash contract exactly: longest-prefix
-   route resolution (aliases + fallback routes), main/group/command/prefix help,
-   `--help`/`-h`/`--json`, `commands [--json|--check|--all]`, prefix
-   suggestions, requires-args check, `requires-sudo`/`hidden`, route-collision
-   checks, and `argv[0]` basename routing (for `hoopoo-chromium-ytdlp-host`).
-   Do not mutate `os.Args`; the dispatcher invokes `Run(remaining)` in-process.
-   Commands calling each other via `exec.Command("hoopoo", ...)` keep working
-   because the binary spawns itself.
-5. **Sweep non-Go references (Phase 2).** Convert every real command reference
-   from dashed to space form (`hoopoo-system-lock` → `hoopoo system lock`) in:
-   `default/niri/**/*.kdl`, `config/niri/**`, `config/swayidle/swayidle.conf`,
-   `config/waybar/config.jsonc`, `config/walker/config.toml`, waybar indicator
-   scripts, `default/systemd/**/*.service`,
-   `config/systemd/user/hoopoo-battery-monitor.service`, `install/**/*.sh`,
-   `install/helpers/*`, `config/hoopoo/hooks/*.sample`,
-   `config/hoopoo/extensions/menu.sh`, and `applications/` if needed.
-   Leave non-command dashed names alone (package names, unit names, file/dir
-   paths, `hoopoo-qt`, icons). `hoopoo-install-chromium-ytdlp` keeps a
-   `hoopoo-chromium-ytdlp-host` wrapper/symlink or relies on `argv[0]` routing.
-   Update `Makefile` (single `go build -o .../bin/hoopoo .`), `make install`,
-   `test/hoopoo-cli-test.sh` CLI path, and any `bin/hoopoo-*` path references.
-   Add a guard test that no known-command dashed references remain.
-6. **Build, parity, cutover (Phase 3).** Build to
-   `~/.local/share/hoopoo-build/bin/hoopoo`, diff against Phase 0 fixtures,
-   smoke-run representative commands, install as `bin/hoopoo`, remove old
-   `bin/hoopoo-*` binaries. Optional short-term shim: symlinks
-   `bin/hoopoo-*` → `hoopoo` (argv[0] routing) so nothing breaks mid-transition.
-
-**Notes:** renaming `cmd/hoopoo-*` dirs to drop the prefix is cosmetic and
-deferred; the build uses the root package (`go build -o bin/hoopoo .`), not
-`main.go` alone. Keep the bash dispatcher and old binaries until parity passes.
+**Remaining follow-up:** remove legacy symlinks and the `hoopoo-` key prefix
+during the installer/ISO rewrite once all live configs use space format.
 
 ## 17. Critical Rules & Pitfalls
 
@@ -1289,7 +1291,7 @@ block execution.
 ```bash
 # ✅ see everything
 make qt
-make install-qt
+make install
 
 # ❌ hides errors/warnings
 make qt 2>&1 | tail -10
@@ -1337,6 +1339,6 @@ Qt confirm is for GUI contexts, not terminal prompts.
 **Common patterns:**
 - Resolve paths with `paths.*` (never hardcode).
 - Use the portal for interactive file/folder selection.
-- Call Hoopoo binaries via the dispatcher from `cmd/`.
+- Call Hoopoo commands via the dispatcher from `cmd/`.
 - Put reusable logic in `pkg/`; keep `cmd/` entry points tiny.
-- Commands are modular and call each other, designed for eventual single-binary consolidation.
+- Commands are modular and call each other through the single `hoopoo` binary.
