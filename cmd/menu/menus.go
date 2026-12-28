@@ -267,9 +267,9 @@ func HardwareMenu() []menu.MenuItem {
 // AppearanceMenu - visual customization (organized by visual impact)
 func AppearanceMenu() []menu.MenuItem {
   return []menu.MenuItem{
-    {Icon: "󰸌", Label: "Theme", Action: &menu.CommandAction{Command: "hoopoo-qt", Args: []string{"switchtheme"}}},
-    {Icon: "󰟵", Label: "Unlock Screen", Action: &menu.CommandAction{Command: "hoopoo-qt", Args: []string{"switchunlock"}}},
-    {Icon: "", Label: "Background", Action: &menu.CommandAction{Command: "hoopoo-qt", Args: []string{"switchbg"}}},
+    {Icon: "󰸌", Label: "Theme", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"qt", "switchtheme"}}},
+    {Icon: "󰟵", Label: "Unlock Screen", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"qt", "switchunlock"}}},
+    {Icon: "", Label: "Background", Action: &menu.CommandAction{Command: "hoopoo", Args: []string{"qt", "switchbg"}}},
     {Icon: "", Label: "Font", Action: &menu.SubmenuAction{MenuFunc: FontMenu}},
     {Icon: "󰕬", Label: "Windows", Action: &menu.SubmenuAction{MenuFunc: WindowsMenu}},
     {Icon: "󰍜", Label: "Top Bar", Action: &menu.SubmenuAction{MenuFunc: TopBarMenu}},
