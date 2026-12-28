@@ -251,7 +251,7 @@ if hits:
 PY
 pass "no dashed command references remain"
 
-(cd "$ROOT" && go run ./tools/genregistry -check)
+(cd "$ROOT" && go run ./tools/gengoregistry -check)
 pass "generated command registry is in sync"
 
 (cd "$ROOT" && go run ./tools/genqtregistry -check)

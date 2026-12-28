@@ -6,7 +6,7 @@ BUILD_DIR = $(HOME)/.local/share/hoopoo-build
 # Generate command registries
 generate:
 	@echo "Generating command registries..."
-	@go run ./tools/genregistry
+	@go run ./tools/gengoregistry
 	@go run ./tools/genqtregistry
 	@echo "  Registries generated"
 
