@@ -1,4 +1,8 @@
-#include "switchunlock.h"
+// hoopoo:summary=Switch unlock screen
+// hoopoo:group=switch
+// hoopoo:name=unlock
+// hoopoo:examples=hoopoo-qt switchunlock | hoopoo-qt switch unlock
+
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -92,7 +96,9 @@ QJsonArray scanUnlocks() {
 
 }
 
-int runSwitchUnlock(int argc, char *argv[]) {
+namespace cmd_switchunlock {
+
+int run(int argc, char *argv[]) {
     Q_UNUSED(argc);
     Q_UNUSED(argv);
 
@@ -126,4 +132,6 @@ int runSwitchUnlock(int argc, char *argv[]) {
     };
 
     return Switcher::run(options);
+}
+
 }

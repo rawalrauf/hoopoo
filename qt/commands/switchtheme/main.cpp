@@ -1,4 +1,8 @@
-#include "switchtheme.h"
+// hoopoo:summary=Switch desktop theme
+// hoopoo:group=switch
+// hoopoo:name=theme
+// hoopoo:examples=hoopoo-qt switchtheme | hoopoo-qt switch theme
+
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -102,7 +106,9 @@ QJsonArray scanThemes() {
 
 }
 
-int runSwitchTheme(int argc, char *argv[]) {
+namespace cmd_switchtheme {
+
+int run(int argc, char *argv[]) {
     Q_UNUSED(argc);
     Q_UNUSED(argv);
 
@@ -137,4 +143,6 @@ int runSwitchTheme(int argc, char *argv[]) {
     };
 
     return Switcher::run(options);
+}
+
 }

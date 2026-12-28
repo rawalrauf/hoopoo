@@ -1,16 +1,32 @@
-#include "confirm.h"
-#include "../../shared/common/theme.h"
+// hoopoo:summary=Show confirmation dialog with optional progress bar
+// hoopoo:args=[--title <title>] [--message <message>] [options]
+// hoopoo:examples=hoopoo-qt confirm --title "Keep resolution?" --message "Reverting in 10s" | hoopoo-qt confirm --help
+
+#include "shared/common/theme.h"
+#include <QGuiApplication>
+#include <QCommandLineParser>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
-#include <QCommandLineParser>
+#include <vector>
 
-int runConfirmDialog(int argc, char *argv[]) {
+namespace cmd_confirm {
+
+int run(int argc, char *argv[]) {
     // Set Wayland app ID before creating QGuiApplication
     qputenv("QT_WAYLAND_SHELL_INTEGRATION", "xdg-shell");
     qputenv("QT_QPA_PLATFORM", "wayland");
-    
-    QGuiApplication app(argc, argv);
+
+    std::vector<char *> qtArgv;
+    char appName[] = "hoopoo-qt confirm";
+    qtArgv.push_back(appName);
+    for (int i = 0; i < argc; ++i) {
+        qtArgv.push_back(argv[i]);
+    }
+    qtArgv.push_back(nullptr);
+    int qtArgc = static_cast<int>(qtArgv.size()) - 1;
+
+    QGuiApplication app(qtArgc, qtArgv.data());
     app.setApplicationName("hoopoo-qt.confirm");
     app.setDesktopFileName("hoopoo-qt.confirm");
     
@@ -69,12 +85,14 @@ int runConfirmDialog(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("themeColor8", Theme::color8());
     
     // Load QML
-    engine.load(QUrl(QStringLiteral("qrc:/dialogs/confirm/Confirm.qml")));
+    engine.load(QUrl(QStringLiteral("qrc:/commands/confirm/Confirm.qml")));
     
     if (engine.rootObjects().isEmpty()) {
-        qWarning() << "Error: Failed to load QML file qrc:/dialogs/confirm/Confirm.qml";
+        qWarning() << "Error: Failed to load QML file qrc:/commands/confirm/Confirm.qml";
         return 1;
     }
     
     return app.exec();
+}
+
 }

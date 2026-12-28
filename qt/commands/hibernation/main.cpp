@@ -1,4 +1,6 @@
-#include "hibernation.h"
+// hoopoo:summary=Show fullscreen hibernation overlay
+// hoopoo:examples=hoopoo-qt hibernation
+
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -32,7 +34,9 @@ QString readSddmBackground() {
     return "#1a1b26";
 }
 
-int runHibernation(int, char *[]) {
+namespace cmd_hibernation {
+
+int run(int, char *[]) {
     qputenv("QT_LOGGING_RULES", "qt.qpa.services=false");
     
     int dummyArgc = 1;
@@ -59,7 +63,7 @@ int runHibernation(int, char *[]) {
     engine.rootContext()->setContextProperty("logoPath", "file:///usr/share/sddm/themes/hoopoo/logo.png");
     engine.rootContext()->setContextProperty("displayScale", scale);
 
-    engine.load(QUrl("qrc:/overlays/hibernation/Hibernation.qml"));
+    engine.load(QUrl("qrc:/commands/hibernation/Hibernation.qml"));
 
     QObject *rootObject = engine.rootObjects().first();
     QQuickWindow* window = qobject_cast<QQuickWindow*>(rootObject);
@@ -85,4 +89,6 @@ int runHibernation(int, char *[]) {
     window->show();
 
     return app.exec();
+}
+
 }

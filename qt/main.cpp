@@ -1,50 +1,22 @@
-#include "commands.h"
-#include <cstring>
-#include <iostream>
+#include "dispatch/registry.h"
+#include <string>
 
-void printUsage() {
-  std::cout << "Usage: hoopoo-qt <command> [options]\n\n"
-            << "Available commands:\n";
-  
-  // Print all available commands from the registry
-  for (const Command* cmd = COMMANDS; cmd->name != nullptr; ++cmd) {
-    std::cout << "  " << cmd->name;
-    
-    // Pad to align descriptions
-    int padding = 20 - strlen(cmd->name);
-    for (int i = 0; i < padding; ++i) std::cout << " ";
-    
-    std::cout << cmd->description << "\n";
-  }
-  
-  std::cout << "\nExamples:\n"
-            << "  hoopoo-qt confirm --title \"Keep resolution?\" --message \"Reverting in 10s...\"\n"
-            << "  hoopoo-qt confirm --help\n";
+namespace {
+
+std::string baseName(const char *path) {
+    const std::string value(path);
+    const std::size_t slash = value.find_last_of('/');
+    return slash == std::string::npos ? value : value.substr(slash + 1);
+}
+
 }
 
 int main(int argc, char *argv[]) {
-  if (argc < 2) {
-    printUsage();
-    return 1;
-  }
-  
-  const char* command = argv[1];
-  
-  // Handle help flags
-  if (strcmp(command, "--help") == 0 || strcmp(command, "-h") == 0) {
-    printUsage();
-    return 0;
-  }
-  
-  // Dispatch to the right command handler
-  for (const Command* cmd = COMMANDS; cmd->name != nullptr; ++cmd) {
-    if (strcmp(command, cmd->name) == 0) {
-      return cmd->handler(argc - 1, argv + 1);
+    const std::string binary = baseName(argv[0]);
+    if (binary != "hoopoo-qt") {
+        if (const std::optional<int> code = dispatch::defaultRegistry().runByBinary(binary, argc - 1, argv + 1)) {
+            return *code;
+        }
     }
-  }
-  
-  // Command not found
-  std::cerr << "Unknown command: " << command << "\n\n";
-  printUsage();
-  return 1;
+    return dispatch::defaultRegistry().run(argc - 1, argv + 1);
 }

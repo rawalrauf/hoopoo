@@ -253,3 +253,6 @@ pass "no dashed command references remain"
 
 (cd "$ROOT" && go run ./tools/genregistry -check)
 pass "generated command registry is in sync"
+
+(cd "$ROOT" && go run ./tools/genqtregistry -check)
+pass "generated Qt command registry is in sync"

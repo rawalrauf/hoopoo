@@ -1,4 +1,7 @@
-#include "webcam.h"
+// hoopoo:summary=Webcam overlay for screen recording
+// hoopoo:args=[start|stop] [options]
+// hoopoo:examples=hoopoo-qt webcam start | hoopoo-qt webcam stop
+
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -26,13 +29,15 @@ void printWebcamUsage() {
               << "  hoopoo-qt webcam stop\n";
 }
 
-int runWebcam(int argc, char *argv[]) {
-    if (argc < 2) {
+namespace cmd_webcam {
+
+int run(int argc, char *argv[]) {
+    if (argc < 1) {
         printWebcamUsage();
         return 1;
     }
 
-    QString command = argv[1];
+    QString command = argv[0];
 
     // Handle stop command
     if (command == "stop") {
@@ -54,7 +59,7 @@ int runWebcam(int argc, char *argv[]) {
     int x = 40;      // 40px from right edge (bottom-right)
     int y = 40;      // 40px from bottom edge
 
-    for (int i = 2; i < argc; i++) {
+    for (int i = 1; i < argc; i++) {
         QString arg = argv[i];
         if (arg == "--device" && i + 1 < argc) {
             device = argv[++i];
@@ -138,7 +143,7 @@ int runWebcam(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("windowHeight", height);
     engine.rootContext()->setContextProperty("accentColor", Theme::accent());
 
-    engine.load(QUrl("qrc:/overlays/webcam/Webcam.qml"));
+    engine.load(QUrl("qrc:/commands/webcam/Webcam.qml"));
 
     if (engine.rootObjects().isEmpty()) {
         std::cerr << "Error: Failed to load Webcam.qml\n";
@@ -163,4 +168,6 @@ int runWebcam(int argc, char *argv[]) {
     // Don't show window here - QML will show it when camera is ready
 
     return app.exec();
+}
+
 }

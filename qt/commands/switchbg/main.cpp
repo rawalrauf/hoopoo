@@ -1,4 +1,8 @@
-#include "switchbg.h"
+// hoopoo:summary=Switch desktop background
+// hoopoo:group=switch
+// hoopoo:name=bg
+// hoopoo:examples=hoopoo-qt switchbg | hoopoo-qt switch bg
+
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -107,7 +111,9 @@ QJsonArray scanBackgrounds() {
 
 }
 
-int runSwitchBg(int argc, char *argv[]) {
+namespace cmd_switchbg {
+
+int run(int argc, char *argv[]) {
     Q_UNUSED(argc);
     Q_UNUSED(argv);
 
@@ -138,4 +144,6 @@ int runSwitchBg(int argc, char *argv[]) {
     };
 
     return Switcher::run(options);
+}
+
 }

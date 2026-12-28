@@ -1,4 +1,5 @@
 //go:generate go run ./tools/genregistry
+//go:generate go run ./tools/genqtregistry
 
 package main
 
